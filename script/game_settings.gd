@@ -46,6 +46,10 @@ var render_quality: int = 1
 var reduce_flicker: bool = false
 ## 字幕底衬不透明度（0 = 无）
 var subtitle_bg: float = 0.45
+## 走路时镜头晃动幅度（1.0 = 100%）
+var camera_sway: float = 1.0
+## 移动时手持物上下晃动幅度（1.0 = 100%）
+var held_bob: float = 1.0
 
 ## 按键绑定：action 名 → 物理键码（空字典 = 用项目里配的默认键位）
 var bindings: Dictionary = {}
@@ -181,6 +185,8 @@ func load_settings() -> void:
 
 	reduce_flicker = bool(cfg.get_value("access", "reduce_flicker", reduce_flicker))
 	subtitle_bg = clampf(float(cfg.get_value("access", "subtitle_bg", subtitle_bg)), 0.0, 1.0)
+	camera_sway = clampf(float(cfg.get_value("access", "camera_sway", camera_sway)), 0.0, 2.0)
+	held_bob = clampf(float(cfg.get_value("access", "held_bob", held_bob)), 0.0, 2.0)
 
 
 func save_settings() -> void:
@@ -205,6 +211,8 @@ func save_settings() -> void:
 
 	cfg.set_value("access", "reduce_flicker", reduce_flicker)
 	cfg.set_value("access", "subtitle_bg", subtitle_bg)
+	cfg.set_value("access", "camera_sway", camera_sway)
+	cfg.set_value("access", "held_bob", held_bob)
 	cfg.save(PATH)
 
 

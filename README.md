@@ -2,7 +2,7 @@
 
 一个**纯兴趣驱动的个人 Godot 项目** —— 没有排期、没有甲方，纯粹因为想做一个密室逃脱/环境叙事向的场景而写。
 
-目前仍是早期原型：以手工搭建的 3D 室内场景为主体，探索程序化生成几何体（电线、管道）与写实 PBR 材质的组合效果。已经能走动、开关灯、开门、坐下，还有一小段"盯着屏幕看"的过场，但离完整的解谜游戏还很远。
+目前仍是早期原型：以手工搭建的 3D 室内场景为主体，探索程序化生成几何体（电线、管道）与写实 PBR 材质的组合效果。已经能走动、开关灯、开门、坐下，还有一小段"坐好按 E 进入电脑界面"的过场，但离完整的解谜游戏还很远。
 
 > 可玩的 demo：[Releases](https://github.com/ChenYue321/escape-02/releases)（macOS / Windows / Linux）。
 >
@@ -73,18 +73,18 @@
   - **AUDIO**：`MASTER` / `VOICE` / `SFX` / `AMBIENCE` 四条滑条。后三条总线在运行时由 `Settings` 创建（`AudioServer.add_bus`），旁白走 Voice、开关和门走 SFX、雪花底噪走 Ambience
   - **DISPLAY**：`BRIGHTNESS`（相机曝光 0.6~1.8，菜单背景会实时预览）、`FOV`（65~100）、`3D QUALITY`（PERFORMANCE / BALANCED / SHARP）、`MAX FPS`（UNLIMITED / 30 / 60 / 120 / 144 循环）、`V-SYNC`、`FULLSCREEN`
   - **CONTROLS**：`SENSITIVITY`、`INVERT Y`、`CROUCH`（HOLD / TOGGLE）、`CROSSHAIR`（FOCUS / DOT / CROSS）、以及通往 `KEY BINDING` 的入口
-  - **ACCESSIBILITY**：`REDUCE FLICKER`（把 CRT 闪烁最低亮度抬到 75% 并禁用连闪，对光敏人群更安全）、`SUBTITLE BG`（字幕底衬不透明度，0 = 不加底）
+  - **ACCESSIBILITY**：`REDUCE FLICKER`（把 CRT 闪烁最低亮度抬到 75% 并禁用连闪，对光敏人群更安全）、`SUBTITLE BG`（字幕底衬不透明度，0 = 不加底）、`CAMERA SWAY`（走路时镜头晃动幅度，0–200%，默认 100%）、`HELD BOB`（移动时手持物上下晃动幅度，0–200%，默认 100%）
   - `KEY BINDING`：`MOVE FORWARD / BACK / LEFT / RIGHT / JUMP / INTERACT / CROUCH` 七个动作各占一行，点当前按键开始监听，按下新键立刻生效并落盘；监听时按 Esc 撤销。用的是**物理键码**（`physical_keycode`），换键盘布局不会错位。底部有 `RESTORE DEFAULTS`，把所有动作还原成 `project.godot` 里的原始键位（默认值在 `Settings` 启动时快照下来）
   - 所有设置即时生效并写进 `user://settings.cfg`；相机 FOV / 曝光 / 反转 Y / 蹲下方式在进入游戏时由 `player.gd` 读取，字幕底衬和 `CROSSHAIR` 样式由 `hud.gd` 读取
   - 相机取景由 `menu.gd` 的导出参数控制：`camera_position` / `camera_target` / `camera_fov`
 - **暂停菜单**：游戏里按 `Esc` 打开 `PauseMenu`（`CanvasLayer`，layer 100），`RESUME / SETTING / EXIT`，背后压一层半透明灰罩；`SETTING` 直接复用主菜单的设置页（`settings_only` 模式，不建 3D 背景）。推镜过场期间暂停被临时禁用，进入屏幕内容后恢复可用
-- **单存档**：暂停菜单的 `EXIT` 把玩家位姿、两盏房间灯、Storage Room 顶灯、两扇门、Corridor/Storage Room 的运行状态、执行文件/记录/计数写进 `user://save.cfg`，然后回标题页；标题页检测到存档才生成 `CONTINUE`，按下读回。游戏里直接关窗口（`Cmd+Q` / 红叉）也会先落一份档。没有多存档槽，`START` 会清掉旧档
+- **单存档**：暂停菜单的 `EXIT` 把玩家位姿、两盏房间灯、Storage Room 顶灯、两扇门、Corridor/Storage Room 的运行状态、执行文件/STATUS/记录/计数写进 `user://save.cfg`，然后回标题页；标题页检测到存档才生成 `CONTINUE`，按下读回。游戏里直接关窗口（`Cmd+Q` / 红叉）也会先落一份档。没有多存档槽，`START` 会清掉旧档
   - 读档时先恢复 Corridor/Storage Room 的可见性和碰撞，再把玩家放回保存位置，所以站在 corridor 或 Storage Room 里存档，Continue 后不会消失/掉落
   - 旧存档没有环境段时按玩家 x/z 推断区域；如果存档是在掉落途中写的（y 为负），会把玩家放回该区域地面，区域外回默认出生点，避免重复掉落
   - 通用扩展：环境/执行文件状态以 `FacilityUI` 的状态字典整体保存；所有 `HandleHit` 门和 `lamp_switch.gd` 灯自动按场景路径存取；新房间的特殊物件加入 `save_state` 组并实现 `capture_save` / `apply_save` 即可，不用改 `save_game.gd`
   - 进入屏幕内容前也会先存一次；在屏幕里退出再 `CONTINUE`，会回到坐下之前的房间（屏幕内容始终在主场景里，不再有独立的黑屏场景）
 - **镜头覆盖层**：`HUD/Camera Filter` 是常驻的轻量全屏 CanvasItem 着色器（`shaders/camera_filter.gdshader`）——只保留很淡的暗角、静态颗粒和轻微去饱和；没有鱼眼、色差、扫描线、走带抖动或跟踪带，避免 3D 眩晕
-- **贴近屏幕**：坐上凳子、把视线停在显示器屏幕上并保持 **1.5 秒**——前 1.5 秒只有显示器屏幕自身慢慢变亮，相机不推进、画面不扭曲（视角仍然自由，移开就会中断）；中途移开视线或起身，屏幕亮度会在 0.25 秒内退回去。满 1.5 秒后相机在 2.8 秒内推近到「显示器屏幕占画面高度约 85%」的距离：显示器边框、桌面和房间边缘仍然看得见。随后显示器材质切换成 `SubViewport` 里的 2D 雪花 → CRT，全程不切换场景
+- **贴近屏幕**：先按 E 坐上凳子；**只有坐着时**把视线对准电脑屏幕才会出现 `[E] Use computer` 焦点，站着时电脑的交互层关闭，无法交互。按 E 后相机在 2.8 秒内推近到「显示器屏幕占画面高度约 85%」的距离：显示器边框、桌面和房间边缘仍然看得见。随后显示器材质切换成 `SubViewport` 里的 2D 雪花 → CRT，全程不切换场景
 - **屏幕内部**：`screen_void.tscn` 现在是 `SubViewport` 里的 **1152×836** 内容（1.378:1，和 3D 显示器屏幕的 0.31 × 0.225 m 一致），不是全屏 2D 场景：雪花先退成黑色（显示器底噪同步淡出，CRT 通电时完全静音），再"通电"成一块绿色 CRT，带扫描线、暗角和轻微球面弯曲；CRT 断电、雪花回来时底噪同步淡入。它被直接贴到 3D 显示器屏幕上，所以房间和显示器边框一直都在。屏幕里是 `FACILITY CONTROL` 主页面：左上标题、右上设备本地时间/日期（精确到秒）、三张圆角文件夹卡片、`EXECUTABLES` / `0 OBJECTS`、底部 `NODE STATUS: OPERATIONAL`。鼠标会在屏幕放大后释放；悬停卡片时黑色底和绿色标注互换；双击卡片后，两条分割线之间的内容淡出，标题下方显示打开的文件夹名；文件夹名左侧的 `<` 单击可返回上一层。离开提示使用和起身提示同一套 HUD 字幕（底部，5 秒）；暂停菜单仍然用主场景的。按住 `Shift` 原地倒放：CRT 断电 → 雪花回来 → 相机退回坐姿 → 人站起来。2D 排版直接在 `ScreenVoid` 的 1152×836 画布上做，比例固定；屏幕高度占比由 `Character/ScreenTrance` 的 `close_up_screen_height` 控制。
   - 右下角分割线下方常驻红色圆点 + `Unauthorized access`，亮 1.5 秒、熄 0.5 秒循环；电脑页面出现时会从「亮」重新开始
   - `ENVIRONMENT` 文件夹里默认显示 `corridor_1.exe`；它首次运行后，下面会多出一行 `storage_room.exe`，两行文件下方共有那条比底部主分割线更短、更淡的次分割线；文件行周围有不可见矩形悬停区，悬停时整行绿底黑字反色；`PROCESSES` 暂时为空
@@ -92,6 +92,8 @@
   - `RECORDS` 按操作记录 `[date][time] XXX.exe ...`：首次启动 / `Disabled` / `Enabled`，时间取运行设备本地时间；文件名从当前文件行读取，方便以后增加其他可执行文件
   - `corridor_1.exe` 和场景里的 `Corridor 1` 绑定：默认 `Corridor 1` 隐藏且没有碰撞，走出门会直接掉落；首次显示 `[OPERATING]` 时 `Corridor 1` 出现；主页面 `DISABLE` 隐藏视觉和碰撞并清掉 Environment 的 `[OPERATING]`，`ENABLE` 恢复
   - `storage_room.exe` 和场景里的 `Storage Room` 绑定：只有 `corridor_1.exe` 处于 `[OPERATING]` 时才出现在 `ENVIRONMENT` 里；双击运行后 `Storage Room` 出现，顶灯亮起、所有碰撞恢复，主页面出现第二行和独立的 `DISABLE/ENABLE`；它不控制 `Corridor 1`。一旦出现过的 exe 行都不会再消失；`Corridor 1` 的 `DISABLE` 会把 `Storage Room` 藏起来，但 storage 行保留，右侧状态和主页面按钮变成红色 `[ERROR]` 且不可交互；重新 `ENABLE` corridor 后按钮恢复 `ENABLE`，但 Storage Room 仍保持关闭，直到再次启用
+  - 主页面 `storage_room.exe` 左侧的小三角可展开 `STATUS` 下拉：`SAFE`（淡绿，启用房间并自动收起）、`ANOMALOUS`（橙黄，三个按钮换成白框白字的 `SYNC WITH SCANNER` 占位；旁边 `EXIT` 取消 ANOMALOUS 并回到三按钮视图，三个按钮都不选中）、`CRITICAL`（红色，禁用房间并自动收起）；选中按钮的底色和字色互换，状态随存档保存。三角/STATUS 菜单是 `Scenes/ui/exe_status_menu.tscn` 的可复用组件，状态按 exe 名存储，新 exe 注册 enable handler 即可复用
+  - 带边框按钮统一用 `script/bordered_hover_button.gd`：常态是「电脑背景色填充 + 状态色边框/文字」，悬停和选中时 fill/ink 互换；`FacilityUI` 会自动更新这个组的 hover，以后新增的边框按钮只要挂这个组件就自带反色。主页面 DISABLE/ENABLE 和文件夹卡片原有的反色保持原样
   - 门上的 `Don't Open`：第一条下落彩蛋语音触发前完全隐藏；触发后 `Corridor 1` 不可见时整块牌子出现，`Corridor 1` 可见时只保留钉子
 - **彩蛋房间**：第二次坠落时玩家会被送进 `Scenes/escape01_room.tscn`。房间实例化在 `(2000, 0, 0)` 的独立空间里，不与主场景重叠；原场景的 18 个网格各有凸包碰撞体，展台和按钮另有自己的碰撞
   - **睁眼之后**才开始播放 `audio/voice/easter_01.mp3`（旁白吐槽这个房间），**说完之后**房间中央才升起展台：金色底座 + 黑漆柱 + 发光红环 + 红色亮面按钮
@@ -101,16 +103,22 @@
 - **顶灯**：0.8 × 0.8 m 的正方形白色发光面板，紧贴天花板；面板下方是 `OmniLight3D`，面板材质带自发光；墙上的开关同时控制灯和面板发光，开局默认亮着
 - **开关音效与按键**：`lamp_switch.gd` 在运行时给每个开关挂一个 `AudioStreamPlayer3D`，**开灯放 `switch_on`、关灯放 `switch_off`**，与初始状态无关（开局同步状态时不发声）。两个录音开头的空白都已剪掉，按 E 和"咔哒"是同一帧；墙上开关的按键会随状态缩进/凸出（不做补间）
 - **书桌**：桌面与四条桌腿，桌面为木纹材质，桌面带碰撞体（可以跳上去）
-- **电脑**：仿 90 年代卧式主机 + 大头 CRT（机箱带软驱/光驱面板与散热格栅，显示器有底座、后凸显像管、凹陷屏面与调节旋钮），键盘，以及沿 `Path3D` 程序化生成的键盘线与电源线
+- **电脑**：仿 90 年代米色卧式主机 + 大头 CRT，预制体是 `Scenes/props/computer.tscn`（主场景里挂在 `Desk/Computer/Model`）。机箱前脸有带边框的 5.25" 驱动器位、3.5" 软驱、电源/复位键、LED、前/侧/顶散热格栅和圆角前缘，右侧有一个 USB 口；显示器有较窄的圆角前框、深色内框、凹陷雪花屏、可旋转底座、锥形后壳、调节旋钮、电源键和侧/顶/后散热格栅；键盘是独立键帽阵列（主键区、功能行、导航区、小键盘、宽空格/回车），带指示灯、键盘线与电源线
   - 外壳材质用面粉微距贴图冒充老塑料——diffuse 做 albedo、GL 法线做表面颗粒、roughness 做哑光，世界坐标三平面映射（2.5 次/米），所以机箱、显示器、键盘的颗粒粗细一致
-  - 两档泛黄：`pc_plastic.tres`（显示器/键盘，轻微氧化）与 `pc_plastic_aged.tres`（机箱本体与前面板，更黄的旧塑料）；泛黄靠 `albedo_color` 乘在贴图上实现
+  - 两档泛黄：`pc_plastic.tres`（键帽和局部浅色件，轻微氧化）与 `pc_plastic_aged.tres`（机箱、显示器外壳、键盘底座，更黄的旧塑料）；泛黄靠 `albedo_color` 乘在贴图上实现
+  - 显示器、键盘保留原先的 0.31 × 0.225 m 屏幕尺寸和坐标，`ScreenTrance`、屏幕 UI、交互碰撞都不受影响；线缆由短圆柱段拼成
   - 屏幕底噪 `Static Noise`：6 秒无缝循环的雪花声，以显示器为球心，半径 = 到门那面墙的垂直距离（6.43 m），球内用 Godot 内置的**反比衰减**（`unit_size` 1 m），超出半径即静音
   - 屏幕是**绿色荧光无信号雪花屏**：`shaders/crt_static.gdshader` 程序化生成噪点 + 扫描线 + 滚动亮带 + 暗角；色调取自 GREEN PHOSPHOR 参考但整体调深：暗部 `#071009`、主体 `#45A85A`、亮部 `#83D995`
-  - **会不定时抽一下**：`Desk/Computer/Monitor` 挂 `crt_flicker.gd`，只驱动屏幕着色器的 `brightness`（不照亮周围）。脚本里还留了可选的 `light_path`，指一盏灯就能连它一起闪
+  - **会不定时抽一下**：`Desk/Computer/Model/Monitor` 挂 `crt_flicker.gd`，只驱动屏幕着色器的 `brightness`（不照亮周围）。脚本里还留了可选的 `light_path`，指一盏灯就能连它一起闪
 - **台灯**：灯罩、支架、底座 + `SpotLight3D`
   - 可复用预制体：`Scenes/props/desk_lamp.tscn`；主场景以 `Lamp` 实例挂在 `Initial Room/Desk` 下
-- **第一人称控制器**：`Character`（`CharacterBody3D`）+ 胶囊碰撞体 + `script/player.gd`，相机位于 1.6 m 眼高
-- **凳子**：`Stool`（紧贴桌前，凳沿与桌沿相距 10 cm，人挤不过去）——凳面用桌面木纹材质、凳腿用桌腿材质，无靠背；按 `E` 平滑坐下，坐着时只能转视角（仍可对别的东西按 `E`），按 `Shift` 平滑起身；坐下后把视线停在屏幕上并保持 1.5 秒会触发屏幕过场
+- **扫描仪**：书桌左侧的旧式工业手持扫描仪，预制体 `Scenes/props/scanner.tscn`，约 80 × 145 × 24 mm；目前只做外形、没有交互和碰撞
+  - 深黑橄榄金属机壳 + 黄铜包边/黄铜底座/铆钉，黑色胶木面板；上部是一颗半球形绿色雷达罩（`shaders/scanner_radar.gdshader` 按球面局部坐标生成网格/扫描线/回波），嵌在黄铜领口里，外侧三根钢丝护笼在顶部交汇到黄铜小尖
+  - 下部是三枚圆形胶木按钮（黄铜圈）、宝石指示灯、黄铜拨杆、滚花旋钮、黄铜铭牌和扬声器格栅；侧面是棕色皮革握把 + 黄铜铆钉，右侧黄铜扫描扳机，前侧黄铜鸡眼/皮革腕带、老式圆形多针接口和 `RAD-7` 黄铜小牌；背面有钢制皮带夹，顶部后方是短黄铜伸缩天线 + 弹簧圈
+  - 面板只缩进 2.2 mm，外圈 1.5 mm 黄铜包边；去掉原来的黑色密封圈/底圈，雷达罩、护笼、天线杆、腕带、按钮都压进或穿过机身，避免悬空大缝
+  - 对着它按 `E` 可拾取：桌面模型隐藏，屏幕右下角出现手持视图（独立透明 SubViewport）；手持视图不参与主世界碰撞/焦点，进入电脑界面时会临时隐藏，其他交互照常；移动时手持视图上下轻晃，幅度由 ACCESSIBILITY 的 HELD BOB 控制
+- **第一人称控制器**：`Character`（`CharacterBody3D`）+ 胶囊碰撞体 + `script/player.gd`，相机位于 1.6 m 眼高；走路时镜头轻微上下/左右晃动，幅度由 ACCESSIBILITY 的 CAMERA SWAY 控制
+- **凳子**：`Stool`（紧贴桌前，凳沿与桌沿相距 10 cm，人挤不过去）——凳面用桌面木纹材质、凳腿用桌腿材质，无靠背；按 `E` 平滑坐下，坐着时只能转视角（仍可对别的东西按 `E`），按 `Shift` 平滑起身；坐下后对准电脑屏幕按 `E` 进入屏幕过场
 - **交互焦点**：`HUD/UIRoot/Crosshair`（`CanvasLayer` + 自绘 `Control`），默认 `FOCUS` 档**平时完全不显示**；视线落到可交互物上时，标记才在物体表面浮出（小圆点 + 细环，带淡入和跟随），提示文字贴在标记旁边
 - **交互瞄准**：以视线中心为轴、默认 ±2.2° 的小圆锥（5×5 采样、2.5 m），取最靠近中心的可交互物，并带 0.15 秒粘滞；不用把中心精确压在把手上，稍微偏一点也能选中。参数在 `Character` 节点 Inspector 的「交互瞄准」分组
 - **交互**：焦点物体按 `E` 触发；提示会显示当前绑定的键和物体自己的动词（`[E] Open` / `[E] Turn on` / `[E] Sit down`）
@@ -136,7 +144,8 @@
 | `ESC` | 打开/关闭暂停菜单（`RESUME / SETTING / EXIT`）；转场黑幕期间只释放鼠标 |
 | 鼠标左键 | 在游戏里重新捕获鼠标 |
 | `E` | 与视线焦点的物体交互（门把手、门边的电灯按钮、台灯本身、凳子） |
-| 坐着并把视线停在屏幕上 1.5 秒 | 贴近屏幕：屏幕变亮 → 相机推近 → 屏幕里切换成 2D 雪花/CRT |
+| 坐着并对准电脑屏幕按 `E` | 进入电脑界面：相机推近 → 屏幕里切换成 2D 雪花/CRT；站着时电脑不可交互 |
+| `E`（对准扫描仪） | 拾取扫描仪：桌面模型消失，右下角出现手持视图；手持时其他交互不受影响 |
 | 贴近屏幕后按住 `Shift` | 原地倒放：CRT 断电 → 雪花回来 → 相机退回坐姿 → 起身 |
 
 默认没有常驻准星：平时屏幕上只有场景，视线落到可交互物上时才会在物体表面浮出焦点标记和 `[E] 动词` 提示。标记的形状、淡入淡出和跟随手感由 `script/crosshair.gd` 的导出参数控制；瞄准容差、粘滞时间和判定距离在 `Character` 节点的「交互瞄准」分组里。
@@ -190,10 +199,15 @@ escape-02/
 │   ├── lamp_switch.gd     # 开关灯：Light3D、自发光灯片、按键缩进、音效
 │   ├── door.gd            # 门把手交互：先转把手，再推开门
 │   ├── sit_spot.gd        # 凳子：按 E 坐下
-│   ├── screen_trance.gd   # 坐姿 + 盯着屏幕 1.5 秒 → 蓄力 / 推镜 / SubViewport / 原地返回
+│   ├── computer_interact.gd # 坐着时电脑的 E 交互碰撞 → 开始进入屏幕
+│   ├── scanner_pickup.gd  # 扫描仪拾取：隐藏桌面模型并显示手持视图
+│   ├── held_scanner.gd    # 屏幕右下角手持扫描仪（独立 SubViewport）
+│   ├── screen_trance.gd   # 坐姿 + 对准电脑按 E → 推镜 / SubViewport / 原地返回
 │   ├── scene_nodes.gd     # 场景节点名常量 + 按名字查找（不写父路径）
 │   ├── screen_void.gd     # 屏幕里的 2D 雪花/CRT（1152×836 画布）
 │   ├── facility_ui.gd     # FACILITY CONTROL 主页面：时间/日期、卡片悬停和打开
+│   ├── exe_status_menu.gd # EXECUTABLES 行：三角 / STATUS / SYNC 下拉（可复用）
+│   ├── bordered_hover_button.gd # 圆角边框按钮：悬停/选中自动反色
 │   ├── folder_card.gd     # 圆角文件夹卡片：悬停反色
 │   ├── folder_icon.gd     # 主页面上的线框文件夹图标
 │   ├── menu.gd            # 主菜单：3D 背景 + START/CONTINUE/SETTING/EXIT

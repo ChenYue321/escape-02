@@ -67,6 +67,8 @@ const PAGES := [
 		"rows": [
 			{"kind": "toggle", "label": "REDUCE FLICKER", "prop": "reduce_flicker"},
 			{"kind": "slider", "label": "SUBTITLE BG", "prop": "subtitle_bg", "min": 0.0, "max": 1.0, "step": 0.05, "fmt": "percent"},
+			{"kind": "slider", "label": "CAMERA SWAY", "prop": "camera_sway", "min": 0.0, "max": 2.0, "step": 0.05, "fmt": "percent"},
+			{"kind": "slider", "label": "HELD BOB", "prop": "held_bob", "min": 0.0, "max": 2.0, "step": 0.05, "fmt": "percent"},
 		],
 	},
 ]

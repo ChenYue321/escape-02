@@ -1,0 +1,1749 @@
+[gd_scene load_steps=119 format=3]
+
+[ext_resource type="Material" path="res://texture/computer/pc_plastic.tres" id="mat_plastic"]
+[ext_resource type="Material" path="res://texture/computer/pc_plastic_aged.tres" id="mat_aged"]
+[ext_resource type="Shader" path="res://shaders/crt_static.gdshader" id="shader_crt"]
+[ext_resource type="Script" path="res://script/crt_flicker.gd" id="script_flicker"]
+[ext_resource type="AudioStream" path="res://audio/sfx/tv_static.wav" id="audio_static"]
+
+[sub_resource type="StandardMaterial3D" id="MatDark"]
+albedo_color = Color(0.075, 0.075, 0.08, 1)
+roughness = 0.62
+
+[sub_resource type="StandardMaterial3D" id="MatBlack"]
+albedo_color = Color(0.025, 0.025, 0.028, 1)
+roughness = 0.45
+metallic = 0.05
+
+[sub_resource type="StandardMaterial3D" id="MatBeigeDark"]
+albedo_color = Color(0.56, 0.49, 0.37, 1)
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="MatCable"]
+albedo_color = Color(0.032, 0.032, 0.036, 1)
+roughness = 0.92
+metallic_specular = 0.2
+
+[sub_resource type="StandardMaterial3D" id="MatKey"]
+albedo_color = Color(0.70, 0.63, 0.48, 1)
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="MatMetal"]
+albedo_color = Color(0.55, 0.56, 0.57, 1)
+metallic = 0.8
+roughness = 0.28
+
+[sub_resource type="StandardMaterial3D" id="MatUSBBlue"]
+albedo_color = Color(0.035, 0.055, 0.08, 1)
+roughness = 0.55
+metallic = 0.1
+
+[sub_resource type="StandardMaterial3D" id="MatLEDGreen"]
+albedo_color = Color(0.1, 0.45, 0.16, 1)
+emission_enabled = true
+emission = Color(0.25, 1.0, 0.35, 1)
+emission_energy_multiplier = 2.2
+roughness = 0.25
+
+[sub_resource type="StandardMaterial3D" id="MatLEDAmber"]
+albedo_color = Color(0.55, 0.26, 0.04, 1)
+emission_enabled = true
+emission = Color(1.0, 0.45, 0.08, 1)
+emission_energy_multiplier = 2.0
+roughness = 0.25
+
+[sub_resource type="ShaderMaterial" id="MatScreen"]
+shader = ExtResource("shader_crt")
+shader_parameter/brightness = 0.68
+shader_parameter/grain = 560.0
+shader_parameter/speed = 20.0
+shader_parameter/scanlines = 240.0
+shader_parameter/scanline_strength = 0.22
+shader_parameter/vignette = 0.7
+shader_parameter/flicker = 0.08
+shader_parameter/roll_speed = 0.11
+shader_parameter/tint = Color(0.271, 0.659, 0.353, 1)
+shader_parameter/base_color = Color(0.0275, 0.0627, 0.0353, 1)
+shader_parameter/highlight_color = Color(0.514, 0.851, 0.584, 1)
+
+[sub_resource type="CylinderMesh" id="Cyl1"]
+top_radius = 0.009
+bottom_radius = 0.0105
+height = 0.006
+radial_segments = 4
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Keycap"]
+top_radius = 0.0087
+bottom_radius = 0.0103
+height = 0.006
+radial_segments = 4
+rings = 1
+smooth_faces = false
+
+[sub_resource type="SphereMesh" id="Sph3"]
+radius = 0.0022
+height = 0.0044
+radial_segments = 8
+rings = 4
+
+[sub_resource type="SphereMesh" id="Sph4"]
+radius = 0.002
+height = 0.004
+radial_segments = 8
+rings = 4
+
+[sub_resource type="SphereMesh" id="Sph5"]
+radius = 0.002
+height = 0.004
+radial_segments = 8
+rings = 4
+
+[sub_resource type="CylinderMesh" id="Cyl6"]
+top_radius = 0.012
+bottom_radius = 0.015
+height = 0.012
+radial_segments = 16
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Cyl7"]
+top_radius = 0.0026
+bottom_radius = 0.0026
+height = 1
+radial_segments = 8
+rings = 1
+
+[sub_resource type="BoxMesh" id="Box8"]
+size = Vector3(0.45, 0.128, 0.39)
+
+[sub_resource type="BoxMesh" id="Box9"]
+size = Vector3(0.46, 0.012, 0.4)
+
+[sub_resource type="BoxMesh" id="Box10"]
+size = Vector3(0.44, 0.1, 0.014)
+
+[sub_resource type="CylinderMesh" id="Cyl11"]
+top_radius = 0.008
+bottom_radius = 0.008
+height = 0.128
+radial_segments = 16
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Cyl12"]
+top_radius = 0.008
+bottom_radius = 0.008
+height = 0.128
+radial_segments = 16
+rings = 1
+
+[sub_resource type="BoxMesh" id="Box13"]
+size = Vector3(0.445, 0.006, 0.006)
+
+[sub_resource type="BoxMesh" id="Box14"]
+size = Vector3(0.445, 0.006, 0.006)
+
+[sub_resource type="BoxMesh" id="Box15"]
+size = Vector3(0.42, 0.1, 0.008)
+
+[sub_resource type="BoxMesh" id="Box16"]
+size = Vector3(0.055, 0.035, 0.012)
+
+[sub_resource type="BoxMesh" id="Box17"]
+size = Vector3(0.187, 0.052, 0.008)
+
+[sub_resource type="BoxMesh" id="Box18"]
+size = Vector3(0.175, 0.04, 0.006)
+
+[sub_resource type="BoxMesh" id="Box19"]
+size = Vector3(0.191, 0.008, 0.01)
+
+[sub_resource type="BoxMesh" id="Box20"]
+size = Vector3(0.191, 0.008, 0.01)
+
+[sub_resource type="BoxMesh" id="Box21"]
+size = Vector3(0.008, 0.056, 0.01)
+
+[sub_resource type="BoxMesh" id="Box22"]
+size = Vector3(0.008, 0.056, 0.01)
+
+[sub_resource type="BoxMesh" id="Box23"]
+size = Vector3(0.1435, 0.004, 0.002)
+
+[sub_resource type="BoxMesh" id="Box24"]
+size = Vector3(0.012, 0.008, 0.003)
+
+[sub_resource type="BoxMesh" id="Box25"]
+size = Vector3(0.187, 0.052, 0.008)
+
+[sub_resource type="BoxMesh" id="Box26"]
+size = Vector3(0.175, 0.04, 0.006)
+
+[sub_resource type="BoxMesh" id="Box27"]
+size = Vector3(0.191, 0.008, 0.01)
+
+[sub_resource type="BoxMesh" id="Box28"]
+size = Vector3(0.191, 0.008, 0.01)
+
+[sub_resource type="BoxMesh" id="Box29"]
+size = Vector3(0.008, 0.056, 0.01)
+
+[sub_resource type="BoxMesh" id="Box30"]
+size = Vector3(0.008, 0.056, 0.01)
+
+[sub_resource type="BoxMesh" id="Box31"]
+size = Vector3(0.1435, 0.004, 0.002)
+
+[sub_resource type="BoxMesh" id="Box32"]
+size = Vector3(0.012, 0.008, 0.003)
+
+[sub_resource type="BoxMesh" id="Box33"]
+size = Vector3(0.135, 0.04, 0.008)
+
+[sub_resource type="BoxMesh" id="Box34"]
+size = Vector3(0.125, 0.03, 0.006)
+
+[sub_resource type="BoxMesh" id="Box35"]
+size = Vector3(0.137, 0.005, 0.008)
+
+[sub_resource type="BoxMesh" id="Box36"]
+size = Vector3(0.137, 0.005, 0.008)
+
+[sub_resource type="BoxMesh" id="Box37"]
+size = Vector3(0.005, 0.042, 0.008)
+
+[sub_resource type="BoxMesh" id="Box38"]
+size = Vector3(0.005, 0.042, 0.008)
+
+[sub_resource type="BoxMesh" id="Box39"]
+size = Vector3(0.092, 0.0045, 0.002)
+
+[sub_resource type="BoxMesh" id="Box40"]
+size = Vector3(0.016, 0.007, 0.003)
+
+[sub_resource type="TorusMesh" id="Tor41"]
+inner_radius = 0.009
+outer_radius = 0.012
+rings = 16
+ring_segments = 8
+
+[sub_resource type="CylinderMesh" id="Cyl42"]
+top_radius = 0.0085
+bottom_radius = 0.0085
+height = 0.007
+radial_segments = 16
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Cyl43"]
+top_radius = 0.0045
+bottom_radius = 0.0045
+height = 0.006
+radial_segments = 12
+rings = 1
+
+[sub_resource type="BoxMesh" id="Box44"]
+size = Vector3(0.055, 0.0035, 0.004)
+
+[sub_resource type="BoxMesh" id="Box45"]
+size = Vector3(0.055, 0.0035, 0.004)
+
+[sub_resource type="BoxMesh" id="Box46"]
+size = Vector3(0.055, 0.0035, 0.004)
+
+[sub_resource type="BoxMesh" id="Box47"]
+size = Vector3(0.055, 0.0035, 0.004)
+
+[sub_resource type="BoxMesh" id="Box48"]
+size = Vector3(0.004, 0.0035, 0.085)
+
+[sub_resource type="BoxMesh" id="Box49"]
+size = Vector3(0.004, 0.0035, 0.085)
+
+[sub_resource type="BoxMesh" id="Box50"]
+size = Vector3(0.004, 0.0035, 0.085)
+
+[sub_resource type="BoxMesh" id="Box51"]
+size = Vector3(0.004, 0.0035, 0.085)
+
+[sub_resource type="BoxMesh" id="Box52"]
+size = Vector3(0.004, 0.0035, 0.085)
+
+[sub_resource type="BoxMesh" id="Box53"]
+size = Vector3(0.004, 0.0035, 0.085)
+
+[sub_resource type="BoxMesh" id="Box54"]
+size = Vector3(0.004, 0.0035, 0.085)
+
+[sub_resource type="BoxMesh" id="Box55"]
+size = Vector3(0.004, 0.0035, 0.085)
+
+[sub_resource type="BoxMesh" id="Box56"]
+size = Vector3(0.075, 0.0025, 0.012)
+
+[sub_resource type="BoxMesh" id="Box57"]
+size = Vector3(0.075, 0.0025, 0.012)
+
+[sub_resource type="BoxMesh" id="Box58"]
+size = Vector3(0.075, 0.0025, 0.012)
+
+[sub_resource type="BoxMesh" id="Box59"]
+size = Vector3(0.003, 0.032, 0.042)
+
+[sub_resource type="BoxMesh" id="Box60"]
+size = Vector3(0.002, 0.024, 0.034)
+
+[sub_resource type="BoxMesh" id="Box61"]
+size = Vector3(0.008, 0.016, 0.022)
+
+[sub_resource type="BoxMesh" id="Box62"]
+size = Vector3(0.003, 0.011, 0.017)
+
+[sub_resource type="BoxMesh" id="Box63"]
+size = Vector3(0.001, 0.004, 0.012)
+
+[sub_resource type="CylinderMesh" id="Cyl64"]
+top_radius = 0.115
+bottom_radius = 0.118
+height = 0.014
+radial_segments = 32
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Cyl65"]
+top_radius = 0.106
+bottom_radius = 0.112
+height = 0.006
+radial_segments = 32
+rings = 1
+
+[sub_resource type="TorusMesh" id="Tor66"]
+inner_radius = 0.093
+outer_radius = 0.101
+rings = 32
+ring_segments = 8
+
+[sub_resource type="BoxMesh" id="Box67"]
+size = Vector3(0.095, 0.028, 0.095)
+
+[sub_resource type="CylinderMesh" id="Cyl68"]
+top_radius = 0.019
+bottom_radius = 0.019
+height = 0.12
+radial_segments = 20
+rings = 1
+
+[sub_resource type="BoxMesh" id="Box69"]
+size = Vector3(0.35, 0.315, 0.28)
+
+[sub_resource type="CylinderMesh" id="RearTaper"]
+top_radius = 0.158
+bottom_radius = 0.095
+height = 0.15
+radial_segments = 8
+rings = 1
+smooth_faces = false
+
+[sub_resource type="BoxMesh" id="Box71"]
+size = Vector3(0.205, 0.178, 0.012)
+
+[sub_resource type="BoxMesh" id="Box72"]
+size = Vector3(0.06, 0.04, 0.014)
+
+[sub_resource type="BoxMesh" id="Box73"]
+size = Vector3(0.075, 0.0035, 0.02)
+
+[sub_resource type="BoxMesh" id="Box74"]
+size = Vector3(0.075, 0.0035, 0.02)
+
+[sub_resource type="BoxMesh" id="Box75"]
+size = Vector3(0.075, 0.0035, 0.02)
+
+[sub_resource type="BoxMesh" id="Box76"]
+size = Vector3(0.004, 0.0035, 0.075)
+
+[sub_resource type="BoxMesh" id="Box77"]
+size = Vector3(0.004, 0.0035, 0.075)
+
+[sub_resource type="BoxMesh" id="Box78"]
+size = Vector3(0.004, 0.0035, 0.075)
+
+[sub_resource type="BoxMesh" id="Box79"]
+size = Vector3(0.004, 0.0035, 0.075)
+
+[sub_resource type="BoxMesh" id="Box80"]
+size = Vector3(0.004, 0.0035, 0.075)
+
+[sub_resource type="BoxMesh" id="Box81"]
+size = Vector3(0.004, 0.0035, 0.075)
+
+[sub_resource type="BoxMesh" id="Box82"]
+size = Vector3(0.004, 0.0035, 0.075)
+
+[sub_resource type="BoxMesh" id="Box83"]
+size = Vector3(0.004, 0.0035, 0.075)
+
+[sub_resource type="BoxMesh" id="Box84"]
+size = Vector3(0.09, 0.0025, 0.012)
+
+[sub_resource type="BoxMesh" id="Box85"]
+size = Vector3(0.09, 0.0025, 0.012)
+
+[sub_resource type="BoxMesh" id="Box86"]
+size = Vector3(0.09, 0.0025, 0.012)
+
+[sub_resource type="BoxMesh" id="Box87"]
+size = Vector3(0.37, 0.03, 0.045)
+
+[sub_resource type="BoxMesh" id="Box88"]
+size = Vector3(0.37, 0.055, 0.05)
+
+[sub_resource type="BoxMesh" id="Box89"]
+size = Vector3(0.03, 0.225, 0.045)
+
+[sub_resource type="BoxMesh" id="Box90"]
+size = Vector3(0.03, 0.225, 0.045)
+
+[sub_resource type="CylinderMesh" id="Cyl91"]
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.31
+radial_segments = 16
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Cyl92"]
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.31
+radial_segments = 16
+rings = 1
+
+[sub_resource type="BoxMesh" id="Box93"]
+size = Vector3(0.37, 0.006, 0.006)
+
+[sub_resource type="BoxMesh" id="Box94"]
+size = Vector3(0.37, 0.006, 0.006)
+
+[sub_resource type="BoxMesh" id="Box95"]
+size = Vector3(0.318, 0.007, 0.006)
+
+[sub_resource type="BoxMesh" id="Box96"]
+size = Vector3(0.318, 0.007, 0.006)
+
+[sub_resource type="BoxMesh" id="Box97"]
+size = Vector3(0.007, 0.232, 0.006)
+
+[sub_resource type="BoxMesh" id="Box98"]
+size = Vector3(0.007, 0.232, 0.006)
+
+[sub_resource type="BoxMesh" id="Box99"]
+size = Vector3(0.31, 0.225, 0.012)
+
+[sub_resource type="TorusMesh" id="Tor100"]
+inner_radius = 0.008
+outer_radius = 0.0105
+rings = 16
+ring_segments = 8
+
+[sub_resource type="CylinderMesh" id="Cyl101"]
+top_radius = 0.0075
+bottom_radius = 0.0075
+height = 0.007
+radial_segments = 16
+rings = 1
+
+[sub_resource type="TorusMesh" id="Tor102"]
+inner_radius = 0.005
+outer_radius = 0.0068
+rings = 16
+ring_segments = 6
+
+[sub_resource type="CylinderMesh" id="Cyl103"]
+top_radius = 0.005
+bottom_radius = 0.005
+height = 0.007
+radial_segments = 12
+rings = 1
+
+[sub_resource type="TorusMesh" id="Tor104"]
+inner_radius = 0.005
+outer_radius = 0.0068
+rings = 16
+ring_segments = 6
+
+[sub_resource type="CylinderMesh" id="Cyl105"]
+top_radius = 0.005
+bottom_radius = 0.005
+height = 0.007
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Cyl106"]
+top_radius = 0.0028
+bottom_radius = 0.0028
+height = 0.006
+radial_segments = 12
+rings = 1
+
+[sub_resource type="BoxMesh" id="Box107"]
+size = Vector3(0.44, 0.018, 0.16)
+
+[sub_resource type="BoxMesh" id="Box108"]
+size = Vector3(0.43, 0.004, 0.15)
+
+[sub_resource type="BoxMesh" id="Box109"]
+size = Vector3(0.44, 0.007, 0.008)
+
+[sub_resource type="BoxMesh" id="Box110"]
+size = Vector3(0.42, 0.02, 0.022)
+
+[sub_resource type="BoxMesh" id="Box111"]
+size = Vector3(0.4, 0.002, 0.132)
+
+[sub_resource type="BoxMesh" id="Box112"]
+size = Vector3(0.06, 0.03, 0.045)
+
+
+[node name="ComputerModel" type="Node3D"]
+
+[node name="Case" type="Node3D" parent="."]
+
+[node name="Body" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0265, -0.002)
+material_override = ExtResource("mat_aged")
+mesh = SubResource("Box8")
+
+[node name="Top" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.091, 0)
+material_override = ExtResource("mat_aged")
+mesh = SubResource("Box9")
+
+[node name="Face" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.035, 0.196)
+material_override = ExtResource("mat_aged")
+mesh = SubResource("Box10")
+
+[node name="CornerL" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2235, 0.0265, 0.195)
+material_override = ExtResource("mat_aged")
+mesh = SubResource("Cyl11")
+
+[node name="CornerR" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2235, 0.0265, 0.195)
+material_override = ExtResource("mat_aged")
+mesh = SubResource("Cyl12")
+
+[node name="BevelTop" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 0.7071068, -0.7071068, 0, 0.7071068, 0.7071068, 0, 0.0955, 0.198)
+material_override = ExtResource("mat_aged")
+mesh = SubResource("Box13")
+
+[node name="BevelBottom" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 0.7071068, 0.7071068, 0, -0.7071068, 0.7071068, 0, -0.0415, 0.198)
+material_override = ExtResource("mat_aged")
+mesh = SubResource("Box14")
+
+[node name="RearPanel" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, -0.198)
+material_override = ExtResource("mat_aged")
+mesh = SubResource("Box15")
+
+[node name="PowerSocket" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, -0.005, -0.204)
+material_override = SubResource("MatDark")
+mesh = SubResource("Box16")
+
+[node name="Foot1" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.19, -0.045, 0.16)
+material_override = SubResource("MatDark")
+mesh = SubResource("Cyl6")
+
+[node name="Foot2" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.19, -0.045, 0.16)
+material_override = SubResource("MatDark")
+mesh = SubResource("Cyl6")
+
+[node name="Foot3" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.19, -0.045, -0.16)
+material_override = SubResource("MatDark")
+mesh = SubResource("Cyl6")
+
+[node name="Foot4" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.19, -0.045, -0.16)
+material_override = SubResource("MatDark")
+mesh = SubResource("Cyl6")
+
+[node name="Bay1Recess" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.095, 0.062, 0.198)
+material_override = SubResource("MatBlack")
+mesh = SubResource("Box17")
+
+[node name="Bay1Face" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.095, 0.062, 0.205)
+material_override = SubResource("MatDark")
+mesh = SubResource("Box18")
+
+[node name="Bay1FrameTop" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.095, 0.086, 0.209)
+material_override = ExtResource("mat_aged")
+mesh = SubResource("Box19")
+
+[node name="Bay1FrameBot" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.095, 0.038, 0.209)
+material_override = ExtResource("mat_aged")
+mesh = SubResource("Box20")
+
+[node name="Bay1FrameL" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0035, 0.062, 0.209)
+material_override = ExtResource("mat_aged")
+mesh = SubResource("Box21")
+
+[node name="Bay1FrameR" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1865, 0.062, 0.209)
+material_override = ExtResource("mat_aged")
+mesh = SubResource("Box22")
+
+[node name="Bay1Slot" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.095, 0.066, 0.209)
+material_override = SubResource("MatBlack")
+mesh = SubResource("Box23")
+
+[node name="Bay1Eject" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1685, 0.05, 0.21)
+material_override = SubResource("MatBeigeDark")
+mesh = SubResource("Box24")
+
+[node name="Bay1LED" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.17025, 0.074, 0.21)
+material_override = SubResource("MatLEDAmber")
+mesh = SubResource("Sph5")
+
+[node name="Bay2Recess" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.095, 0.013, 0.198)
+material_override = SubResource("MatBlack")
+mesh = SubResource("Box25")
+
+[node name="Bay2Face" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.095, 0.013, 0.205)
+material_override = SubResource("MatDark")
+mesh = SubResource("Box26")
+
+[node name="Bay2FrameTop" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.095, 0.037, 0.209)
+material_override = ExtResource("mat_aged")
+mesh = SubResource("Box27")
+
+[node name="Bay2FrameBot" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.095, -0.011, 0.209)
+material_override = ExtResource("mat_aged")
+mesh = SubResource("Box28")
+
+[node name="Bay2FrameL" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0035, 0.013, 0.209)
+material_override = ExtResource("mat_aged")
+mesh = SubResource("Box29")
+
+[node name="Bay2FrameR" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1865, 0.013, 0.209)
+material_override = ExtResource("mat_aged")
+mesh = SubResource("Box30")
+
+[node name="Bay2Slot" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.095, 0.017, 0.209)
+material_override = SubResource("MatBlack")
+mesh = SubResource("Box31")
+
+[node name="Bay2Eject" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1685, 0.001, 0.21)
+material_override = SubResource("MatBeigeDark")
+mesh = SubResource("Box32")
+
+[node name="Bay2LED" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.17025, 0.025, 0.21)
+material_override = SubResource("MatLEDAmber")
+mesh = SubResource("Sph5")
+
+[node name="FloppyRecess" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.115, 0.005, 0.199)
+material_override = SubResource("MatBlack")
+mesh = SubResource("Box33")
+
+[node name="FloppyFace" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.115, 0.005, 0.204)
+material_override = ExtResource("mat_aged")
+mesh = SubResource("Box34")
+
+[node name="FloppyFrameTop" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.115, 0.0235, 0.207)
+material_override = ExtResource("mat_aged")
+mesh = SubResource("Box35")
+
+[node name="FloppyFrameBot" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.115, -0.0135, 0.207)
+material_override = ExtResource("mat_aged")
+mesh = SubResource("Box36")
+
+[node name="FloppyFrameL" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.181, 0.005, 0.207)
+material_override = ExtResource("mat_aged")
+mesh = SubResource("Box37")
+
+[node name="FloppyFrameR" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.049, 0.005, 0.207)
+material_override = ExtResource("mat_aged")
+mesh = SubResource("Box38")
+
+[node name="FloppySlot" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.118, 0.009, 0.208)
+material_override = SubResource("MatBlack")
+mesh = SubResource("Box39")
+
+[node name="FloppyEject" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.166, 0.004, 0.208)
+material_override = SubResource("MatBeigeDark")
+mesh = SubResource("Box40")
+
+[node name="FloppyLED" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.066, 0.004, 0.208)
+material_override = SubResource("MatLEDGreen")
+mesh = SubResource("Sph4")
+
+[node name="PowerRing" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 6.123234e-17, -1, 0, 1, 6.123234e-17, 0.19, -0.022, 0.205)
+material_override = SubResource("MatBeigeDark")
+mesh = SubResource("Tor41")
+
+[node name="PowerButton" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 6.123234e-17, -1, 0, 1, 6.123234e-17, 0.19, -0.022, 0.208)
+material_override = SubResource("MatDark")
+mesh = SubResource("Cyl42")
+
+[node name="ResetButton" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 6.123234e-17, -1, 0, 1, 6.123234e-17, 0.168, -0.022, 0.207)
+material_override = SubResource("MatBeigeDark")
+mesh = SubResource("Cyl43")
+
+[node name="PowerLED" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.155, 0.001, 0.208)
+material_override = SubResource("MatLEDGreen")
+mesh = SubResource("Sph4")
+
+[node name="HDDLED" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.143, 0.001, 0.208)
+material_override = SubResource("MatLEDAmber")
+mesh = SubResource("Sph5")
+
+[node name="FrontVent1" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.19, 0.041, 0.204)
+material_override = SubResource("MatBlack")
+mesh = SubResource("Box44")
+
+[node name="FrontVent2" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.19, 0.051, 0.204)
+material_override = SubResource("MatBlack")
+mesh = SubResource("Box45")
+
+[node name="FrontVent3" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.19, 0.061, 0.204)
+material_override = SubResource("MatBlack")
+mesh = SubResource("Box46")
+
+[node name="FrontVent4" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.19, 0.071, 0.204)
+material_override = SubResource("MatBlack")
+mesh = SubResource("Box47")
+
+[node name="SideVent1L" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2265, 0.035, -0.075)
+material_override = SubResource("MatBlack")
+mesh = SubResource("Box48")
+
+[node name="SideVent2L" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2265, 0.047, -0.075)
+material_override = SubResource("MatBlack")
+mesh = SubResource("Box49")
+
+[node name="SideVent3L" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2265, 0.059, -0.075)
+material_override = SubResource("MatBlack")
+mesh = SubResource("Box50")
+
+[node name="SideVent4L" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2265, 0.071, -0.075)
+material_override = SubResource("MatBlack")
+mesh = SubResource("Box51")
+
+[node name="SideVent1R" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2265, 0.035, -0.075)
+material_override = SubResource("MatBlack")
+mesh = SubResource("Box52")
+
+[node name="SideVent2R" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2265, 0.047, -0.075)
+material_override = SubResource("MatBlack")
+mesh = SubResource("Box53")
+
+[node name="SideVent3R" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2265, 0.059, -0.075)
+material_override = SubResource("MatBlack")
+mesh = SubResource("Box54")
+
+[node name="SideVent4R" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2265, 0.071, -0.075)
+material_override = SubResource("MatBlack")
+mesh = SubResource("Box55")
+
+[node name="TopVent1" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.045, 0.0975, -0.095)
+material_override = SubResource("MatBlack")
+mesh = SubResource("Box56")
+
+[node name="TopVent2" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.045, 0.0975, -0.077)
+material_override = SubResource("MatBlack")
+mesh = SubResource("Box57")
+
+[node name="TopVent3" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.045, 0.0975, -0.059)
+material_override = SubResource("MatBlack")
+mesh = SubResource("Box58")
+
+[node name="USBPanel" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.227, 0.045, 0.115)
+material_override = ExtResource("mat_aged")
+mesh = SubResource("Box59")
+
+[node name="USBRecess" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2285, 0.045, 0.115)
+material_override = SubResource("MatDark")
+mesh = SubResource("Box60")
+
+[node name="USBShield" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2305, 0.045, 0.115)
+material_override = SubResource("MatMetal")
+mesh = SubResource("Box61")
+
+[node name="USBInner" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.234, 0.045, 0.115)
+material_override = SubResource("MatBlack")
+mesh = SubResource("Box62")
+
+[node name="USBTongue" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.235, 0.045, 0.115)
+material_override = SubResource("MatUSBBlue")
+mesh = SubResource("Box63")
+
+[node name="CaseScrewLT" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.205, 0.081, 0.204)
+material_override = SubResource("MatDark")
+mesh = SubResource("Sph3")
+
+[node name="CaseScrewLB" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.205, -0.016, 0.204)
+material_override = SubResource("MatDark")
+mesh = SubResource("Sph3")
+
+[node name="CaseScrewRT" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.205, 0.081, 0.204)
+material_override = SubResource("MatDark")
+mesh = SubResource("Sph3")
+
+[node name="CaseScrewRB" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.205, -0.016, 0.204)
+material_override = SubResource("MatDark")
+mesh = SubResource("Sph3")
+
+[node name="Monitor" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.097, -0.02)
+script = ExtResource("script_flicker")
+base_brightness = 0.68
+
+[node name="Base" type="MeshInstance3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.007, 0)
+material_override = ExtResource("mat_aged")
+mesh = SubResource("Cyl64")
+
+[node name="BaseTop" type="MeshInstance3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.016, 0)
+material_override = ExtResource("mat_aged")
+mesh = SubResource("Cyl65")
+
+[node name="BaseRing" type="MeshInstance3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+material_override = SubResource("MatBeigeDark")
+mesh = SubResource("Tor66")
+
+[node name="Neck" type="MeshInstance3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.031, 0)
+material_override = ExtResource("mat_aged")
+mesh = SubResource("Box67")
+
+[node name="Hinge" type="MeshInstance3D" parent="Monitor"]
+transform = Transform3D(6.123234e-17, -1, 0, 1, 6.123234e-17, 0, 0, 0, 1, 0, 0.046, 0)
+material_override = SubResource("MatBeigeDark")
+mesh = SubResource("Cyl68")
+
+[node name="Body" type="MeshInstance3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.209, -0.015)
+material_override = ExtResource("mat_aged")
+mesh = SubResource("Box69")
+
+[node name="RearTaper" type="MeshInstance3D" parent="Monitor"]
+transform = Transform3D(1.385819, 0, 0.508969, 0.5740251, 6.123234e-17, -1.22876, -3.51489e-17, 1, 7.523984e-17, 0, 0.209, -0.225)
+material_override = ExtResource("mat_aged")
+mesh = SubResource("RearTaper")
+
+[node name="RearCap" type="MeshInstance3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.209, -0.302)
+material_override = ExtResource("mat_aged")
+mesh = SubResource("Box71")
+
+[node name="RearSocket" type="MeshInstance3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 0.16, -0.309)
+material_override = SubResource("MatDark")
+mesh = SubResource("Box72")
+
+[node name="RearVent1" type="MeshInstance3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.285, -0.27)
+material_override = SubResource("MatBlack")
+mesh = SubResource("Box73")
+
+[node name="RearVent2" type="MeshInstance3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.303, -0.27)
+material_override = SubResource("MatBlack")
+mesh = SubResource("Box74")
+
+[node name="RearVent3" type="MeshInstance3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.321, -0.27)
+material_override = SubResource("MatBlack")
+mesh = SubResource("Box75")
+
+[node name="MonSideVent1L" type="MeshInstance3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1765, 0.24, -0.075)
+material_override = SubResource("MatBlack")
+mesh = SubResource("Box76")
+
+[node name="MonSideVent2L" type="MeshInstance3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1765, 0.256, -0.075)
+material_override = SubResource("MatBlack")
+mesh = SubResource("Box77")
+
+[node name="MonSideVent3L" type="MeshInstance3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1765, 0.272, -0.075)
+material_override = SubResource("MatBlack")
+mesh = SubResource("Box78")
+
+[node name="MonSideVent4L" type="MeshInstance3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1765, 0.288, -0.075)
+material_override = SubResource("MatBlack")
+mesh = SubResource("Box79")
+
+[node name="MonSideVent1R" type="MeshInstance3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1765, 0.24, -0.075)
+material_override = SubResource("MatBlack")
+mesh = SubResource("Box80")
+
+[node name="MonSideVent2R" type="MeshInstance3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1765, 0.256, -0.075)
+material_override = SubResource("MatBlack")
+mesh = SubResource("Box81")
+
+[node name="MonSideVent3R" type="MeshInstance3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1765, 0.272, -0.075)
+material_override = SubResource("MatBlack")
+mesh = SubResource("Box82")
+
+[node name="MonSideVent4R" type="MeshInstance3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1765, 0.288, -0.075)
+material_override = SubResource("MatBlack")
+mesh = SubResource("Box83")
+
+[node name="MonTopVent1" type="MeshInstance3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.367, -0.1)
+material_override = SubResource("MatBlack")
+mesh = SubResource("Box84")
+
+[node name="MonTopVent2" type="MeshInstance3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.367, -0.084)
+material_override = SubResource("MatBlack")
+mesh = SubResource("Box85")
+
+[node name="MonTopVent3" type="MeshInstance3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.367, -0.068)
+material_override = SubResource("MatBlack")
+mesh = SubResource("Box86")
+
+[node name="BezelTop" type="MeshInstance3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3515, 0.145)
+material_override = ExtResource("mat_aged")
+mesh = SubResource("Box87")
+
+[node name="BezelBottom" type="MeshInstance3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.084, 0.145)
+material_override = ExtResource("mat_aged")
+mesh = SubResource("Box88")
+
+[node name="BezelLeft" type="MeshInstance3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.17, 0.224, 0.145)
+material_override = ExtResource("mat_aged")
+mesh = SubResource("Box89")
+
+[node name="BezelRight" type="MeshInstance3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.17, 0.224, 0.145)
+material_override = ExtResource("mat_aged")
+mesh = SubResource("Box90")
+
+[node name="BezelCornerL" type="MeshInstance3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.181, 0.209, 0.15)
+material_override = ExtResource("mat_aged")
+mesh = SubResource("Cyl91")
+
+[node name="BezelCornerR" type="MeshInstance3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.181, 0.209, 0.15)
+material_override = ExtResource("mat_aged")
+mesh = SubResource("Cyl92")
+
+[node name="BezelBevelTop" type="MeshInstance3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 0.7071068, -0.7071068, 0, 0.7071068, 0.7071068, 0, 0.3655, 0.16)
+material_override = ExtResource("mat_aged")
+mesh = SubResource("Box93")
+
+[node name="BezelBevelBottom" type="MeshInstance3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 0.7071068, 0.7071068, 0, -0.7071068, 0.7071068, 0, 0.0575, 0.16)
+material_override = ExtResource("mat_aged")
+mesh = SubResource("Box94")
+
+[node name="RimTop" type="MeshInstance3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.34, 0.159)
+material_override = SubResource("MatBlack")
+mesh = SubResource("Box95")
+
+[node name="RimBottom" type="MeshInstance3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.108, 0.159)
+material_override = SubResource("MatBlack")
+mesh = SubResource("Box96")
+
+[node name="RimLeft" type="MeshInstance3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.158, 0.224, 0.159)
+material_override = SubResource("MatBlack")
+mesh = SubResource("Box97")
+
+[node name="RimRight" type="MeshInstance3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.158, 0.224, 0.159)
+material_override = SubResource("MatBlack")
+mesh = SubResource("Box98")
+
+[node name="Screen" type="MeshInstance3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.224, 0.15)
+material_override = SubResource("MatScreen")
+mesh = SubResource("Box99")
+
+[node name="ChinPowerRing" type="MeshInstance3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 6.123234e-17, -1, 0, 1, 6.123234e-17, 0.15, 0.075, 0.169)
+material_override = SubResource("MatBeigeDark")
+mesh = SubResource("Tor100")
+
+[node name="ChinPower" type="MeshInstance3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 6.123234e-17, -1, 0, 1, 6.123234e-17, 0.15, 0.075, 0.172)
+material_override = SubResource("MatDark")
+mesh = SubResource("Cyl101")
+
+[node name="ChinPowerLED" type="MeshInstance3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.17, 0.066, 0.171)
+material_override = SubResource("MatLEDGreen")
+mesh = SubResource("Sph4")
+
+[node name="Knob1Ring" type="MeshInstance3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 6.123234e-17, -1, 0, 1, 6.123234e-17, -0.14, 0.078, 0.169)
+material_override = SubResource("MatBeigeDark")
+mesh = SubResource("Tor102")
+
+[node name="Knob1" type="MeshInstance3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 6.123234e-17, -1, 0, 1, 6.123234e-17, -0.14, 0.078, 0.172)
+material_override = SubResource("MatDark")
+mesh = SubResource("Cyl103")
+
+[node name="Knob2Ring" type="MeshInstance3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 6.123234e-17, -1, 0, 1, 6.123234e-17, -0.112, 0.078, 0.169)
+material_override = SubResource("MatBeigeDark")
+mesh = SubResource("Tor104")
+
+[node name="Knob2" type="MeshInstance3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 6.123234e-17, -1, 0, 1, 6.123234e-17, -0.112, 0.078, 0.172)
+material_override = SubResource("MatDark")
+mesh = SubResource("Cyl105")
+
+[node name="HeadphoneJack" type="MeshInstance3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 6.123234e-17, -1, 0, 1, 6.123234e-17, -0.03, 0.078, 0.171)
+material_override = SubResource("MatBlack")
+mesh = SubResource("Cyl106")
+
+[node name="ChinLED2" type="MeshInstance3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.132, 0.066, 0.171)
+material_override = SubResource("MatLEDAmber")
+mesh = SubResource("Sph5")
+
+[node name="BezelScrewLT" type="MeshInstance3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.177, 0.35, 0.169)
+material_override = SubResource("MatDark")
+mesh = SubResource("Sph3")
+
+[node name="BezelScrewLB" type="MeshInstance3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.177, 0.08, 0.169)
+material_override = SubResource("MatDark")
+mesh = SubResource("Sph3")
+
+[node name="BezelScrewRT" type="MeshInstance3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.177, 0.35, 0.169)
+material_override = SubResource("MatDark")
+mesh = SubResource("Sph3")
+
+[node name="BezelScrewRB" type="MeshInstance3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.177, 0.08, 0.169)
+material_override = SubResource("MatDark")
+mesh = SubResource("Sph3")
+
+[node name="Monitor Light" type="OmniLight3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.219, 0.24)
+light_color = Color(0.271, 0.659, 0.353, 1)
+light_energy = 0.0
+light_size = 0.15
+omni_range = 1.6
+
+[node name="Static Noise" type="AudioStreamPlayer3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.219, 0.05)
+stream = ExtResource("audio_static")
+volume_db = -3.0
+unit_size = 1.0
+autoplay = true
+max_distance = 6.43
+
+[node name="Keyboard" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9975641, -0.06975647, 0, 0.06975647, 0.9975641, 0, -0.04, 0.35)
+
+[node name="Body" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.009, 0)
+material_override = ExtResource("mat_aged")
+mesh = SubResource("Box107")
+
+[node name="TopPlate" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.017, 0)
+material_override = ExtResource("mat_aged")
+mesh = SubResource("Box108")
+
+[node name="FrontLip" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.014, 0.077)
+material_override = ExtResource("mat_aged")
+mesh = SubResource("Box109")
+
+[node name="BackRiser" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.026, -0.07)
+material_override = ExtResource("mat_aged")
+mesh = SubResource("Box110")
+
+[node name="KeyDeck" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0195, 0)
+material_override = SubResource("MatDark")
+mesh = SubResource("Box111")
+
+[node name="Key001" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.19755, 0.0215, -0.066)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key002" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.17905, 0.0215, -0.066)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key003" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.16055, 0.0215, -0.066)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key004" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.14205, 0.0215, -0.066)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key005" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.12355, 0.0215, -0.066)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key006" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.10505, 0.0215, -0.066)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key007" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.08655, 0.0215, -0.066)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key008" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.06805, 0.0215, -0.066)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key009" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.04955, 0.0215, -0.066)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key010" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.03105, 0.0215, -0.066)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key011" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.01255, 0.0215, -0.066)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key012" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, 0.00595, 0.0215, -0.066)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key013" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, 0.02445, 0.0215, -0.066)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key014" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, 0.06945, 0.0215, -0.066)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key015" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, 0.08795, 0.0215, -0.066)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key016" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, 0.10645, 0.0215, -0.066)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key017" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, 0.14345, 0.0215, -0.066)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key018" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, 0.16195, 0.0215, -0.066)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key019" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, 0.18045, 0.0215, -0.066)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key020" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, 0.19895, 0.0215, -0.066)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key021" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.19755, 0.0215, -0.034)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key022" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.17905, 0.0215, -0.034)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key023" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.16055, 0.0215, -0.034)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key024" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.14205, 0.0215, -0.034)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key025" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.12355, 0.0215, -0.034)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key026" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.10505, 0.0215, -0.034)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key027" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.08655, 0.0215, -0.034)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key028" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.06805, 0.0215, -0.034)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key029" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.04955, 0.0215, -0.034)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key030" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.03105, 0.0215, -0.034)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key031" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.01255, 0.0215, -0.034)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key032" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, 0.00595, 0.0215, -0.034)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key033" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, 0.02445, 0.0215, -0.034)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key034" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(1.617628, 0, 1.617628, 0, 1, 0, -0.7071068, 0, 0.7071068, 0.0522, 0.0215, -0.034)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key035" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(1.169632, 0, 1.169632, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.192925, 0.0215, -0.013)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key036" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.1698, 0.0215, -0.013)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key037" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.1513, 0.0215, -0.013)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key038" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.1328, 0.0215, -0.013)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key039" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.1143, 0.0215, -0.013)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key040" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.0958, 0.0215, -0.013)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key041" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.0773, 0.0215, -0.013)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key042" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.0588, 0.0215, -0.013)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key043" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.0403, 0.0215, -0.013)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key044" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.0218, 0.0215, -0.013)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key045" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.0033, 0.0215, -0.013)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key046" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, 0.0152, 0.0215, -0.013)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key047" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, 0.0337, 0.0215, -0.013)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key048" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(1.169632, 0, 1.169632, 0, 1, 0, -0.7071068, 0, 0.7071068, 0.056825, 0.0215, -0.013)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key049" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(1.39363, 0, 1.39363, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.1906125, 0.0215, 0.008)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key050" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.165175, 0.0215, 0.008)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key051" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.146675, 0.0215, 0.008)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key052" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.128175, 0.0215, 0.008)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key053" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.109675, 0.0215, 0.008)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key054" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.091175, 0.0215, 0.008)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key055" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.072675, 0.0215, 0.008)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key056" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.054175, 0.0215, 0.008)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key057" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.035675, 0.0215, 0.008)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key058" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.017175, 0.0215, 0.008)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key059" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, 0.001325, 0.0215, 0.008)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key060" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, 0.019825, 0.0215, 0.008)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key061" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(1.841626, 0, 1.841626, 0, 1, 0, -0.7071068, 0, 0.7071068, 0.0498875, 0.0215, 0.008)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key062" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(1.841626, 0, 1.841626, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.1859875, 0.0215, 0.029)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key063" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.155925, 0.0215, 0.029)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key064" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.137425, 0.0215, 0.029)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key065" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.118925, 0.0215, 0.029)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key066" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.100425, 0.0215, 0.029)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key067" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.081925, 0.0215, 0.029)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key068" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.063425, 0.0215, 0.029)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key069" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.044925, 0.0215, 0.029)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key070" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.026425, 0.0215, 0.029)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key071" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.007925, 0.0215, 0.029)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key072" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, 0.010575, 0.0215, 0.029)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key073" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(2.289621, 0, 2.289621, 0, 1, 0, -0.7071068, 0, 0.7071068, 0.0452625, 0.0215, 0.029)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key074" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(1.169632, 0, 1.169632, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.192925, 0.0215, 0.05)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key075" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.1698, 0.0215, 0.05)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key076" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.9456342, 0, 0.9456342, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.1489875, 0.0215, 0.05)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key077" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(5.649589, 0, 5.649589, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.0773, 0.0215, 0.05)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key078" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.9456342, 0, 0.9456342, 0, 1, 0, -0.7071068, 0, 0.7071068, -0.0056125, 0.0215, 0.05)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key079" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, 0.0152, 0.0215, 0.05)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key080" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, 0.0337, 0.0215, 0.05)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key081" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(1.169632, 0, 1.169632, 0, 1, 0, -0.7071068, 0, 0.7071068, 0.056825, 0.0215, 0.05)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key082" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, 0.08145, 0.0215, -0.034)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key083" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, 0.09995, 0.0215, -0.034)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key084" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, 0.11845, 0.0215, -0.034)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key085" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, 0.08145, 0.0215, -0.013)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key086" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, 0.09995, 0.0215, -0.013)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key087" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, 0.11845, 0.0215, -0.013)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key088" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, 0.10045, 0.0215, 0.029)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key089" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, 0.08145, 0.0215, 0.05)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key090" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, 0.09995, 0.0215, 0.05)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key091" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, 0.11845, 0.0215, 0.05)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key092" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, 0.14345, 0.0215, -0.034)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key093" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, 0.16195, 0.0215, -0.034)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key094" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, 0.18045, 0.0215, -0.034)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key095" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, 0.19895, 0.0215, -0.034)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key096" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, 0.14345, 0.0215, -0.013)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key097" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, 0.16195, 0.0215, -0.013)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key098" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, 0.18045, 0.0215, -0.013)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key099" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, 0.19895, 0.0215, -0.013)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key100" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, 0.14345, 0.0215, 0.008)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key101" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, 0.16195, 0.0215, 0.008)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key102" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, 0.18045, 0.0215, 0.008)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key103" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, 0.19895, 0.0215, 0.008)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key104" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, 0.14345, 0.0215, 0.029)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key105" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, 0.16195, 0.0215, 0.029)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key106" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, 0.18045, 0.0215, 0.029)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key107" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, 0.19895, 0.0215, 0.029)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key108" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(1.617628, 0, 1.617628, 0, 1, 0, -0.7071068, 0, 0.7071068, 0.1527, 0.0215, 0.05)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key109" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, 0.18045, 0.0215, 0.05)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="Key110" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(0.7216364, 0, 0.7216364, 0, 1, 0, -0.7071068, 0, 0.7071068, 0.19895, 0.0215, 0.05)
+material_override = SubResource("MatKey")
+mesh = SubResource("Keycap")
+
+[node name="KBLED1" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.19, 0.03, -0.058)
+material_override = SubResource("MatLEDGreen")
+mesh = SubResource("Sph4")
+
+[node name="KBLED2" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.03, -0.058)
+material_override = SubResource("MatLEDAmber")
+mesh = SubResource("Sph5")
+
+[node name="KBLED3" type="MeshInstance3D" parent="Keyboard"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.21, 0.03, -0.058)
+material_override = SubResource("MatLEDAmber")
+mesh = SubResource("Sph5")
+
+[node name="KBCable1" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(-0.9486833, 0.012, 0.06523281, 0, -0.008, 0.9784921, 0.3162278, 0.036, 0.1956984, 0.174, -0.016, 0.22)
+material_override = SubResource("MatCable")
+mesh = SubResource("Cyl7")
+
+[node name="KBCable2" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(-0.9957407, 0.005, 0.0134552, 0, -0.008, 0.9892938, 0.09219821, 0.054, 0.1453162, 0.1825, -0.024, 0.265)
+material_override = SubResource("MatCable")
+mesh = SubResource("Cyl7")
+
+[node name="KBCable3" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(-0.8786245, -0.025, -0.07212886, 0, -0.008, 0.988526, -0.4775133, 0.046, 0.1327171, 0.1725, -0.032, 0.315)
+material_override = SubResource("MatCable")
+mesh = SubResource("Cyl7")
+
+[node name="PowerCord1" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(0.8479983, 0.03, 0.4859338, -0, -0.13, 0.3992133, 0.5299989, -0.048, -0.7774941, 0.175, -0.075, -0.226)
+material_override = SubResource("MatCable")
+mesh = SubResource("Cyl7")
+
+[node name="PowerCord2" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(0.9828722, 0.015, 0.1679188, -0, -0.18, 0.412023, 0.1842885, -0.08, -0.895567, 0.1975, -0.23, -0.29)
+material_override = SubResource("MatCable")
+mesh = SubResource("Cyl7")
+
+[node name="PowerCord3" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, -0, -0.22, 0.4138029, 0, -0.1, -0.9103665, 0.205, -0.43, -0.38)
+material_override = SubResource("MatCable")
+mesh = SubResource("Cyl7")
+
+[node name="PowerCord4" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, -0, -0.035, 0.9320047, 0, -0.09, -0.3624463, 0.205, -0.5575, -0.475)
+material_override = SubResource("MatCable")
+mesh = SubResource("Cyl7")
+
+[node name="PowerPlug" type="MeshInstance3D" parent="Case"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.205, -0.575, -0.545)
+material_override = SubResource("MatDark")
+mesh = SubResource("Box112")

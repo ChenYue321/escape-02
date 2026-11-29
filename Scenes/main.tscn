@@ -41,6 +41,11 @@
 [ext_resource type="PackedScene" path="res://Scenes/props/cardboard_box_half_open.tscn" id="50_box_half"]
 [ext_resource type="PackedScene" path="res://Scenes/props/cardboard_box_open.tscn" id="51_box_open"]
 [ext_resource type="PackedScene" path="res://Scenes/props/paper_pile.tscn" id="52_paper_pile"]
+[ext_resource type="PackedScene" path="res://Scenes/props/scanner.tscn" id="scanner_scene"]
+[ext_resource type="PackedScene" path="res://Scenes/props/computer.tscn" id="computer_scene"]
+
+[ext_resource type="Script" path="res://script/scanner_pickup.gd" id="scanner_pickup_script"]
+[ext_resource type="PackedScene" path="res://Scenes/held_scanner.tscn" id="held_scanner_scene"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_camera_filter"]
 resource_local_to_scene = true
@@ -145,6 +150,9 @@ emission_energy_multiplier = 2.0
 [sub_resource type="BoxMesh" id="BoxMesh_door_lamp_glow"]
 size = Vector3(0.26, 0.006, 0.07)
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_scanner_pickup"]
+size = Vector3(0.09, 0.06, 0.16)
+
 [sub_resource type="BoxShape3D" id="BoxShape3D_desk"]
 size = Vector3(1.8, 0.05, 1)
 
@@ -213,7 +221,7 @@ albedo_color = Color(0.028, 0.028, 0.031, 1)
 metallic_specular = 0.22
 roughness = 0.92
 
-[sub_resource type="ArrayMesh" id="ArrayMesh_aqgau"]
+[sub_resource type="ArrayMesh" id="ArrayMesh_o1aky"]
 _surfaces = [{
 "aabb": AABB(-0.19347723, -0.055, -0.0049604173, 0.27184463, 0.059961036, 0.31877378),
 "format": 34359742471,
@@ -232,7 +240,7 @@ _data = {
 }
 point_count = 11
 
-[sub_resource type="ArrayMesh" id="ArrayMesh_8cuat"]
+[sub_resource type="ArrayMesh" id="ArrayMesh_kwxat"]
 _surfaces = [{
 "aabb": AABB(-0.0099948, -0.61257005, -1.334069, 0.25991905, 0.62251544, 1.3351121),
 "format": 34359742471,
@@ -284,7 +292,6 @@ shader_parameter/scanline_strength = 0.22
 shader_parameter/vignette = 0.7
 shader_parameter/flicker = 0.08
 shader_parameter/roll_speed = 0.11
-shader_parameter/charge_glow = 0.0
 shader_parameter/tint = Color(0.271, 0.659, 0.353, 1)
 shader_parameter/base_color = Color(0.0275, 0.0627, 0.0353, 1)
 shader_parameter/highlight_color = Color(0.514, 0.851, 0.584, 1)
@@ -513,7 +520,9 @@ shape = SubResource("CapsuleShape3D_body")
 
 [node name="FallVoice" type="AudioStreamPlayer" parent="Character" unique_id=1321540066]
 
-[node name="Camera3D" type="Camera3D" parent="Character" unique_id=1550534383]
+[node name="SwayPivot" type="Node3D" parent="Character" unique_id=1550534384]
+
+[node name="Camera3D" type="Camera3D" parent="Character/SwayPivot" unique_id=1550534383]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5999999, 0)
 
 [node name="ScreenTrance" type="Node" parent="Character" unique_id=1479308709]
@@ -523,6 +532,8 @@ script = ExtResource("34_trance")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
 cast_shadow = 3
 mesh = SubResource("CylinderMesh_p3ljj")
+
+[node name="HeldScanner" parent="." instance=ExtResource("held_scanner_scene")]
 
 [node name="Initial Room" type="Node3D" parent="." unique_id=1917453701]
 
@@ -675,6 +686,20 @@ spot_angle = 52.0
 [node name="Desk" type="Node3D" parent="Initial Room" unique_id=1186838603]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, -2.5)
 
+[node name="Scanner" parent="Initial Room/Desk" unique_id=1995769991 instance=ExtResource("scanner_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.635, 0.025, 0.31200004)
+
+[node name="ScannerPickup" type="StaticBody3D" parent="Initial Room/Desk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.635, 0.025, 0.31200004)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("scanner_pickup_script")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Initial Room/Desk/ScannerPickup"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+visible = false
+shape = SubResource("BoxShape3D_scanner_pickup")
+
 [node name="DeskCollision" type="StaticBody3D" parent="Initial Room/Desk" unique_id=235933164]
 
 [node name="Top" type="CollisionShape3D" parent="Initial Room/Desk/DeskCollision" unique_id=1937107256]
@@ -726,191 +751,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.04, 0.35)
 visible = false
 shape = SubResource("BoxShape3D_computer_keyboard")
 
-[node name="Case" type="Node3D" parent="Initial Room/Desk/Computer" unique_id=2061642083]
-
-[node name="Body" type="MeshInstance3D" parent="Initial Room/Desk/Computer/Case" unique_id=1913259887]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.027, 0)
-material_override = ExtResource("22_plastic_aged")
-mesh = SubResource("BoxMesh_case_body")
-
-[node name="Face" type="MeshInstance3D" parent="Initial Room/Desk/Computer/Case" unique_id=361798578]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.037, 0.203)
-material_override = ExtResource("22_plastic_aged")
-mesh = SubResource("BoxMesh_case_face")
-
-[node name="Drive Bay Upper" type="MeshInstance3D" parent="Initial Room/Desk/Computer/Case" unique_id=699095510]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0.062607884, 0.20599961)
-material_override = SubResource("StandardMaterial3D_dark_plastic")
-mesh = SubResource("BoxMesh_case_bay")
-
-[node name="Drive Bay Lower" type="MeshInstance3D" parent="Initial Room/Desk/Computer/Case" unique_id=1680712584]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0.01456213, 0.20599985)
-material_override = SubResource("StandardMaterial3D_dark_plastic")
-mesh = SubResource("BoxMesh_case_bay")
-
-[node name="Floppy Slot" type="MeshInstance3D" parent="Initial Room/Desk/Computer/Case" unique_id=304766633]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.11, 0.005, 0.206)
-material_override = SubResource("StandardMaterial3D_dark_plastic")
-mesh = SubResource("BoxMesh_case_floppy")
-
-[node name="Power Button" type="MeshInstance3D" parent="Initial Room/Desk/Computer/Case" unique_id=1845853052]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.19, -0.02018845, 0.20599985)
-material_override = SubResource("StandardMaterial3D_crt_glass")
-mesh = SubResource("BoxMesh_case_button")
-
-[node name="Vent 1" type="MeshInstance3D" parent="Initial Room/Desk/Computer/Case" unique_id=1398538263]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.232, 0.039, -0.06)
-material_override = SubResource("StandardMaterial3D_dark_plastic")
-mesh = SubResource("BoxMesh_case_vent")
-
-[node name="Vent 2" type="MeshInstance3D" parent="Initial Room/Desk/Computer/Case" unique_id=393124410]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.232, 0.039, 0)
-material_override = SubResource("StandardMaterial3D_dark_plastic")
-mesh = SubResource("BoxMesh_case_vent")
-
-[node name="Vent 3" type="MeshInstance3D" parent="Initial Room/Desk/Computer/Case" unique_id=1012417479]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.232, 0.039, 0.06)
-material_override = SubResource("StandardMaterial3D_dark_plastic")
-mesh = SubResource("BoxMesh_case_vent")
-
-[node name="Foot FL" type="MeshInstance3D" parent="Initial Room/Desk/Computer/Case" unique_id=877148463]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.19, -0.049, 0.16)
-material_override = SubResource("StandardMaterial3D_dark_plastic")
-mesh = SubResource("BoxMesh_case_foot")
-
-[node name="Foot FR" type="MeshInstance3D" parent="Initial Room/Desk/Computer/Case" unique_id=1210638663]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.19, -0.049, 0.16)
-material_override = SubResource("StandardMaterial3D_dark_plastic")
-mesh = SubResource("BoxMesh_case_foot")
-
-[node name="Foot BL" type="MeshInstance3D" parent="Initial Room/Desk/Computer/Case" unique_id=1074159872]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.19, -0.049, -0.16)
-material_override = SubResource("StandardMaterial3D_dark_plastic")
-mesh = SubResource("BoxMesh_case_foot")
-
-[node name="Foot BR" type="MeshInstance3D" parent="Initial Room/Desk/Computer/Case" unique_id=751716443]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.19, -0.049, -0.16)
-material_override = SubResource("StandardMaterial3D_dark_plastic")
-mesh = SubResource("BoxMesh_case_foot")
-
-[node name="wire to keyboard" type="Path3D" parent="Initial Room/Desk/Computer/Case" unique_id=1968852933]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 0, 0)
-curve = SubResource("Curve3D_7u77a")
-script = ExtResource("1_jjgbg")
-radius = 0.005
-
-[node name="WireMesh" type="MeshInstance3D" parent="Initial Room/Desk/Computer/Case/wire to keyboard" unique_id=1165869543]
-material_override = SubResource("StandardMaterial3D_cable_rubber")
-mesh = SubResource("ArrayMesh_aqgau")
-
-[node name="Power cord" type="Node3D" parent="Initial Room/Desk/Computer/Case" unique_id=540409664]
-
-[node name="Power cord wire" type="Path3D" parent="Initial Room/Desk/Computer/Case/Power cord" unique_id=1857139151]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.16137937, -0.013472259, -0.1500001)
-curve = SubResource("Curve3D_jjgbg")
-script = ExtResource("1_jjgbg")
-radius = 0.01
-
-[node name="WireMesh" type="MeshInstance3D" parent="Initial Room/Desk/Computer/Case/Power cord/Power cord wire" unique_id=264676649]
-mesh = SubResource("ArrayMesh_8cuat")
-surface_material_override/0 = SubResource("StandardMaterial3D_cable_rubber")
-
-[node name="plug" type="MeshInstance3D" parent="Initial Room/Desk/Computer/Case/Power cord" unique_id=1425464764]
-transform = Transform3D(1.1111112, 0, 0, 0, 1.1111112, 0, 0, 0, 1.1111112, 0.08399459, -0.53450143, -1.4396241)
-mesh = SubResource("BoxMesh_344ge")
-surface_material_override/0 = SubResource("StandardMaterial3D_ukihg")
-
-[node name="Monitor" type="Node3D" parent="Initial Room/Desk/Computer" unique_id=1787699531]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.097, -0.02)
-script = ExtResource("29_crt_flicker")
-base_brightness = 0.68
-
-[node name="Base" type="MeshInstance3D" parent="Initial Room/Desk/Computer/Monitor" unique_id=175331020]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.007, 0)
-material_override = ExtResource("21_plastic")
-mesh = SubResource("CylinderMesh_crt_base")
-
-[node name="Neck" type="MeshInstance3D" parent="Initial Room/Desk/Computer/Monitor" unique_id=257543568]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.029, 0)
-material_override = ExtResource("21_plastic")
-mesh = SubResource("BoxMesh_crt_neck")
-
-[node name="Body" type="MeshInstance3D" parent="Initial Room/Desk/Computer/Monitor" unique_id=1408476564]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.209, 0)
-material_override = ExtResource("21_plastic")
-mesh = SubResource("BoxMesh_crt_body")
-
-[node name="Rear Bulge" type="MeshInstance3D" parent="Initial Room/Desk/Computer/Monitor" unique_id=296717384]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.214, -0.17)
-material_override = ExtResource("21_plastic")
-mesh = SubResource("BoxMesh_crt_rear")
-
-[node name="Bezel Top" type="MeshInstance3D" parent="Initial Room/Desk/Computer/Monitor" unique_id=180011581]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.359, 0.145)
-material_override = ExtResource("21_plastic")
-mesh = SubResource("BoxMesh_crt_bezel_top")
-
-[node name="Bezel Bottom" type="MeshInstance3D" parent="Initial Room/Desk/Computer/Monitor" unique_id=1193437167]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.074, 0.145)
-material_override = ExtResource("21_plastic")
-mesh = SubResource("BoxMesh_crt_bezel_bottom")
-
-[node name="Bezel Left" type="MeshInstance3D" parent="Initial Room/Desk/Computer/Monitor" unique_id=290820462]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.17125, 0.209, 0.145)
-material_override = ExtResource("21_plastic")
-mesh = SubResource("BoxMesh_crt_bezel_side")
-
-[node name="Bezel Right" type="MeshInstance3D" parent="Initial Room/Desk/Computer/Monitor" unique_id=1097212674]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.17125, 0.209, 0.145)
-material_override = ExtResource("21_plastic")
-mesh = SubResource("BoxMesh_crt_bezel_side")
-
-[node name="Screen" type="MeshInstance3D" parent="Initial Room/Desk/Computer/Monitor" unique_id=295117719]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.224, 0.15)
-material_override = SubResource("ShaderMaterial_crt_static")
-mesh = SubResource("BoxMesh_crt_screen")
-
-[node name="Knob 1" type="MeshInstance3D" parent="Initial Room/Desk/Computer/Monitor" unique_id=177003552]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12, 0.064, 0.17)
-material_override = SubResource("StandardMaterial3D_dark_plastic")
-mesh = SubResource("BoxMesh_crt_knob")
-
-[node name="Knob 2" type="MeshInstance3D" parent="Initial Room/Desk/Computer/Monitor" unique_id=4958669]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.085, 0.064, 0.17)
-material_override = SubResource("StandardMaterial3D_dark_plastic")
-mesh = SubResource("BoxMesh_crt_knob")
-
-[node name="Power Switch" type="MeshInstance3D" parent="Initial Room/Desk/Computer/Monitor" unique_id=1778686105]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.13, 0.062, 0.17)
-material_override = SubResource("StandardMaterial3D_button_gloss")
-mesh = SubResource("BoxMesh_crt_knob")
-
-[node name="Monitor Light" type="OmniLight3D" parent="Initial Room/Desk/Computer/Monitor" unique_id=1484748390]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.219, 0.24)
-light_color = Color(0.271, 0.659, 0.353, 1)
-light_energy = 0.0
-light_size = 0.15
-omni_range = 1.6
-
-[node name="Static Noise" type="AudioStreamPlayer3D" parent="Initial Room/Desk/Computer/Monitor" unique_id=1736014812]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.219, 0.05)
-stream = ExtResource("23_tv_static")
-volume_db = -3.0
-unit_size = 1.0
-autoplay = true
-max_distance = 6.43
-
-[node name="Keyboard" type="Node3D" parent="Initial Room/Desk/Computer" unique_id=401018644]
-transform = Transform3D(1, 0, 0, 0, 0.9975642, -0.06975648, 0, 0.06975648, 0.9975642, 0, -0.04, 0.35)
-
-[node name="Body" type="MeshInstance3D" parent="Initial Room/Desk/Computer/Keyboard" unique_id=1505782156]
-material_override = ExtResource("21_plastic")
-mesh = SubResource("BoxMesh_kb_body")
-
-[node name="Keys" type="MeshInstance3D" parent="Initial Room/Desk/Computer/Keyboard" unique_id=849217046]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, 0.004)
-material_override = ExtResource("21_plastic")
-mesh = SubResource("BoxMesh_kb_keys")
+[node name="Model" parent="Initial Room/Desk/Computer" instance=ExtResource("computer_scene")]
 
 [node name="Lamp" parent="Initial Room/Desk" unique_id=1796434089 instance=ExtResource("47_desk_lamp")]
 transform = Transform3D(0.3890401, 0, -0.9212208, 0, 1, 0, 0.9212208, 0, 0.3890401, 0.58769476, 0.029999971, 0.22208929)
@@ -1149,8 +990,6 @@ material_override = ExtResource("3_344ge")
 mesh = SubResource("BoxMesh_storage_door_block_upper")
 
 [node name="Collision" type="StaticBody3D" parent="Corridor 1/Storage Door Block" unique_id=205000404]
-collision_layer = 1
-collision_mask = 1
 
 [node name="Lower" type="CollisionShape3D" parent="Corridor 1/Storage Door Block/Collision" unique_id=205000405]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.45, 0.75, 14)

@@ -20,8 +20,6 @@ uniform float vignette : hint_range(0.0, 1.5) = 0.7;
 uniform float flicker : hint_range(0.0, 0.4) = 0.08;
 // 缓慢滚动的亮带速度
 uniform float roll_speed : hint_range(0.0, 1.0) = 0.11;
-// 蓄力时屏幕自身轻微发亮，作为"保持 3 秒"的反馈（不做全屏扭曲）
-uniform float charge_glow : hint_range(0.0, 1.0) = 0.0;
 // 荧光粉的亮部绿色（GREEN PHOSPHOR 的 Terminal Green，调深一档：#45A85A）
 uniform vec3 tint : source_color = vec3(0.271, 0.659, 0.353);
 // 荧光屏的底色：没被电子束打到的部分也只是极暗的绿（Deep Black #071009）
@@ -64,9 +62,6 @@ void fragment() {
 	float value = noise * scan * band * max(vig, 0.0) * fl * brightness;
 	// 兜底：无论噪声怎么退化，屏幕都不会变成纯黑
 	value = max(value, 0.05);
-
-	// 蓄力反馈：屏幕整体亮一点，仍然是屏幕自身的变化
-	value *= 1.0 + charge_glow * 0.9;
 
 	// 绿色荧光粉的亮度曲线：暗部是深绿，中段是荧光绿，最亮的颗粒略微发白
 	vec3 color = mix(base_color, tint, smoothstep(0.0, 0.5, value));

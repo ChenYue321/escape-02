@@ -78,7 +78,8 @@ signal subtitle_changed(text: String)
 ## 交互提示文字变化（默认 [E]，坐着看凳子时是 [Shift]）
 signal prompt_text_changed(text: String)
 
-@onready var _camera: Camera3D = $Camera3D
+@onready var _camera: Camera3D = $SwayPivot/Camera3D
+@onready var _sway_pivot: Node3D = $SwayPivot
 @onready var _collision: CollisionShape3D = $CollisionShape3D
 ## 全屏转场（autoload），开场睁眼期间要锁住视角
 @onready var _screen_fade: CanvasLayer = get_node_or_null("/root/ScreenFade")
@@ -112,6 +113,9 @@ var _crouching: bool = false
 var _seated: bool = false
 ## 屏幕吞没的过场：锁住视角和移动，由 ScreenTrance 接管相机
 var _trance: bool = false
+## 走路时的镜头晃动相位 / 当前幅度（由 Settings.camera_sway 缩放）
+var _sway_phase: float = 0.0
+var _sway_amount: float = 0.0
 ## 正在从 2D 黑屏倒放回来：仍然锁输入，但允许视点高度跟着起身变化
 var _returning: bool = false
 ## 坐着时的相机高度（相对脚底）
@@ -192,6 +196,38 @@ func _unhandled_input(event: InputEvent) -> void:
 		_suppress_crouch_until_release = true
 	elif event.is_action_pressed("interact"):
 		_try_interact()
+
+
+func _process(delta: float) -> void:
+	_update_camera_sway(delta)
+
+
+## 只在真正走路时给镜头叠加一点点上下/左右晃动；坐下、看屏幕、掉落、转场时归零。
+func _update_camera_sway(delta: float) -> void:
+	var settings := get_node_or_null("/root/Settings")
+	var amp: float = 1.0
+	if settings != null:
+		amp = clampf(float(settings.camera_sway), 0.0, 2.0)
+
+	var can_sway := not _is_frozen() and not _trance and not _seated \
+		and not _seat_busy and not _returning and is_on_floor()
+	var speed_factor := 0.0
+	if can_sway:
+		speed_factor = clampf(Vector2(velocity.x, velocity.z).length() / maxf(move_speed, 0.01), 0.0, 1.0)
+	var target := amp * speed_factor if speed_factor > 0.03 else 0.0
+	_sway_amount = lerpf(_sway_amount, target, 1.0 - exp(-8.0 * delta))
+
+	if speed_factor > 0.03:
+		_sway_phase += delta * (7.0 + 3.0 * speed_factor)
+
+	var s := _sway_amount
+	var p := _sway_phase
+	_sway_pivot.position = Vector3(sin(p) * 0.007 * s, sin(p * 2.0) * 0.012 * s, 0.0)
+	_sway_pivot.rotation = Vector3(0.0, sin(p) * 0.0025 * s, sin(p) * 0.006 * s)
+
+	if not can_sway and _sway_amount < 0.001:
+		_sway_pivot.position = Vector3.ZERO
+		_sway_pivot.rotation = Vector3.ZERO
 
 
 func _physics_process(delta: float) -> void:
@@ -809,6 +845,10 @@ func apply_save(data: Dictionary) -> void:
 ## 屏幕过场用：坐着、看屏幕、锁输入
 func is_seated() -> bool:
 	return _seated
+
+
+func is_seat_busy() -> bool:
+	return _seat_busy
 
 
 func get_camera() -> Camera3D:

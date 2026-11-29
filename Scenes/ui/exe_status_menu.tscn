@@ -1,0 +1,11 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://script/exe_status_menu.gd" id="1_menu"]
+
+[node name="ExeStatusMenu" type="Control"]
+layout_mode = 0
+anchors_preset = 0
+offset_right = 1012.0
+offset_bottom = 110.0
+mouse_filter = 2
+script = ExtResource("1_menu")

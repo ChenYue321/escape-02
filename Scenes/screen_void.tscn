@@ -340,7 +340,7 @@ color = Color(0.271, 0.659, 0.353, 1)
 [node name="StorageMainFileName" type="Label" parent="FacilityUI/Content"]
 visible = false
 layout_mode = 0
-offset_left = 80.0
+offset_left = 104.0
 offset_top = 544.0
 offset_right = 800.0
 offset_bottom = 580.0

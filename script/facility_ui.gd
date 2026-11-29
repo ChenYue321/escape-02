@@ -12,6 +12,8 @@ const FILE_NORMAL_COLOR := Color(0.514, 0.851, 0.584, 1.0)
 const FILE_HOVER_COLOR := Color(0.0275, 0.0627, 0.0353, 1.0)
 const GREEN := Color(0.271, 0.659, 0.353, 1.0)
 const ERROR_RED := Color(0.92, 0.28, 0.25, 1.0)
+const EXE_STATUS_MENU_SCENE := "res://Scenes/ui/exe_status_menu.tscn"
+const HOVER_BUTTON_GROUP := "bordered_hover_buttons"
 
 ## 打开/返回时，卡片内容和标题副标题用完全相同的时长，保证同时结束
 const FOLDER_OPEN_FADE := 0.5
@@ -68,6 +70,10 @@ var _storage_row_revealed: bool = false
 var _object_count: int = 0
 var _records: Array[String] = []
 var _started_executables: Dictionary = {}
+var _exe_status: Dictionary = {}
+var _exe_status_menus: Dictionary = {}
+var _exe_enable_handlers: Dictionary = {}
+var _storage_status_menu: Control
 var _corridor: Node3D
 var _corridor_collision: CollisionObject3D
 var _storage_room: Node3D
@@ -93,6 +99,7 @@ var _action_error: StyleBoxFlat
 func _ready() -> void:
 	visible = false
 	_build_action_styles()
+	_setup_exe_status_menus()
 	_ensure_corridor()
 	_reset_page()
 	_refresh()
@@ -148,6 +155,7 @@ func disappear() -> void:
 ## ScreenTrance 把鼠标在显示器上的归一化坐标传进来
 func set_pointer(uv) -> void:
 	if uv == null:
+		_clear_bordered_button_hover()
 		_clear_hover()
 		_set_file_hover(false)
 		_set_storage_file_hover(false)
@@ -157,6 +165,7 @@ func set_pointer(uv) -> void:
 
 	var pos := Vector2(float(uv.x), float(uv.y)) * size
 	if _opened:
+		_clear_bordered_button_hover()
 		_clear_hover()
 		_set_main_hover(false)
 		_set_storage_main_hover(false)
@@ -178,6 +187,26 @@ func set_pointer(uv) -> void:
 	for card in _cards:
 		card.call("set_hovered", not over_main and not over_storage_main \
 			and card.get_global_rect().has_point(pos))
+	_update_bordered_button_hover(pos)
+
+
+## 所有只用 BorderedHoverButton 的边框按钮统一在这里更新 hover。
+## 新按钮不要自己再写一套反色逻辑，挂上组件就会自动进这个组。
+func _clear_bordered_button_hover() -> void:
+	for node in get_tree().get_nodes_in_group(HOVER_BUTTON_GROUP):
+		var button := node as Control
+		if button == null or not is_ancestor_of(button):
+			continue
+		button.call("set_hovered", false)
+
+
+func _update_bordered_button_hover(pos: Vector2) -> void:
+	for node in get_tree().get_nodes_in_group(HOVER_BUTTON_GROUP):
+		var button := node as Control
+		if button == null or not is_ancestor_of(button):
+			continue
+		var hovered: bool = button.is_visible_in_tree() and button.get_global_rect().has_point(pos)
+		button.call("set_hovered", hovered)
 
 
 ## 鼠标点击：
@@ -193,6 +222,9 @@ func handle_click(uv: Vector2, double_click: bool) -> void:
 		elif double_click and _folder_content.visible and _storage_file_name.visible \
 			and _storage_file_hover.get_global_rect().has_point(pos):
 			_start_environment_operation("storage_room.exe")
+		return
+
+	if _storage_status_menu != null and _storage_status_menu.call("handle_click", pos):
 		return
 
 	if _main_row_visible and _main_action_box.get_global_rect().has_point(pos):
@@ -240,6 +272,7 @@ func capture_save() -> Dictionary:
 		"storage_operating": _storage_operating,
 		"storage_row_revealed": _storage_row_revealed,
 		"started_executables": _started_executables.keys(),
+		"exe_status": _exe_status.duplicate(),
 		"object_count": _object_count,
 		"records": _records.duplicate(),
 	}
@@ -249,6 +282,12 @@ func apply_save(data: Dictionary) -> void:
 	_started_executables.clear()
 	for exe_name in data.get("started_executables", []):
 		_started_executables[str(exe_name)] = true
+
+	_exe_status.clear()
+	var saved_status = data.get("exe_status", {})
+	if saved_status is Dictionary:
+		for exe_name in saved_status:
+			_exe_status[str(exe_name)] = str(saved_status[exe_name])
 
 	_corridor_operating = bool(data.get("corridor_operating", false))
 	_storage_operating = bool(data.get("storage_operating", false)) and _corridor_operating
@@ -269,6 +308,9 @@ func apply_save(data: Dictionary) -> void:
 	_refresh_file_rows()
 	_refresh_main_rows()
 	_sync_main_actions()
+	for exe_name in _exe_status_menus:
+		var menu: Control = _exe_status_menus[exe_name]
+		menu.call("set_status", String(_exe_status.get(exe_name, "")))
 	_update_object_count()
 	_refresh_records_ui()
 
@@ -296,6 +338,76 @@ func _build_action_styles() -> void:
 	_action_error.border_color = ERROR_RED
 	_main_action_box.add_theme_stylebox_override("panel", _action_normal)
 	_storage_main_action_box.add_theme_stylebox_override("panel", _action_normal)
+
+
+## 给 exe 行创建三角/STATUS 菜单。当前只挂在 storage_room.exe 行；
+## 以后新 exe 只要调用 _create_exe_status_menu 并注册 enable handler。
+func _setup_exe_status_menus() -> void:
+	_exe_enable_handlers["storage_room.exe"] = Callable(self, "_set_storage_enabled")
+	_storage_status_menu = _create_exe_status_menu(
+		"storage_room.exe", Vector2(70.0, 540.0), Vector2(1012.0, 110.0)
+	)
+	if _storage_status_menu != null:
+		_storage_status_menu.visible = false
+
+
+func _create_exe_status_menu(exe_name: String, pos: Vector2, menu_size: Vector2) -> Control:
+	var menu: Control = load(EXE_STATUS_MENU_SCENE).instantiate()
+	menu.name = exe_name.get_basename() + "_status_menu"
+	menu.position = pos
+	menu.size = menu_size
+	_content.add_child(menu)
+	menu.call("configure", exe_name)
+	menu.connect("status_selected", _on_exe_status_selected)
+	menu.connect("sync_requested", _on_exe_sync_requested)
+	menu.connect("sync_cancelled", _on_exe_sync_cancelled)
+	_exe_status_menus[exe_name] = menu
+	return menu
+
+
+func _on_exe_status_selected(exe_name: String, status: String) -> void:
+	_exe_status[exe_name] = status
+	var menu: Control = _exe_status_menus.get(exe_name)
+	if menu != null:
+		menu.call("set_status", status)
+
+	var handler: Variant = _exe_enable_handlers.get(exe_name)
+	if status == "SAFE":
+		if handler is Callable:
+			handler.call(true)
+		if menu != null:
+			menu.call("set_expanded", false)
+	elif status == "CRITICAL":
+		if handler is Callable:
+			handler.call(false)
+		if menu != null:
+			menu.call("set_expanded", false)
+
+
+func _on_exe_sync_requested(_exe_name: String) -> void:
+	# 扫描仪还没做；先保留按钮和信号，后续在这里接。
+	pass
+
+
+func _on_exe_sync_cancelled(exe_name: String) -> void:
+	# EXIT 取消 ANOMALOUS：状态清空，三个按钮恢复且都不选中。
+	_set_exe_status_display(exe_name, "")
+
+
+func _set_exe_status_display(exe_name: String, status: String) -> void:
+	_exe_status[exe_name] = status
+	var menu: Control = _exe_status_menus.get(exe_name)
+	if menu != null:
+		menu.call("set_status", status)
+
+
+## storage_room.exe 的 enable handler。future exe 用同样方式注册。
+func _set_storage_enabled(enabled: bool) -> void:
+	_storage_operating = enabled and _corridor_operating
+	_apply_storage_room_state(_storage_operating)
+	_refresh_file_rows()
+	_refresh_main_rows()
+	_sync_main_actions()
 
 
 func _open_folder(folder_name: String) -> void:
@@ -445,6 +557,11 @@ func _set_storage_main_row_visible(visible_now: bool) -> void:
 	_storage_main_file_name.add_theme_color_override("font_color", FILE_NORMAL_COLOR)
 	_storage_main_action_label.add_theme_color_override("font_color", FILE_NORMAL_COLOR)
 	_storage_main_action_box.add_theme_stylebox_override("panel", _action_normal)
+	if _storage_status_menu != null:
+		_storage_status_menu.visible = visible_now
+		_storage_status_menu.call("set_triangle_color", FILE_NORMAL_COLOR)
+		if not visible_now:
+			_storage_status_menu.call("set_expanded", false)
 
 
 func _set_main_hover(hovered: bool) -> void:
@@ -465,6 +582,8 @@ func _set_storage_main_hover(hovered: bool) -> void:
 		_storage_main_file_name.add_theme_color_override("font_color", FILE_NORMAL_COLOR)
 		_storage_main_action_label.add_theme_color_override("font_color", ERROR_RED)
 		_storage_main_action_box.add_theme_stylebox_override("panel", _action_error)
+		if _storage_status_menu != null:
+			_storage_status_menu.call("set_triangle_color", FILE_NORMAL_COLOR)
 		return
 	if _storage_main_hovered == hovered:
 		return
@@ -474,6 +593,8 @@ func _set_storage_main_hover(hovered: bool) -> void:
 	_storage_main_file_name.add_theme_color_override("font_color", color)
 	_storage_main_action_label.add_theme_color_override("font_color", color)
 	_storage_main_action_box.add_theme_stylebox_override("panel", _action_hover if hovered else _action_normal)
+	if _storage_status_menu != null:
+		_storage_status_menu.call("set_triangle_color", color)
 
 
 func _update_object_count() -> void:
@@ -572,6 +693,13 @@ func _start_main_action(storage: bool) -> void:
 				return
 			_storage_operating = true
 			_apply_storage_room_state(true)
+		# 如果玩家已经用 STATUS 菜单标过 SAFE/CRITICAL，手动 ENABLE/DISABLE
+		# 时同步显示，避免状态和实际开关打架；ANOMALOUS 不覆盖。
+		var current_status := String(_exe_status.get("storage_room.exe", ""))
+		if current_status == "SAFE" or current_status == "CRITICAL":
+			_set_exe_status_display(
+				"storage_room.exe", "SAFE" if _storage_operating else "CRITICAL"
+			)
 		_append_record(exe_name, event_text)
 		_storage_action_loading = true
 		await _animate_dots(_storage_main_action_label, next_text)

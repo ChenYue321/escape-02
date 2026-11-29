@@ -1,0 +1,756 @@
+[gd_scene load_steps=49 format=3]
+
+[ext_resource type="Shader" path="res://shaders/scanner_radar.gdshader" id="1_dome"]
+[ext_resource type="FontFile" path="res://fonts/ShareTechMono-Regular.ttf" id="2_font"]
+
+[sub_resource type="StandardMaterial3D" id="MatBody"]
+albedo_color = Color(0.085, 0.090, 0.070, 1)
+metallic = 0.55
+roughness = 0.52
+
+[sub_resource type="StandardMaterial3D" id="MatBrass"]
+albedo_color = Color(0.46, 0.33, 0.13, 1)
+metallic = 0.9
+roughness = 0.36
+
+[sub_resource type="StandardMaterial3D" id="MatSteel"]
+albedo_color = Color(0.32, 0.33, 0.31, 1)
+metallic = 0.9
+roughness = 0.32
+
+[sub_resource type="StandardMaterial3D" id="MatBakelite"]
+albedo_color = Color(0.035, 0.030, 0.025, 1)
+metallic = 0.05
+roughness = 0.45
+
+[sub_resource type="StandardMaterial3D" id="MatButtonBlack"]
+albedo_color = Color(0.018, 0.018, 0.016, 1)
+roughness = 0.4
+
+[sub_resource type="StandardMaterial3D" id="MatCream"]
+albedo_color = Color(0.62, 0.55, 0.40, 1)
+roughness = 0.45
+
+[sub_resource type="StandardMaterial3D" id="MatRed"]
+albedo_color = Color(0.32, 0.045, 0.03, 1)
+roughness = 0.45
+
+[sub_resource type="StandardMaterial3D" id="MatLeather"]
+albedo_color = Color(0.12, 0.060, 0.030, 1)
+roughness = 0.85
+
+[sub_resource type="ShaderMaterial" id="MatDome"]
+shader = ExtResource("1_dome")
+
+[sub_resource type="StandardMaterial3D" id="MatJewelGreen"]
+albedo_color = Color(0.10, 0.35, 0.14, 1)
+roughness = 0.35
+emission_enabled = true
+emission = Color(0.12, 0.55, 0.18, 1)
+emission_energy_multiplier = 0.8
+
+[sub_resource type="StandardMaterial3D" id="MatJewelRed"]
+albedo_color = Color(0.35, 0.04, 0.025, 1)
+roughness = 0.35
+emission_enabled = true
+emission = Color(0.60, 0.06, 0.03, 1)
+emission_energy_multiplier = 0.8
+
+[sub_resource type="StandardMaterial3D" id="MatBlack"]
+albedo_color = Color(0.006, 0.006, 0.005, 1)
+roughness = 0.8
+
+[sub_resource type="SphereMesh" id="Dome"]
+radius = 0.023
+height = 0.046
+radial_segments = 48
+rings = 24
+
+[sub_resource type="TorusMesh" id="Collar"]
+inner_radius = 0.023
+outer_radius = 0.031
+rings = 40
+ring_segments = 8
+
+[sub_resource type="TorusMesh" id="Wire"]
+inner_radius = 0.0273
+outer_radius = 0.0287
+rings = 48
+ring_segments = 6
+
+[sub_resource type="SphereMesh" id="Finial"]
+radius = 0.0028
+height = 0.0056
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="Rivet"]
+radius = 0.0013
+height = 0.0026
+radial_segments = 8
+rings = 4
+
+[sub_resource type="CylinderMesh" id="Button"]
+top_radius = 0.006
+bottom_radius = 0.006
+height = 0.0035
+radial_segments = 20
+rings = 1
+
+[sub_resource type="TorusMesh" id="ButtonBezel"]
+inner_radius = 0.006
+outer_radius = 0.008
+rings = 20
+ring_segments = 6
+
+[sub_resource type="SphereMesh" id="Jewel"]
+radius = 0.003
+height = 0.006
+radial_segments = 12
+rings = 6
+
+[sub_resource type="TorusMesh" id="JewelBezel"]
+inner_radius = 0.003
+outer_radius = 0.0045
+rings = 16
+ring_segments = 6
+
+[sub_resource type="CylinderMesh" id="ToggleBase"]
+top_radius = 0.004
+bottom_radius = 0.004
+height = 0.0025
+radial_segments = 16
+rings = 1
+
+[sub_resource type="CylinderMesh" id="ToggleLever"]
+top_radius = 0.0012
+bottom_radius = 0.0012
+height = 0.009
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Knob"]
+top_radius = 0.008
+bottom_radius = 0.008
+height = 0.006
+radial_segments = 24
+rings = 1
+
+[sub_resource type="TorusMesh" id="KnobRing"]
+inner_radius = 0.008
+outer_radius = 0.0095
+rings = 20
+ring_segments = 6
+
+[sub_resource type="BoxMesh" id="Pointer"]
+size = Vector3(0.0016, 0.0012, 0.006)
+
+[sub_resource type="BoxMesh" id="Nameplate"]
+size = Vector3(0.030, 0.0010, 0.007)
+
+[sub_resource type="BoxMesh" id="SpeakerPlate"]
+size = Vector3(0.030, 0.0010, 0.008)
+
+[sub_resource type="BoxMesh" id="SpeakerSlot"]
+size = Vector3(0.0040, 0.0012, 0.0012)
+
+[sub_resource type="CylinderMesh" id="Screw"]
+top_radius = 0.0012
+bottom_radius = 0.0012
+height = 0.0012
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="AntennaBase"]
+top_radius = 0.006
+bottom_radius = 0.006
+height = 0.008
+radial_segments = 16
+rings = 1
+
+[sub_resource type="TorusMesh" id="AntennaCoil"]
+inner_radius = 0.006
+outer_radius = 0.0075
+rings = 16
+ring_segments = 6
+
+[sub_resource type="CylinderMesh" id="Whip1"]
+top_radius = 0.0019
+bottom_radius = 0.0022
+height = 0.030
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Whip2"]
+top_radius = 0.0012
+bottom_radius = 0.0014
+height = 0.028
+radial_segments = 8
+rings = 1
+
+[sub_resource type="SphereMesh" id="AntennaTip"]
+radius = 0.0028
+height = 0.0056
+radial_segments = 10
+rings = 5
+
+[sub_resource type="CapsuleMesh" id="Grip"]
+radius = 0.0045
+height = 0.050
+radial_segments = 12
+rings = 4
+
+[sub_resource type="SphereMesh" id="GripRivet"]
+radius = 0.0015
+height = 0.0030
+radial_segments = 8
+rings = 4
+
+[sub_resource type="BoxMesh" id="Trigger"]
+size = Vector3(0.004, 0.007, 0.012)
+
+[sub_resource type="TorusMesh" id="WristStrap"]
+inner_radius = 0.008
+outer_radius = 0.0095
+rings = 24
+ring_segments = 8
+
+[sub_resource type="TorusMesh" id="Eyelet"]
+inner_radius = 0.0030
+outer_radius = 0.0045
+rings = 16
+ring_segments = 6
+
+[sub_resource type="BoxMesh" id="StrapMount"]
+size = Vector3(0.008, 0.008, 0.002)
+
+[sub_resource type="TorusMesh" id="ConnectorRing"]
+inner_radius = 0.0035
+outer_radius = 0.0050
+rings = 16
+ring_segments = 6
+
+[sub_resource type="CylinderMesh" id="ConnectorInsert"]
+top_radius = 0.003
+bottom_radius = 0.003
+height = 0.002
+radial_segments = 16
+rings = 1
+
+[sub_resource type="CylinderMesh" id="ConnectorPin"]
+top_radius = 0.0007
+bottom_radius = 0.0007
+height = 0.002
+radial_segments = 6
+rings = 1
+
+[sub_resource type="BoxMesh" id="BeltClip"]
+size = Vector3(0.018, 0.018, 0.0015)
+
+[sub_resource type="CylinderMesh" id="WireSeg"]
+top_radius = 0.0010
+bottom_radius = 0.0010
+height = 1.0
+radial_segments = 8
+rings = 1
+
+
+[node name="Scanner" type="Node3D"]
+
+[node name="Body" type="CSGCombiner3D" parent="."]
+
+[node name="Shell" type="CSGPolygon3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.0215, 0)
+polygon = PackedVector2Array(0.038, 0, 0.03719, -0.027318, 0.036781, -0.035992, 0.036328, -0.042222, 0.035796, -0.047202, 0.035171, -0.051371, 0.034444, -0.054945, 0.033607, -0.058046, 0.032651, -0.060753, 0.031565, -0.063115, 0.030336, -0.065169, 0.028946, -0.06694, 0.027368, -0.068446, 0.025563, -0.069702, 0.02347, -0.070718, 0.020981, -0.071502, 0.017878, -0.072057, 0.013566, -0.07239, 0, -0.0725, -0.013566, -0.07239, -0.017878, -0.072057, -0.020981, -0.071502, -0.02347, -0.070718, -0.025563, -0.069702, -0.027368, -0.068446, -0.028946, -0.06694, -0.030336, -0.065169, -0.031565, -0.063115, -0.032651, -0.060753, -0.033607, -0.058046, -0.034444, -0.054945, -0.035171, -0.051371, -0.035796, -0.047202, -0.036328, -0.042222, -0.036781, -0.035992, -0.03719, -0.027318, -0.038, 0, -0.038695, 0.027318, -0.038755, 0.035992, -0.038625, 0.042222, -0.038336, 0.047202, -0.037896, 0.051371, -0.037306, 0.054945, -0.036564, 0.058046, -0.035664, 0.060753, -0.034597, 0.063115, -0.033349, 0.065169, -0.031903, 0.06694, -0.03023, 0.068446, -0.028288, 0.069702, -0.02601, 0.070718, -0.023279, 0.071502, -0.019852, 0.072057, -0.015071, 0.07239, 0, 0.0725, 0.015071, 0.07239, 0.019852, 0.072057, 0.023279, 0.071502, 0.02601, 0.070718, 0.028288, 0.069702, 0.03023, 0.068446, 0.031903, 0.06694, 0.033349, 0.065169, 0.034597, 0.063115, 0.035664, 0.060753, 0.036564, 0.058046, 0.037306, 0.054945, 0.037896, 0.051371, 0.038336, 0.047202, 0.038625, 0.042222, 0.038755, 0.035992, 0.038695, 0.027318)
+depth = 0.02
+material = SubResource("MatBody")
+
+[node name="BrassBase" type="CSGPolygon3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.0015, 0)
+polygon = PackedVector2Array(0.0383, 0, 0.037489, -0.027432, 0.037079, -0.036141, 0.036624, -0.042396, 0.036089, -0.047397, 0.03546, -0.051583, 0.034728, -0.055172, 0.033884, -0.058286, 0.032921, -0.061004, 0.031826, -0.063376, 0.030588, -0.065438, 0.029186, -0.067217, 0.027595, -0.06873, 0.025776, -0.069991, 0.023665, -0.071011, 0.021156, -0.071797, 0.018027, -0.072356, 0.013679, -0.072689, 0, -0.0728, -0.013679, -0.072689, -0.018027, -0.072356, -0.021156, -0.071797, -0.023665, -0.071011, -0.025776, -0.069991, -0.027595, -0.06873, -0.029186, -0.067217, -0.030588, -0.065438, -0.031826, -0.063376, -0.032921, -0.061004, -0.033884, -0.058286, -0.034728, -0.055172, -0.03546, -0.051583, -0.036089, -0.047397, -0.036624, -0.042396, -0.037079, -0.036141, -0.037489, -0.027432, -0.0383, 0, -0.038994, 0.027432, -0.039053, 0.036141, -0.038921, 0.042396, -0.038629, 0.047397, -0.038185, 0.051583, -0.03759, 0.055172, -0.036841, 0.058286, -0.035934, 0.061004, -0.034858, 0.063376, -0.033601, 0.065438, -0.032143, 0.067217, -0.030457, 0.06873, -0.0285, 0.069991, -0.026206, 0.071011, -0.023453, 0.071797, -0.020001, 0.072356, -0.015184, 0.072689, 0, 0.0728, 0.015184, 0.072689, 0.020001, 0.072356, 0.023453, 0.071797, 0.026206, 0.071011, 0.0285, 0.069991, 0.030457, 0.06873, 0.032143, 0.067217, 0.033601, 0.065438, 0.034858, 0.063376, 0.035934, 0.061004, 0.036841, 0.058286, 0.03759, 0.055172, 0.038185, 0.051583, 0.038629, 0.047397, 0.038921, 0.042396, 0.039053, 0.036141, 0.038994, 0.027432)
+depth = 0.0015
+material = SubResource("MatBrass")
+
+[node name="BrassTrim" type="CSGPolygon3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.023, 0)
+polygon = PackedVector2Array(0.0373, 0, 0.036491, -0.027055, 0.036085, -0.035645, 0.035638, -0.041814, 0.035113, -0.046746, 0.034498, -0.050875, 0.033783, -0.054414, 0.032961, -0.057486, 0.032022, -0.060166, 0.030956, -0.062506, 0.02975, -0.06454, 0.028385, -0.066293, 0.026837, -0.067785, 0.025067, -0.06903, 0.023014, -0.070036, 0.020574, -0.070811, 0.01753, -0.071362, 0.013302, -0.071691, 0, -0.0718, -0.013302, -0.071691, -0.01753, -0.071362, -0.020574, -0.070811, -0.023014, -0.070036, -0.025067, -0.06903, -0.026837, -0.067785, -0.028385, -0.066293, -0.02975, -0.06454, -0.030956, -0.062506, -0.032022, -0.060166, -0.032961, -0.057486, -0.033783, -0.054414, -0.034498, -0.050875, -0.035113, -0.046746, -0.035638, -0.041814, -0.036085, -0.035645, -0.036491, -0.027055, -0.0373, 0, -0.037996, 0.027055, -0.038059, 0.035645, -0.037935, 0.041814, -0.037654, 0.046746, -0.037223, 0.050875, -0.036645, 0.054414, -0.035918, 0.057486, -0.035035, 0.060166, -0.033987, 0.062506, -0.032763, 0.06454, -0.031342, 0.066293, -0.029699, 0.067785, -0.027792, 0.06903, -0.025555, 0.070036, -0.022871, 0.070811, -0.019504, 0.071362, -0.014807, 0.071691, 0, 0.0718, 0.014807, 0.071691, 0.019504, 0.071362, 0.022871, 0.070811, 0.025555, 0.070036, 0.027792, 0.06903, 0.029699, 0.067785, 0.031342, 0.066293, 0.032763, 0.06454, 0.033987, 0.062506, 0.035035, 0.060166, 0.035918, 0.057486, 0.036645, 0.054414, 0.037223, 0.050875, 0.037654, 0.046746, 0.037935, 0.041814, 0.038059, 0.035645, 0.037996, 0.027055)
+depth = 0.0015
+material = SubResource("MatBrass")
+
+[node name="Faceplate" type="CSGPolygon3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.025, 0)
+polygon = PackedVector2Array(0.0358, 0, 0.034993, -0.026489, 0.034595, -0.0349, 0.034158, -0.040941, 0.03365, -0.045769, 0.033056, -0.049812, 0.032367, -0.053277, 0.031576, -0.056285, 0.030673, -0.058909, 0.02965, -0.0612, 0.028493, -0.063191, 0.027184, -0.064908, 0.0257, -0.066369, 0.024004, -0.067587, 0.022038, -0.068572, 0.0197, -0.069332, 0.016786, -0.069871, 0.012737, -0.070193, 0, -0.0703, -0.012737, -0.070193, -0.016786, -0.069871, -0.0197, -0.069332, -0.022038, -0.068572, -0.024004, -0.067587, -0.0257, -0.066369, -0.027184, -0.064908, -0.028493, -0.063191, -0.02965, -0.0612, -0.030673, -0.058909, -0.031576, -0.056285, -0.032367, -0.053277, -0.033056, -0.049812, -0.03365, -0.045769, -0.034158, -0.040941, -0.034595, -0.0349, -0.034993, -0.026489, -0.0358, 0, -0.036498, 0.026489, -0.036568, 0.0349, -0.036456, 0.040941, -0.03619, 0.045769, -0.035781, 0.049812, -0.035229, 0.053277, -0.034533, 0.056285, -0.033686, 0.058909, -0.032681, 0.0612, -0.031506, 0.063191, -0.030141, 0.064908, -0.028562, 0.066369, -0.026729, 0.067587, -0.024578, 0.068572, -0.021998, 0.069332, -0.018759, 0.069871, -0.014242, 0.070193, 0, 0.0703, 0.014242, 0.070193, 0.018759, 0.069871, 0.021998, 0.069332, 0.024578, 0.068572, 0.026729, 0.067587, 0.028562, 0.066369, 0.030141, 0.064908, 0.031506, 0.063191, 0.032681, 0.0612, 0.033686, 0.058909, 0.034533, 0.056285, 0.035229, 0.053277, 0.035781, 0.049812, 0.03619, 0.045769, 0.036456, 0.040941, 0.036568, 0.0349, 0.036498, 0.026489)
+depth = 0.002
+material = SubResource("MatBakelite")
+
+[node name="Dome" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.025, -0.033)
+material_override = SubResource("MatDome")
+cast_shadow = 0
+mesh = SubResource("Dome")
+
+[node name="Collar" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.025, -0.033)
+material_override = SubResource("MatBrass")
+mesh = SubResource("Collar")
+
+[node name="CageSeg1_1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -0.001163, 0.991445, 0, 0.008833, 0.130526, -1, 0, 0, 0.027523, 0.028623, -0.033)
+material_override = SubResource("MatSteel")
+mesh = SubResource("WireSeg")
+
+[node name="CageSeg1_2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -0.00341, 0.92388, 0, 0.008231, 0.382683, -1, 0, 0, 0.025647, 0.035623, -0.033)
+material_override = SubResource("MatSteel")
+mesh = SubResource("WireSeg")
+
+[node name="CageSeg1_3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -0.005424, 0.793353, 0, 0.007068, 0.608761, -1, 0, 0, 0.022024, 0.041899, -0.033)
+material_override = SubResource("MatSteel")
+mesh = SubResource("WireSeg")
+
+[node name="CageSeg1_4" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -0.007068, 0.608761, 0, 0.005424, 0.793353, -1, 0, 0, 0.016899, 0.047024, -0.033)
+material_override = SubResource("MatSteel")
+mesh = SubResource("WireSeg")
+
+[node name="CageSeg1_5" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -0.008231, 0.382683, 0, 0.00341, 0.92388, -1, 0, 0, 0.010623, 0.050647, -0.033)
+material_override = SubResource("MatSteel")
+mesh = SubResource("WireSeg")
+
+[node name="CageSeg1_6" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -0.008833, 0.130526, 0, 0.001163, 0.991445, -1, 0, 0, 0.003623, 0.052523, -0.033)
+material_override = SubResource("MatSteel")
+mesh = SubResource("WireSeg")
+
+[node name="CageSeg1_7" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -0.008833, -0.130526, 0, -0.001163, 0.991445, -1, 0, 0, -0.003623, 0.052523, -0.033)
+material_override = SubResource("MatSteel")
+mesh = SubResource("WireSeg")
+
+[node name="CageSeg1_8" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -0.008231, -0.382683, 0, -0.00341, 0.92388, -1, 0, 0, -0.010623, 0.050647, -0.033)
+material_override = SubResource("MatSteel")
+mesh = SubResource("WireSeg")
+
+[node name="CageSeg1_9" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -0.007068, -0.608761, 0, -0.005424, 0.793353, -1, 0, 0, -0.016899, 0.047024, -0.033)
+material_override = SubResource("MatSteel")
+mesh = SubResource("WireSeg")
+
+[node name="CageSeg1_10" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -0.005424, -0.793353, 0, -0.007068, 0.608761, -1, 0, 0, -0.022024, 0.041899, -0.033)
+material_override = SubResource("MatSteel")
+mesh = SubResource("WireSeg")
+
+[node name="CageSeg1_11" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -0.00341, -0.92388, 0, -0.008231, 0.382683, -1, 0, 0, -0.025647, 0.035623, -0.033)
+material_override = SubResource("MatSteel")
+mesh = SubResource("WireSeg")
+
+[node name="CageSeg1_12" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -0.001163, 0.991445, 0, -0.008833, -0.130526, 1, 0, 0, -0.027523, 0.028623, -0.033)
+material_override = SubResource("MatSteel")
+mesh = SubResource("WireSeg")
+
+[node name="CageSeg2_1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -0.000581, 0.997868, -0.113281, 0.008833, 0.064843, -0.993563, -0.001007, -0.007393, 0.013761, 0.028623, -0.009164)
+material_override = SubResource("MatSteel")
+mesh = SubResource("WireSeg")
+
+[node name="CageSeg2_2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.866025, -0.001705, 0.46194, 0, 0.008231, 0.382683, -0.5, -0.002953, 0.800103, 0.012824, 0.035623, -0.010789)
+material_override = SubResource("MatSteel")
+mesh = SubResource("WireSeg")
+
+[node name="CageSeg2_3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.866025, -0.002712, 0.396677, 0, 0.007068, 0.608761, -0.5, -0.004697, 0.687064, 0.011012, 0.041899, -0.013927)
+material_override = SubResource("MatSteel")
+mesh = SubResource("WireSeg")
+
+[node name="CageSeg2_4" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.866025, -0.003534, 0.304381, 0, 0.005424, 0.793353, -0.5, -0.006121, 0.527203, 0.00845, 0.047024, -0.018365)
+material_override = SubResource("MatSteel")
+mesh = SubResource("WireSeg")
+
+[node name="CageSeg2_5" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.866025, -0.004116, 0.191342, 0, 0.00341, 0.92388, -0.5, -0.007128, 0.331414, 0.005312, 0.050647, -0.0238)
+material_override = SubResource("MatSteel")
+mesh = SubResource("WireSeg")
+
+[node name="CageSeg2_6" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.866025, -0.004417, 0.065263, 0, 0.001163, 0.991445, -0.5, -0.00765, 0.113039, 0.001812, 0.052523, -0.029862)
+material_override = SubResource("MatSteel")
+mesh = SubResource("WireSeg")
+
+[node name="CageSeg2_7" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.866025, -0.004417, -0.065263, 0, -0.001163, 0.991445, -0.5, -0.00765, -0.113039, -0.001812, 0.052523, -0.036138)
+material_override = SubResource("MatSteel")
+mesh = SubResource("WireSeg")
+
+[node name="CageSeg2_8" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.866025, -0.004116, -0.191342, 0, -0.00341, 0.92388, -0.5, -0.007128, -0.331414, -0.005312, 0.050647, -0.0422)
+material_override = SubResource("MatSteel")
+mesh = SubResource("WireSeg")
+
+[node name="CageSeg2_9" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.866025, -0.003534, -0.304381, 0, -0.005424, 0.793353, -0.5, -0.006121, -0.527203, -0.00845, 0.047024, -0.047635)
+material_override = SubResource("MatSteel")
+mesh = SubResource("WireSeg")
+
+[node name="CageSeg2_10" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.866025, -0.002712, -0.396677, 0, -0.007068, 0.608761, -0.5, -0.004697, -0.687064, -0.011012, 0.041899, -0.052073)
+material_override = SubResource("MatSteel")
+mesh = SubResource("WireSeg")
+
+[node name="CageSeg2_11" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.866025, -0.001705, -0.46194, 0, -0.008231, 0.382683, -0.5, -0.002953, -0.800103, -0.012824, 0.035623, -0.055211)
+material_override = SubResource("MatSteel")
+mesh = SubResource("WireSeg")
+
+[node name="CageSeg2_12" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -0.000581, 0.997868, -0.113281, -0.008833, -0.064843, 0.993563, -0.001007, -0.007393, -0.013761, 0.028623, -0.056836)
+material_override = SubResource("MatSteel")
+mesh = SubResource("WireSeg")
+
+[node name="CageSeg3_1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0.000581, 0.997868, -0.113281, 0.008833, -0.064843, -0.993563, -0.001007, 0.007393, -0.013761, 0.028623, -0.009164)
+material_override = SubResource("MatSteel")
+mesh = SubResource("WireSeg")
+
+[node name="CageSeg3_2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.866025, 0.001705, -0.46194, 0, 0.008231, 0.382683, 0.5, -0.002953, 0.800103, -0.012824, 0.035623, -0.010789)
+material_override = SubResource("MatSteel")
+mesh = SubResource("WireSeg")
+
+[node name="CageSeg3_3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.866025, 0.002712, -0.396677, 0, 0.007068, 0.608761, 0.5, -0.004697, 0.687064, -0.011012, 0.041899, -0.013927)
+material_override = SubResource("MatSteel")
+mesh = SubResource("WireSeg")
+
+[node name="CageSeg3_4" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.866025, 0.003534, -0.304381, 0, 0.005424, 0.793353, 0.5, -0.006121, 0.527203, -0.00845, 0.047024, -0.018365)
+material_override = SubResource("MatSteel")
+mesh = SubResource("WireSeg")
+
+[node name="CageSeg3_5" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.866025, 0.004116, -0.191342, 0, 0.00341, 0.92388, 0.5, -0.007128, 0.331414, -0.005312, 0.050647, -0.0238)
+material_override = SubResource("MatSteel")
+mesh = SubResource("WireSeg")
+
+[node name="CageSeg3_6" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.866025, 0.004417, -0.065263, 0, 0.001163, 0.991445, 0.5, -0.00765, 0.113039, -0.001812, 0.052523, -0.029862)
+material_override = SubResource("MatSteel")
+mesh = SubResource("WireSeg")
+
+[node name="CageSeg3_7" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.866025, 0.004417, 0.065263, 0, -0.001163, 0.991445, 0.5, -0.00765, -0.113039, 0.001812, 0.052523, -0.036138)
+material_override = SubResource("MatSteel")
+mesh = SubResource("WireSeg")
+
+[node name="CageSeg3_8" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.866025, 0.004116, 0.191342, 0, -0.00341, 0.92388, 0.5, -0.007128, -0.331414, 0.005312, 0.050647, -0.0422)
+material_override = SubResource("MatSteel")
+mesh = SubResource("WireSeg")
+
+[node name="CageSeg3_9" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.866025, 0.003534, 0.304381, 0, -0.005424, 0.793353, 0.5, -0.006121, -0.527203, 0.00845, 0.047024, -0.047635)
+material_override = SubResource("MatSteel")
+mesh = SubResource("WireSeg")
+
+[node name="CageSeg3_10" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.866025, 0.002712, 0.396677, 0, -0.007068, 0.608761, 0.5, -0.004697, -0.687064, 0.011012, 0.041899, -0.052073)
+material_override = SubResource("MatSteel")
+mesh = SubResource("WireSeg")
+
+[node name="CageSeg3_11" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.866025, 0.001705, 0.46194, 0, -0.008231, 0.382683, 0.5, -0.002953, -0.800103, 0.012824, 0.035623, -0.055211)
+material_override = SubResource("MatSteel")
+mesh = SubResource("WireSeg")
+
+[node name="CageSeg3_12" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0.000581, 0.997868, -0.113281, -0.008833, 0.064843, 0.993563, -0.001007, 0.007393, 0.013761, 0.028623, -0.056836)
+material_override = SubResource("MatSteel")
+mesh = SubResource("WireSeg")
+
+[node name="Finial" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.053, -0.033)
+material_override = SubResource("MatBrass")
+mesh = SubResource("Finial")
+
+[node name="CollarRivet1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.032, 0.025, -0.033)
+material_override = SubResource("MatBrass")
+mesh = SubResource("Rivet")
+
+[node name="CollarRivet2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.022627, 0.025, -0.010373)
+material_override = SubResource("MatBrass")
+mesh = SubResource("Rivet")
+
+[node name="CollarRivet3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.025, -0.001)
+material_override = SubResource("MatBrass")
+mesh = SubResource("Rivet")
+
+[node name="CollarRivet4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.022627, 0.025, -0.010373)
+material_override = SubResource("MatBrass")
+mesh = SubResource("Rivet")
+
+[node name="CollarRivet5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.032, 0.025, -0.033)
+material_override = SubResource("MatBrass")
+mesh = SubResource("Rivet")
+
+[node name="CollarRivet6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.022627, 0.025, -0.055627)
+material_override = SubResource("MatBrass")
+mesh = SubResource("Rivet")
+
+[node name="CollarRivet7" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.025, -0.065)
+material_override = SubResource("MatBrass")
+mesh = SubResource("Rivet")
+
+[node name="CollarRivet8" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.022627, 0.025, -0.055627)
+material_override = SubResource("MatBrass")
+mesh = SubResource("Rivet")
+
+[node name="Button1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.022, 0.026, 0.022)
+material_override = SubResource("MatCream")
+mesh = SubResource("Button")
+
+[node name="ButtonBezel1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.022, 0.026, 0.022)
+material_override = SubResource("MatBrass")
+mesh = SubResource("ButtonBezel")
+
+[node name="Button2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.026, 0.022)
+material_override = SubResource("MatButtonBlack")
+mesh = SubResource("Button")
+
+[node name="ButtonBezel2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.026, 0.022)
+material_override = SubResource("MatBrass")
+mesh = SubResource("ButtonBezel")
+
+[node name="Button3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.022, 0.026, 0.022)
+material_override = SubResource("MatRed")
+mesh = SubResource("Button")
+
+[node name="ButtonBezel3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.022, 0.026, 0.022)
+material_override = SubResource("MatBrass")
+mesh = SubResource("ButtonBezel")
+
+[node name="Jewel" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.033, 0.026, 0.022)
+material_override = SubResource("MatJewelGreen")
+mesh = SubResource("Jewel")
+
+[node name="JewelBezel" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.033, 0.026, 0.022)
+material_override = SubResource("MatBrass")
+mesh = SubResource("JewelBezel")
+
+[node name="ToggleBase" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.022, 0.026, 0.042)
+material_override = SubResource("MatBrass")
+mesh = SubResource("ToggleBase")
+
+[node name="ToggleLever" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.882948, 0.469472, 0, -0.469472, 0.882948, -0.022, 0.031, 0.042)
+material_override = SubResource("MatSteel")
+mesh = SubResource("ToggleLever")
+
+[node name="Knob" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.022, 0.028, 0.042)
+material_override = SubResource("MatButtonBlack")
+mesh = SubResource("Knob")
+
+[node name="KnobRing" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.022, 0.031, 0.042)
+material_override = SubResource("MatBrass")
+mesh = SubResource("KnobRing")
+
+[node name="KnobPointer" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.022, 0.0315, 0.045)
+material_override = SubResource("MatBrass")
+mesh = SubResource("Pointer")
+
+[node name="Nameplate" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0255, 0.056)
+material_override = SubResource("MatBrass")
+mesh = SubResource("Nameplate")
+
+[node name="SpeakerPlate" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0255, 0.064)
+material_override = SubResource("MatBrass")
+mesh = SubResource("SpeakerPlate")
+
+[node name="SpeakerSlot1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.01, 0.026, 0.064)
+material_override = SubResource("MatBlack")
+mesh = SubResource("SpeakerSlot")
+
+[node name="SpeakerSlot2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.003, 0.026, 0.064)
+material_override = SubResource("MatBlack")
+mesh = SubResource("SpeakerSlot")
+
+[node name="SpeakerSlot3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.004, 0.026, 0.064)
+material_override = SubResource("MatBlack")
+mesh = SubResource("SpeakerSlot")
+
+[node name="SpeakerSlot4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.011, 0.026, 0.064)
+material_override = SubResource("MatBlack")
+mesh = SubResource("SpeakerSlot")
+
+[node name="Screw1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.03, 0.0255, -0.05)
+material_override = SubResource("MatBrass")
+mesh = SubResource("Screw")
+
+[node name="Screw2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.03, 0.0255, -0.05)
+material_override = SubResource("MatBrass")
+mesh = SubResource("Screw")
+
+[node name="Screw3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.03, 0.0255, 0.05)
+material_override = SubResource("MatBrass")
+mesh = SubResource("Screw")
+
+[node name="Screw4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.03, 0.0255, 0.05)
+material_override = SubResource("MatBrass")
+mesh = SubResource("Screw")
+
+[node name="AntennaBase" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.033, 0.029, -0.056)
+material_override = SubResource("MatBrass")
+mesh = SubResource("AntennaBase")
+
+[node name="AntennaCoil" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.033, 0.033, -0.056)
+material_override = SubResource("MatSteel")
+mesh = SubResource("AntennaCoil")
+
+[node name="AntennaPivot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.978148, 0.207912, 0, -0.207912, 0.978148, 0.033, 0.0325, -0.056)
+
+[node name="Whip1" type="MeshInstance3D" parent="AntennaPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, 0)
+material_override = SubResource("MatSteel")
+mesh = SubResource("Whip1")
+
+[node name="Whip2" type="MeshInstance3D" parent="AntennaPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+material_override = SubResource("MatBrass")
+mesh = SubResource("Whip2")
+
+[node name="AntennaTip" type="MeshInstance3D" parent="AntennaPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.056, 0)
+material_override = SubResource("MatBrass")
+mesh = SubResource("AntennaTip")
+
+[node name="LeatherGripL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.036, 0.008, 0.032)
+material_override = SubResource("MatLeather")
+mesh = SubResource("Grip")
+
+[node name="GripRivetL1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.036, 0.012, 0.01)
+material_override = SubResource("MatBrass")
+mesh = SubResource("GripRivet")
+
+[node name="GripRivetL2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.036, 0.012, 0.054)
+material_override = SubResource("MatBrass")
+mesh = SubResource("GripRivet")
+
+[node name="LeatherGripR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.036, 0.008, 0.032)
+material_override = SubResource("MatLeather")
+mesh = SubResource("Grip")
+
+[node name="GripRivetR1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.036, 0.012, 0.01)
+material_override = SubResource("MatBrass")
+mesh = SubResource("GripRivet")
+
+[node name="GripRivetR2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.036, 0.012, 0.054)
+material_override = SubResource("MatBrass")
+mesh = SubResource("GripRivet")
+
+[node name="Trigger" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.041, 0.008, 0.02)
+material_override = SubResource("MatBrass")
+mesh = SubResource("Trigger")
+
+[node name="StrapMount" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.03, 0.009, 0.0715)
+material_override = SubResource("MatBrass")
+mesh = SubResource("StrapMount")
+
+[node name="Eyelet" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.03, 0.009, 0.073)
+material_override = SubResource("MatBrass")
+mesh = SubResource("Eyelet")
+
+[node name="WristStrap" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.03, 0.0105, 0.073)
+material_override = SubResource("MatLeather")
+mesh = SubResource("WristStrap")
+
+[node name="ConnectorRing" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.012, 0.009, 0.0725)
+material_override = SubResource("MatBrass")
+mesh = SubResource("ConnectorRing")
+
+[node name="ConnectorInsert" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.012, 0.009, 0.0725)
+material_override = SubResource("MatBlack")
+mesh = SubResource("ConnectorInsert")
+
+[node name="ConnectorPin1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.0105, 0.009, 0.0735)
+material_override = SubResource("MatBrass")
+mesh = SubResource("ConnectorPin")
+
+[node name="ConnectorPin2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.0135, 0.009, 0.0735)
+material_override = SubResource("MatBrass")
+mesh = SubResource("ConnectorPin")
+
+[node name="ConnectorPin3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.012, 0.0105, 0.0735)
+material_override = SubResource("MatBrass")
+mesh = SubResource("ConnectorPin")
+
+[node name="BeltClip" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.012, -0.073)
+material_override = SubResource("MatSteel")
+mesh = SubResource("BeltClip")
+
+[node name="FrontPlate" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.018, 0.007, 0.073)
+material_override = SubResource("MatBrass")
+mesh = SubResource("Nameplate")
+
+[node name="FrontLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.018, 0.013, 0.074)
+text = "RAD-7"
+font = ExtResource("2_font")
+font_size = 20
+pixel_size = 0.00022
+modulate = Color(0.05, 0.04, 0.03, 1)

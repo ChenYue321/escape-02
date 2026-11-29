@@ -2,16 +2,13 @@ extends Node
 
 const SceneNodes := preload("res://script/scene_nodes.gd")
 
-## 坐在凳子上 + 视线停在显示器屏幕上：
-## 前 1.5 秒屏幕自身轻微发亮（不做视线扭曲）；中途移开目光 / 站起来，亮度会退回去。
-## 连续满 1.5 秒后相机推近到"能看见整台显示器"的距离，
-## 2D 雪花 / CRT 通过 SubViewport 贴在显示器屏幕上；不再切换场景。
+## 坐在凳子上，对着电脑按 E：
+## 相机推近到"能看见整台显示器"的距离，2D 雪花 / CRT 通过 SubViewport
+## 贴在显示器屏幕上；不再切换场景。站立时交互层关闭，电脑不可选。
 ## 按住 Shift 原地倒放：CRT 断电 → 雪花回来 → 相机退回坐姿 → 起身。
 
-const HOLD_SECONDS := 1.5
 const PUSH_SECONDS := 2.8
 const RETURN_SECONDS := 1.6
-const CANCEL_SECONDS := 0.25
 const HINT_SECONDS := 5.0
 const RETURN_HOLD := 0.35
 const HINT_TEXT := "Hold [shift] to leave the computer"
@@ -27,8 +24,7 @@ var _player: CharacterBody3D
 var _world: Node
 var _player_cam: Camera3D
 var _screen: MeshInstance3D
-var _screen_body: StaticBody3D
-var _ray: RayCast3D
+var _interact_body: StaticBody3D
 var _build_cam: Camera3D
 
 ## 显示器屏幕上的 2D 内容：固定 1152×836 的 SubViewport
@@ -39,11 +35,7 @@ var _ui_material: ShaderMaterial
 ## 显示器原本的无信号雪花材质
 var _static_material: Material
 
-var _hold: float = 0.0
-var _charge_glow: float = 0.0
 var _return_hold: float = 0.0
-var _charging: bool = false
-var _canceling: bool = false
 var _started: bool = false
 var _returning: bool = false
 ## 是否已经进入屏幕内容（可以按 Shift 退出）
@@ -67,19 +59,11 @@ func _setup() -> void:
 	if _screen == null:
 		return
 
-	_build_screen_body()
-
 	_player_cam = _player.get_camera()
 	if _player_cam == null:
 		return
 
-	_ray = RayCast3D.new()
-	_ray.name = "ScreenGazeRay"
-	_ray.target_position = Vector3(0, 0, -2.5)
-	_ray.collision_mask = 4
-	_ray.enabled = true
-	_player_cam.add_child(_ray)
-
+	_build_interact_body()
 	_setup_screen_ui()
 
 
@@ -109,8 +93,9 @@ func _setup_screen_ui() -> void:
 	_ui_material.set_shader_parameter("screen_tex", _ui_viewport.get_texture())
 
 
-## 给屏幕做一个只用于瞄准检测的碰撞盒（层 4，不挡玩家）
-func _build_screen_body() -> void:
+## 电脑的交互碰撞：坐在凳子上且不在过场里时打开 layer 2；
+## 站着、正在坐下/起身或已经在屏幕里时 layer 0，准星不会选中它。
+func _build_interact_body() -> void:
 	var box := BoxShape3D.new()
 	box.size = _screen.get_aabb().size
 
@@ -118,38 +103,42 @@ func _build_screen_body() -> void:
 	shape.shape = box
 
 	var body := StaticBody3D.new()
-	body.name = "ScreenGazeBody"
-	body.collision_layer = 4
+	body.name = "ComputerInteractBody"
+	body.collision_layer = 0
 	body.collision_mask = 0
+	body.set_script(load("res://script/computer_interact.gd"))
+	body.set("trance", self)
 	body.add_child(shape)
 	_world.add_child(body)
-	body.global_transform = _screen.global_transform * Transform3D(Basis(), _screen.get_aabb().get_center())
-	_screen_body = body
+
+	var center: Vector3 = _screen.global_transform * _screen.get_aabb().get_center()
+	var normal := _screen.global_transform.basis.z.normalized()
+	if normal.dot(_player_cam.global_position - center) < 0.0:
+		normal = -normal
+	# 放在显示器碰撞盒前面一点，避免射线先撞到机箱/显示器的 layer 1 碰撞。
+	body.global_transform = Transform3D(_screen.global_transform.basis, center + normal * 0.03)
+	_interact_body = body
 
 
-func _physics_process(delta: float) -> void:
-	if _returning or _started or _ray == null or _canceling:
+func _physics_process(_delta: float) -> void:
+	if _interact_body == null or _player == null:
 		return
+	var can_use: bool = _player.is_seated() and not _player.is_seat_busy() \
+		and not _started and not _returning and not _in_screen \
+		and not _player._is_frozen()
+	_interact_body.collision_layer = 2 if can_use else 0
 
-	var ok: bool = _player.is_seated() and not _player._is_frozen()
-	if ok:
-		_ray.force_raycast_update()
-		ok = _ray.is_colliding() and _ray.get_collider() == _screen_body
 
-	if not ok:
-		if _charging:
-			_cancel_charge()
+## 坐着时按 E：电脑交互碰撞体调用这里，直接进入贴近屏幕的过场。
+func begin_screen() -> void:
+	if _started or _returning or _in_screen:
 		return
-
-	if not _charging:
-		_begin_charge()
-
-	_hold += delta
-	_update_charge()
-
-	if _hold >= HOLD_SECONDS:
-		_started = true
-		_play()
+	if _player == null or not _player.is_seated() or _player.is_seat_busy():
+		return
+	if _player._is_frozen():
+		return
+	_started = true
+	_play()
 
 
 ## 进入屏幕内容后，Shift 是"退出"，不是蹲下
@@ -211,14 +200,20 @@ func _screen_uv_from_position(mouse: Vector2):
 		return null
 	var origin := cam.project_ray_origin(mouse)
 	var direction := cam.project_ray_normal(mouse)
+	var aabb := _screen.get_aabb()
+	var center: Vector3 = _screen.global_transform * aabb.get_center()
 	var normal := _screen.global_transform.basis.z.normalized()
-	var plane := Plane(normal, normal.dot(_screen.global_position))
+	if normal.dot(cam.global_position - center) < 0.0:
+		normal = -normal
+	# 界面贴在盒子的正面，而不是盒子中心。用中心平面做鼠标映射时，
+	# 透视会让命中位置和可见位置错开，左侧的小三角就会显得偏右。
+	var face_center := center + normal * (aabb.size.z * 0.5)
+	var plane := Plane(normal, normal.dot(face_center))
 	var hit = plane.intersects_ray(origin, direction)
 	if hit == null:
 		return null
 
 	var local: Vector3 = _screen.to_local(hit as Vector3)
-	var aabb := _screen.get_aabb()
 	var u := (local.x - aabb.position.x) / aabb.size.x
 	var v := 1.0 - (local.y - aabb.position.y) / aabb.size.y
 	if u < 0.0 or u > 1.0 or v < 0.0 or v > 1.0:
@@ -226,45 +221,7 @@ func _screen_uv_from_position(mouse: Vector2):
 	return Vector2(u, v)
 
 
-func _begin_charge() -> void:
-	_charging = true
-	_hold = 0.0
-
-
-## 前 1.5 秒：屏幕自身慢慢发亮，相机原地不动；不做全屏扭曲
-func _update_charge() -> void:
-	var t := clampf(_hold / HOLD_SECONDS, 0.0, 1.0)
-	_set_charge_glow(t)
-
-
-## 取消：0.25 秒内把屏幕亮度退回去；相机本来就没推，屏幕一直是正常大小
-func _cancel_charge() -> void:
-	if not _charging:
-		return
-	_charging = false
-	_canceling = true
-
-	var from := _charge_glow
-	_hold = 0.0
-
-	var t := create_tween()
-	t.tween_method(_set_charge_glow, from, 0.0, CANCEL_SECONDS)
-	await t.finished
-
-	_set_charge_glow(0.0)
-	_canceling = false
-
-
-## 只改屏幕材质的 charge_glow，不动 Camera Filter / 相机 / 视野
-func _set_charge_glow(v: float) -> void:
-	_charge_glow = clampf(v, 0.0, 1.0)
-	if _static_material is ShaderMaterial:
-		(_static_material as ShaderMaterial).set_shader_parameter("charge_glow", _charge_glow)
-
-
 func _play() -> void:
-	_charging = false
-
 	# 先在主场景里落一份存档：之后在屏幕内容里退出，也有 CONTINUE 可回
 	var save := get_node_or_null("/root/SaveGame")
 	if save != null:
@@ -283,11 +240,6 @@ func _play() -> void:
 	# 推进/退出期间不允许暂停，避免把相机补间冻在半路
 	_set_pause_enabled(false)
 
-	# 蓄力高亮在推镜开始后很快退回基准亮度，切到 2D 雪花时不会突然变暗
-	var glow_tween := create_tween()
-	glow_tween.tween_method(_set_charge_glow, _charge_glow, 0.0, 0.8) \
-		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-
 	# SubViewport 在推镜期间就先渲染雪花，切到屏幕材质时不会闪一帧黑
 	_ui_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 
@@ -297,8 +249,6 @@ func _play() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 	_show_screen_ui()
-	# 屏幕材质已经切走，把静态屏幕的蓄力亮度复位，避免下次进来还亮着
-	_set_charge_glow(0.0)
 	if _ui_scene != null:
 		await _ui_scene.play_intro()
 
@@ -379,7 +329,6 @@ func _return_from_screen() -> void:
 	_in_screen = false
 	_returning = true
 	_return_hold = 0.0
-	_set_charge_glow(0.0)
 	_player.clear_subtitle()
 	_set_pause_enabled(false)
 
@@ -411,10 +360,7 @@ func _return_from_screen() -> void:
 	_returning = false
 	_started = false
 	_in_screen = false
-	_hold = 0.0
 	_return_hold = 0.0
-	_charging = false
-	_set_charge_glow(0.0)
 
 	_set_focus_hud_visible(true)
 	_set_hud_subtitle_lower(false)
@@ -452,9 +398,6 @@ func begin_return() -> void:
 
 	_returning = true
 	_started = true
-	_charging = false
-	_canceling = false
-	_hold = 0.0
 	_in_screen = false
 
 	_player.begin_return()
@@ -470,7 +413,6 @@ func begin_return() -> void:
 	_set_focus_hud_visible(false)
 	_set_hud_subtitle_lower(true)
 	_player.clear_subtitle()
-	_set_charge_glow(0.0)
 	_set_pause_enabled(false)
 
 	var center: Vector3 = _screen.global_transform * _screen.get_aabb().get_center()
@@ -503,8 +445,6 @@ func begin_return() -> void:
 
 	_returning = false
 	_started = false
-	_hold = 0.0
-	_charging = false
 	_set_focus_hud_visible(true)
 	_set_hud_subtitle_lower(false)
 	_set_pause_enabled(true)
