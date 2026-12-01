@@ -92,7 +92,7 @@
   - `RECORDS` 按操作记录 `[date][time] XXX.exe ...`：首次启动 / `Disabled` / `Enabled`，时间取运行设备本地时间；文件名从当前文件行读取，方便以后增加其他可执行文件
   - `corridor_1.exe` 和场景里的 `Corridor 1` 绑定：默认 `Corridor 1` 隐藏且没有碰撞，走出门会直接掉落；首次显示 `[OPERATING]` 时 `Corridor 1` 出现；主页面 `DISABLE` 隐藏视觉和碰撞并清掉 Environment 的 `[OPERATING]`，`ENABLE` 恢复
   - `storage_room.exe` 和场景里的 `Storage Room` 绑定：只有 `corridor_1.exe` 处于 `[OPERATING]` 时才出现在 `ENVIRONMENT` 里；双击运行后 `Storage Room` 出现，顶灯亮起、所有碰撞恢复，主页面出现第二行和独立的 `DISABLE/ENABLE`；它不控制 `Corridor 1`。一旦出现过的 exe 行都不会再消失；`Corridor 1` 的 `DISABLE` 会把 `Storage Room` 藏起来，但 storage 行保留，右侧状态和主页面按钮变成红色 `[ERROR]` 且不可交互；重新 `ENABLE` corridor 后按钮恢复 `ENABLE`，但 Storage Room 仍保持关闭，直到再次启用
-  - 主页面 `storage_room.exe` 左侧的小三角可展开 `STATUS` 下拉：`SAFE`（淡绿，启用房间并自动收起）、`ANOMALOUS`（橙黄，三个按钮换成白框白字的 `SYNC WITH SCANNER` 占位；旁边 `EXIT` 取消 ANOMALOUS 并回到三按钮视图，三个按钮都不选中）、`CRITICAL`（红色，禁用房间并自动收起）；选中按钮的底色和字色互换，状态随存档保存。三角/STATUS 菜单是 `Scenes/ui/exe_status_menu.tscn` 的可复用组件，状态按 exe 名存储，新 exe 注册 enable handler 即可复用
+  - 主页面 `storage_room.exe` 左侧的小三角可展开 `STATUS` 下拉：`STABLE`（淡绿，启用房间并自动收起）、`ANOMALOUS`（橙黄，三个按钮换成白框白字的 `SYNC WITH SCANNER` 占位；旁边 `EXIT` 取消 ANOMALOUS 并回到三按钮视图，三个按钮都不选中）、`CRITICAL`（红色，禁用房间并自动收起）；选中按钮的底色和字色互换，状态随存档保存。三角/STATUS 菜单是 `Scenes/ui/exe_status_menu.tscn` 的可复用组件，状态按 exe 名存储，新 exe 注册 enable handler 即可复用
   - 带边框按钮统一用 `script/bordered_hover_button.gd`：常态是「电脑背景色填充 + 状态色边框/文字」，悬停和选中时 fill/ink 互换；`FacilityUI` 会自动更新这个组的 hover，以后新增的边框按钮只要挂这个组件就自带反色。主页面 DISABLE/ENABLE 和文件夹卡片原有的反色保持原样
   - 门上的 `Don't Open`：第一条下落彩蛋语音触发前完全隐藏；触发后 `Corridor 1` 不可见时整块牌子出现，`Corridor 1` 可见时只保留钉子
 - **彩蛋房间**：第二次坠落时玩家会被送进 `Scenes/escape01_room.tscn`。房间实例化在 `(2000, 0, 0)` 的独立空间里，不与主场景重叠；原场景的 18 个网格各有凸包碰撞体，展台和按钮另有自己的碰撞

@@ -11,12 +11,12 @@ signal sync_cancelled(exe_name: String)
 const BorderedHoverButton := preload("res://script/bordered_hover_button.gd")
 const BACKGROUND := Color(0.0275, 0.0627, 0.0353, 1.0)
 const TEXT_COLOR := Color(0.514, 0.851, 0.584, 1.0)
-const SAFE_COLOR := Color(0.62, 0.88, 0.62, 1.0)
+const STABLE_COLOR := Color(0.62, 0.88, 0.62, 1.0)
 const ANOMALOUS_COLOR := Color(0.96, 0.74, 0.32, 1.0)
 const CRITICAL_COLOR := Color(0.92, 0.28, 0.25, 1.0)
 const WHITE := Color(0.92, 0.95, 0.94, 1.0)
 
-const STATUSES := ["SAFE", "ANOMALOUS", "CRITICAL"]
+const STATUSES := ["STABLE", "ANOMALOUS", "CRITICAL"]
 const TRIANGLE_RECT := Rect2(0.0, 11.0, 22.0, 22.0)
 const DROPDOWN_Y := 58.0
 const BUTTON_WIDTH := 212.0
@@ -51,6 +51,9 @@ func configure(name: String) -> void:
 
 func set_status(status: String) -> void:
 	var previous := _status
+	# 旧存档写过 SAFE；读档时静默迁移到 STABLE，避免状态被清空。
+	if status == "SAFE":
+		status = "STABLE"
 	_status = status if status in STATUSES else ""
 	if _status == "ANOMALOUS" and previous != "ANOMALOUS":
 		_sync_view = true
@@ -184,8 +187,8 @@ func _apply_button(index: int, active: bool) -> void:
 
 func _status_color(status: String) -> Color:
 	match status:
-		"SAFE":
-			return SAFE_COLOR
+		"STABLE":
+			return STABLE_COLOR
 		"ANOMALOUS":
 			return ANOMALOUS_COLOR
 		"CRITICAL":

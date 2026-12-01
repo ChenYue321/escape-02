@@ -287,7 +287,11 @@ func apply_save(data: Dictionary) -> void:
 	var saved_status = data.get("exe_status", {})
 	if saved_status is Dictionary:
 		for exe_name in saved_status:
-			_exe_status[str(exe_name)] = str(saved_status[exe_name])
+			var value := str(saved_status[exe_name])
+			# 兼容旧存档里的 SAFE
+			if value == "SAFE":
+				value = "STABLE"
+			_exe_status[str(exe_name)] = value
 
 	_corridor_operating = bool(data.get("corridor_operating", false))
 	_storage_operating = bool(data.get("storage_operating", false)) and _corridor_operating
@@ -372,7 +376,7 @@ func _on_exe_status_selected(exe_name: String, status: String) -> void:
 		menu.call("set_status", status)
 
 	var handler: Variant = _exe_enable_handlers.get(exe_name)
-	if status == "SAFE":
+	if status == "STABLE":
 		if handler is Callable:
 			handler.call(true)
 		if menu != null:
@@ -693,12 +697,12 @@ func _start_main_action(storage: bool) -> void:
 				return
 			_storage_operating = true
 			_apply_storage_room_state(true)
-		# 如果玩家已经用 STATUS 菜单标过 SAFE/CRITICAL，手动 ENABLE/DISABLE
+		# 如果玩家已经用 STATUS 菜单标过 STABLE/CRITICAL，手动 ENABLE/DISABLE
 		# 时同步显示，避免状态和实际开关打架；ANOMALOUS 不覆盖。
 		var current_status := String(_exe_status.get("storage_room.exe", ""))
-		if current_status == "SAFE" or current_status == "CRITICAL":
+		if current_status == "STABLE" or current_status == "CRITICAL":
 			_set_exe_status_display(
-				"storage_room.exe", "SAFE" if _storage_operating else "CRITICAL"
+				"storage_room.exe", "STABLE" if _storage_operating else "CRITICAL"
 			)
 		_append_record(exe_name, event_text)
 		_storage_action_loading = true
