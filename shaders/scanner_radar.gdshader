@@ -4,6 +4,11 @@ render_mode unshaded, cull_back;
 // 老式半球雷达罩：局部坐标下的球面网格 + 旋转扫描。
 varying vec3 v_local;
 
+// 由 scanner_display.gd 每帧推进，扫描时加速再恢复
+uniform float sweep_angle = 0.0;
+// 危险状态：0 = 正常绿色，1 = 整体红色（保留明暗层次，避免糊成一片）
+uniform float critical : hint_range(0.0, 1.0) = 0.0;
+
 void vertex() {
 	v_local = VERTEX;
 }
@@ -28,7 +33,7 @@ void fragment() {
 	col = mix(col, vec3(0.10, 0.28, 0.15), spokes * 0.35);
 
 	// 扫描线 + 余辉
-	float d = mod(ang - TIME * 0.85, TAU);
+	float d = mod(ang - sweep_angle, TAU);
 	float line = smoothstep(0.035, 0.0, d);
 	float trail = exp(-d * 3.4) * 0.45;
 	float sweep = (line + trail) * smoothstep(0.04, 0.2, r);
@@ -46,6 +51,12 @@ void fragment() {
 	col += vec3(0.10, 0.16, 0.12) * fresnel * 0.65;
 	col *= 0.80 + 0.20 * smoothstep(0.0, 0.35, p.y);
 	col *= 1.0 - 0.10 * step(0.5, fract(p.y * 260.0));
+
+	if (critical > 0.0) {
+		float lum = dot(col, vec3(0.299, 0.587, 0.114));
+		vec3 danger = vec3(1.0, 0.20, 0.14) * (0.30 + lum * 2.4);
+		col = mix(col, danger, critical);
+	}
 
 	ALBEDO = col;
 }

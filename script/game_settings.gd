@@ -51,9 +51,10 @@ var camera_sway: float = 1.0
 ## 移动时手持物上下晃动幅度（1.0 = 100%）
 var held_bob: float = 1.0
 
-## 按键绑定：action 名 → 物理键码（空字典 = 用项目里配的默认键位）
+## 按键绑定：action 名 → {"kind": "key", "code": 物理键码} 或
+## {"kind": "mouse", "button": 鼠标键}。空字典 = 用项目里配的默认绑定。
 var bindings: Dictionary = {}
-## 项目里原始键位，用于"恢复默认"
+## 项目里原始绑定，用于"恢复默认"
 var _default_bindings: Dictionary = {}
 
 
@@ -167,9 +168,16 @@ func load_settings() -> void:
 	invert_y = bool(cfg.get_value("input", "invert_y", invert_y))
 	crouch_toggle = bool(cfg.get_value("input", "crouch_toggle", crouch_toggle))
 	crosshair_style = clampi(int(cfg.get_value("hud", "crosshair_style", crosshair_style)), 0, 2)
+	bindings.clear()
 	var saved: Variant = cfg.get_value("input", "bindings", {})
 	if saved is Dictionary:
-		bindings = (saved as Dictionary).duplicate()
+		for action in saved:
+			var value: Variant = saved[action]
+			if value is Dictionary and value.has("kind"):
+				bindings[str(action)] = (value as Dictionary).duplicate()
+			elif typeof(value) == TYPE_INT:
+				# 旧存档：只存了物理键码
+				bindings[str(action)] = {"kind": "key", "code": int(value)}
 
 	volume = clampf(float(cfg.get_value("audio", "master", volume)), 0.0, 1.0)
 	voice = clampf(float(cfg.get_value("audio", "voice", voice)), 0.0, 1.0)
@@ -218,57 +226,149 @@ func save_settings() -> void:
 
 # --- 按键绑定 ---
 
-## 把 bindings 里的键位真正写进 InputMap
+## 把 bindings 里的绑定真正写进 InputMap
 func apply_bindings() -> void:
 	for action: String in bindings:
-		_apply_key(action, int(bindings[action]))
+		_apply_binding(action, bindings[action])
 
 
-## 当前 action 用的键码（没改过就取 InputMap 里的第一个键）
-func keycode_for(action: String) -> int:
-	if bindings.has(action):
-		return int(bindings[action])
+## 当前 action 的绑定（没改过就取项目默认）
+func binding_for(action: String) -> Dictionary:
+	if bindings.has(action) and bindings[action] is Dictionary:
+		return (bindings[action] as Dictionary).duplicate()
+	if _default_bindings.has(action) and _default_bindings[action] is Dictionary:
+		return (_default_bindings[action] as Dictionary).duplicate()
 	if not InputMap.has_action(action):
-		return 0
+		return {}
 	for event in InputMap.action_get_events(action):
 		var key := event as InputEventKey
 		if key != null:
-			return key.physical_keycode
+			return {"kind": "key", "code": key.physical_keycode}
+		var mouse := event as InputEventMouseButton
+		if mouse != null:
+			return {"kind": "mouse", "button": mouse.button_index}
+	return {}
+
+
+## 兼容旧调用：只取键盘键码
+func keycode_for(action: String) -> int:
+	var binding := binding_for(action)
+	if binding.get("kind", "") == "key":
+		return int(binding.get("code", 0))
 	return 0
 
 
-## 改一个 action 的键位，立刻生效并落盘
-func rebind(action: String, keycode: int) -> void:
+## 提示/按键页里显示这个绑定：键盘返回 "E"/"Shift"，鼠标返回 "RIGHT CLICK"
+func action_label(action: String) -> String:
+	var binding := binding_for(action)
+	match str(binding.get("kind", "")):
+		"key":
+			var code := int(binding.get("code", 0))
+			return OS.get_keycode_string(code) if code != 0 else ""
+		"mouse":
+			return _mouse_label(int(binding.get("button", 0)))
+	return ""
+
+
+## 按键页按钮用；键盘保留原样，鼠标全大写
+func binding_text(action: String) -> String:
+	return action_label(action)
+
+
+## 提示句：键盘是 "Press [E]"，鼠标是 "Right click"
+func action_hint(action: String) -> String:
+	var binding := binding_for(action)
+	match str(binding.get("kind", "")):
+		"key":
+			var label := action_label(action)
+			return "Press [%s]" % label if not label.is_empty() else "Press the key"
+		"mouse":
+			return _mouse_phrase(int(binding.get("button", 0)))
+	return "Press the key"
+
+
+## 改一个 action 的绑定，立刻生效并落盘
+func rebind_binding(action: String, binding: Dictionary) -> void:
 	if not InputMap.has_action(action):
 		return
-	bindings[action] = keycode
-	_apply_key(action, keycode)
+	if not _is_valid_binding(binding):
+		return
+	bindings[action] = binding.duplicate()
+	_apply_binding(action, binding)
 	save_settings()
 
 
-## 把所有键位恢复成项目默认
+## 兼容旧调用：键盘绑定
+func rebind(action: String, keycode: int) -> void:
+	rebind_binding(action, {"kind": "key", "code": keycode})
+
+
+## 把所有绑定恢复成项目默认
 func reset_bindings() -> void:
 	bindings.clear()
 	for action: String in _default_bindings:
-		_apply_key(action, int(_default_bindings[action]))
+		_apply_binding(action, _default_bindings[action])
 	save_settings()
 
 
-func _apply_key(action: String, keycode: int) -> void:
-	if not InputMap.has_action(action) or keycode == 0:
+func _is_valid_binding(binding: Dictionary) -> bool:
+	match str(binding.get("kind", "")):
+		"key":
+			return int(binding.get("code", 0)) != 0
+		"mouse":
+			return int(binding.get("button", 0)) != 0
+	return false
+
+
+func _apply_binding(action: String, binding: Dictionary) -> void:
+	if not InputMap.has_action(action) or not _is_valid_binding(binding):
 		return
 	InputMap.action_erase_events(action)
-	var event := InputEventKey.new()
-	event.physical_keycode = keycode
-	InputMap.action_add_event(action, event)
+	var kind := str(binding.get("kind", ""))
+	if kind == "key":
+		var event := InputEventKey.new()
+		event.physical_keycode = int(binding.get("code", 0))
+		InputMap.action_add_event(action, event)
+	elif kind == "mouse":
+		var event := InputEventMouseButton.new()
+		event.button_index = int(binding.get("button", 0))
+		InputMap.action_add_event(action, event)
 
 
-## 记录每个 action 的项目默认键位（必须在 apply_bindings 之前跑）
+func _mouse_label(button: int) -> String:
+	match button:
+		MOUSE_BUTTON_LEFT: return "LEFT CLICK"
+		MOUSE_BUTTON_RIGHT: return "RIGHT CLICK"
+		MOUSE_BUTTON_MIDDLE: return "MIDDLE CLICK"
+		MOUSE_BUTTON_WHEEL_UP: return "WHEEL UP"
+		MOUSE_BUTTON_WHEEL_DOWN: return "WHEEL DOWN"
+		MOUSE_BUTTON_XBUTTON1: return "MOUSE 4"
+		MOUSE_BUTTON_XBUTTON2: return "MOUSE 5"
+	return "MOUSE %d" % button
+
+
+func _mouse_phrase(button: int) -> String:
+	match button:
+		MOUSE_BUTTON_LEFT: return "Left click"
+		MOUSE_BUTTON_RIGHT: return "Right click"
+		MOUSE_BUTTON_MIDDLE: return "Middle click"
+		MOUSE_BUTTON_WHEEL_UP: return "Wheel up"
+		MOUSE_BUTTON_WHEEL_DOWN: return "Wheel down"
+		MOUSE_BUTTON_XBUTTON1: return "Mouse 4"
+		MOUSE_BUTTON_XBUTTON2: return "Mouse 5"
+	return "Mouse %d" % button
+
+
+## 记录每个 action 的项目默认绑定（必须在 apply_bindings 之前跑）
 func _capture_default_bindings() -> void:
 	_default_bindings.clear()
 	for action in InputMap.get_actions():
 		for event in InputMap.action_get_events(action):
 			var key := event as InputEventKey
 			if key != null:
-				_default_bindings[action] = key.physical_keycode
+				_default_bindings[action] = {"kind": "key", "code": key.physical_keycode}
+				break
+			var mouse := event as InputEventMouseButton
+			if mouse != null:
+				_default_bindings[action] = {"kind": "mouse", "button": mouse.button_index}
 				break

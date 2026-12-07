@@ -1,0 +1,13 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Material" path="res://texture/paper/printer_paper.tres" id="1_paper"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_sheet"]
+size = Vector3(0.21, 0.0015, 0.297)
+
+[node name="Paper Sheet" type="Node3D"]
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.00075, 0)
+material_override = ExtResource("1_paper")
+mesh = SubResource("BoxMesh_sheet")

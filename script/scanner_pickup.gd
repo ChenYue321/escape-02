@@ -8,7 +8,33 @@ extends StaticBody3D
 var _picked: bool = false
 
 
+func _ready() -> void:
+	add_to_group("save_state")
+
+
 func interact(_user: Node3D) -> void:
+	if _picked:
+		return
+	_pick_up()
+	if _user != null and _user.has_method("flash_subtitle"):
+		_user.call("flash_subtitle", "Scanner active — it reads the room you are in", 4.5)
+
+
+func interact_prompt() -> String:
+	return "pick up the scanner"
+
+
+## 存档：拾取状态（读档后桌面模型保持隐藏、手持视图保持显示）
+func capture_save() -> Dictionary:
+	return {"picked": _picked}
+
+
+func apply_save(data: Dictionary) -> void:
+	if bool(data.get("picked", false)):
+		_pick_up()
+
+
+func _pick_up() -> void:
 	if _picked:
 		return
 	_picked = true
@@ -19,7 +45,3 @@ func interact(_user: Node3D) -> void:
 	var held := get_tree().get_first_node_in_group("held_scanner")
 	if held != null and held.has_method("show_scanner"):
 		held.call("show_scanner")
-
-
-func interact_prompt() -> String:
-	return "pick up the scanner"

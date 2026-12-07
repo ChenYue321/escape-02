@@ -11,7 +11,6 @@ const PUSH_SECONDS := 2.8
 const RETURN_SECONDS := 1.6
 const HINT_SECONDS := 5.0
 const RETURN_HOLD := 0.35
-const HINT_TEXT := "Hold [shift] to leave the computer"
 const UI_SCENE := "res://Scenes/screen_void.tscn"
 ## 和 3D 显示器屏幕的 0.31 × 0.225 m 一致；也方便 2D UI 按固定分辨率排版
 const UI_VIEWPORT_SIZE := Vector2i(1152, 836)
@@ -142,6 +141,15 @@ func begin_screen() -> void:
 
 
 ## 进入屏幕内容后，Shift 是"退出"，不是蹲下
+## 当前绑定下的离开提示；crouch 键改了以后提示跟着变
+func _hint_text() -> String:
+	var settings := get_node_or_null("/root/Settings")
+	var key := "Shift"
+	if settings != null and settings.has_method("action_label"):
+		key = str(settings.call("action_label", "crouch"))
+	return "Hold [%s] to leave the computer" % key
+
+
 func _process(delta: float) -> void:
 	if not _in_screen or _returning:
 		return
@@ -165,7 +173,19 @@ func _input(event: InputEvent) -> void:
 	if not event is InputEventMouseButton:
 		return
 	var button := event as InputEventMouseButton
-	if not button.pressed or button.button_index != MOUSE_BUTTON_LEFT:
+	if not button.pressed:
+		return
+	if button.button_index == MOUSE_BUTTON_WHEEL_UP \
+			or button.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+		var wheel_uv = _screen_uv_from_position(button.position)
+		if wheel_uv == null:
+			return
+		_facility_ui.call(
+			"scroll_executables", -1.0 if button.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0
+		)
+		get_viewport().set_input_as_handled()
+		return
+	if button.button_index != MOUSE_BUTTON_LEFT:
 		return
 	var uv = _screen_uv_from_position(button.position)
 	if uv == null:
@@ -255,7 +275,7 @@ func _play() -> void:
 	# 屏幕内容稳定后：允许暂停，显示和起身提示同一套 HUD 字幕
 	_in_screen = true
 	_set_pause_enabled(true)
-	_player.flash_subtitle(HINT_TEXT, HINT_SECONDS)
+	_player.flash_subtitle(_hint_text(), HINT_SECONDS)
 
 
 ## 相机推近到"贴近显示器"的距离；不占满整个窗口

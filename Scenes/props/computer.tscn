@@ -341,6 +341,15 @@ radial_segments = 8
 rings = 1
 smooth_faces = false
 
+[sub_resource type="BoxMesh" id="BoxRearHousing"]
+size = Vector3(0.315, 0.275, 0.145)
+
+[sub_resource type="BoxMesh" id="BoxRearBackPlate"]
+size = Vector3(0.282, 0.242, 0.006)
+
+[sub_resource type="BoxMesh" id="BoxRearPanel"]
+size = Vector3(0.246, 0.208, 0.006)
+
 [sub_resource type="BoxMesh" id="Box71"]
 size = Vector3(0.205, 0.178, 0.012)
 
@@ -885,35 +894,25 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.209, -0.015)
 material_override = ExtResource("mat_aged")
 mesh = SubResource("Box69")
 
-[node name="RearTaper" type="MeshInstance3D" parent="Monitor"]
-transform = Transform3D(1.385819, 0, 0.508969, 0.5740251, 6.123234e-17, -1.22876, -3.51489e-17, 1, 7.523984e-17, 0, 0.209, -0.225)
+[node name="RearHousing" type="MeshInstance3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.209, -0.2225)
 material_override = ExtResource("mat_aged")
-mesh = SubResource("RearTaper")
+mesh = SubResource("BoxRearHousing")
 
-[node name="RearCap" type="MeshInstance3D" parent="Monitor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.209, -0.302)
+[node name="RearBackPlate" type="MeshInstance3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.209, -0.296)
+material_override = SubResource("MatBeigeDark")
+mesh = SubResource("BoxRearBackPlate")
+
+[node name="RearPanel" type="MeshInstance3D" parent="Monitor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.209, -0.299)
 material_override = ExtResource("mat_aged")
-mesh = SubResource("Box71")
+mesh = SubResource("BoxRearPanel")
 
 [node name="RearSocket" type="MeshInstance3D" parent="Monitor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 0.16, -0.309)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 0.09, -0.301)
 material_override = SubResource("MatDark")
 mesh = SubResource("Box72")
-
-[node name="RearVent1" type="MeshInstance3D" parent="Monitor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.285, -0.27)
-material_override = SubResource("MatBlack")
-mesh = SubResource("Box73")
-
-[node name="RearVent2" type="MeshInstance3D" parent="Monitor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.303, -0.27)
-material_override = SubResource("MatBlack")
-mesh = SubResource("Box74")
-
-[node name="RearVent3" type="MeshInstance3D" parent="Monitor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.321, -0.27)
-material_override = SubResource("MatBlack")
-mesh = SubResource("Box75")
 
 [node name="MonSideVent1L" type="MeshInstance3D" parent="Monitor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1765, 0.24, -0.075)

@@ -89,6 +89,80 @@ top_radius = 0.15
 bottom_radius = 0.15
 height = 0.01
 
+[sub_resource type="StandardMaterial3D" id="MatLampRubber"]
+albedo_color = Color(0.025, 0.025, 0.028, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="MatLampSwitch"]
+albedo_color = Color(0.055, 0.055, 0.06, 1)
+metallic = 0.15
+roughness = 0.42
+
+[sub_resource type="StandardMaterial3D" id="MatLampSwitchRed"]
+albedo_color = Color(0.36, 0.055, 0.035, 1)
+emission_enabled = true
+emission = Color(0.75, 0.08, 0.04, 1)
+emission_energy_multiplier = 1.1
+roughness = 0.38
+
+[sub_resource type="CylinderMesh" id="CylLampBasePad"]
+top_radius = 0.147
+bottom_radius = 0.147
+height = 0.002
+radial_segments = 32
+
+[sub_resource type="CylinderMesh" id="CylLampBaseBoss"]
+top_radius = 0.105
+bottom_radius = 0.113
+height = 0.026
+radial_segments = 32
+
+[sub_resource type="TorusMesh" id="TorLampBaseTrim"]
+inner_radius = 0.132
+outer_radius = 0.149
+
+[sub_resource type="CylinderMesh" id="CylLampJointHinge"]
+top_radius = 0.021
+bottom_radius = 0.021
+height = 0.06
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="CylLampJointCap"]
+top_radius = 0.024
+bottom_radius = 0.024
+height = 0.006
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="CylLampKnob"]
+top_radius = 0.013
+bottom_radius = 0.013
+height = 0.01
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="CylLampShadeTop"]
+top_radius = 0.026
+bottom_radius = 0.026
+height = 0.006
+radial_segments = 24
+
+[sub_resource type="CylinderMesh" id="CylLampBulbSocket"]
+top_radius = 0.016
+bottom_radius = 0.018
+height = 0.02
+radial_segments = 16
+
+[sub_resource type="CylinderMesh" id="CylLampSwitchBezel"]
+top_radius = 0.014
+bottom_radius = 0.014
+height = 0.004
+radial_segments = 16
+
+[sub_resource type="CylinderMesh" id="CylLampSwitchButton"]
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.006
+radial_segments = 16
+
 [node name="Lamp" type="Node3D" unique_id=1249673965]
 
 [node name="LampCollision" type="StaticBody3D" parent="." unique_id=204839405]
@@ -163,7 +237,7 @@ cast_shadow = 0
 mesh = SubResource("TorusMesh_lamp_rim")
 
 [node name="Joint" type="MeshInstance3D" parent="." unique_id=1843501450]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3491, 0)
 material_override = SubResource("StandardMaterial3D_lamp_metal")
 mesh = SubResource("SphereMesh_lamp_joint")
 
@@ -173,7 +247,7 @@ material_override = SubResource("StandardMaterial3D_lamp_metal")
 mesh = SubResource("CylinderMesh_lamp_collar")
 
 [node name="Stand Part1" type="MeshInstance3D" parent="." unique_id=1342424676]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+transform = Transform3D(1, 0, 0, 0, 0.87275, 0, 0, 0, 1, 0, 0.17455, 0)
 material_override = SubResource("StandardMaterial3D_lamp_metal")
 mesh = SubResource("CylinderMesh_lamp_arm_a")
 
@@ -185,3 +259,59 @@ mesh = SubResource("CylinderMesh_lamp_arm_b")
 [node name="Base" type="MeshInstance3D" parent="." unique_id=1645553618]
 material_override = SubResource("StandardMaterial3D_lamp_base")
 mesh = SubResource("CylinderMesh_3xxii")
+
+
+[node name="Base Pad" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.006, 0)
+material_override = SubResource("MatLampRubber")
+mesh = SubResource("CylLampBasePad")
+
+[node name="Base Boss" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.018, 0)
+material_override = SubResource("StandardMaterial3D_lamp_base")
+mesh = SubResource("CylLampBaseBoss")
+
+[node name="Base Trim" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.006, 0)
+material_override = SubResource("StandardMaterial3D_lamp_metal")
+mesh = SubResource("TorLampBaseTrim")
+
+[node name="Joint Hinge" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.5572805, 0.8303243, 0, 0, 0, -1, -0.8303243, 0.5572805, 0, 0, 0.3491, 0)
+material_override = SubResource("StandardMaterial3D_lamp_metal")
+mesh = SubResource("CylLampJointHinge")
+
+[node name="Joint Cap L" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.5572805, 0.8303243, 0, 0, 0, -1, -0.8303243, 0.5572805, 0, -0.02657, 0.3491, -0.01783)
+material_override = SubResource("MatLampSwitch")
+mesh = SubResource("CylLampJointCap")
+
+[node name="Joint Cap R" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.5572805, 0.8303243, 0, 0, 0, -1, -0.8303243, 0.5572805, 0, 0.02657, 0.3491, 0.01783)
+material_override = SubResource("MatLampSwitch")
+mesh = SubResource("CylLampJointCap")
+
+[node name="Joint Knob" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.5572805, 0.8303243, 0, 0, 0, -1, -0.8303243, 0.5572805, 0, 0.03404, 0.3491, 0.02285)
+material_override = SubResource("MatLampRubber")
+mesh = SubResource("CylLampKnob")
+
+[node name="Shade Top" type="MeshInstance3D" parent="Lampshade"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.028, 0)
+material_override = SubResource("StandardMaterial3D_lamp_metal")
+mesh = SubResource("CylLampShadeTop")
+
+[node name="Bulb Socket" type="MeshInstance3D" parent="Lampshade"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.069, 0)
+material_override = SubResource("MatLampSwitch")
+mesh = SubResource("CylLampBulbSocket")
+
+[node name="Switch Bezel" type="MeshInstance3D" parent="Lampshade/LampSwitch"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.032, 0)
+material_override = SubResource("MatLampSwitch")
+mesh = SubResource("CylLampSwitchBezel")
+
+[node name="Switch Button" type="MeshInstance3D" parent="Lampshade/LampSwitch"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.037, 0)
+material_override = SubResource("MatLampSwitchRed")
+mesh = SubResource("CylLampSwitchButton")

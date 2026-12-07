@@ -4,6 +4,8 @@ extends CanvasLayer
 ## 只是视觉层，不参与主世界碰撞/焦点；因此拿着它仍然能交互别的物体。
 
 const SCANNER_SCENE := "res://Scenes/props/scanner.tscn"
+## 在 STATUS = CRITICAL 的房间待满这么久，扫描仪进入红色加速状态（任何危险房间都通用）
+const CRITICAL_DELAY := 5.0
 const VIEW_SIZE := 512
 
 var _player: Node
@@ -15,6 +17,10 @@ var _base_rotation: Vector3
 var _time: float = 0.0
 var _walk_phase: float = 0.0
 var _walk_amount: float = 0.0
+## 上一次查到、写进小屏的房间
+var _last_room: Node3D
+var _room_timer: float = 0.0
+var _critical_time: float = 0.0
 
 
 func _ready() -> void:
@@ -91,6 +97,21 @@ func show_scanner() -> void:
 	_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 
 
+## 实时取玩家所在房间，房间变了就把三个属性推到小屏上（不需要按键触发）。
+func _refresh_room_info() -> void:
+	if _scanner == null:
+		return
+	var player := _player as Node3D
+	if player == null or not is_instance_valid(player):
+		return
+	var room: Node3D = preload("res://script/room_info.gd").find_for_point(player.global_position)
+	if room == _last_room:
+		return
+	_last_room = room
+	if _scanner.has_method("set_room_info"):
+		_scanner.call("set_room_info", room)
+
+
 func _process(delta: float) -> void:
 	if not visible or _scanner == null:
 		return
@@ -106,6 +127,19 @@ func _process(delta: float) -> void:
 		_texture_rect.visible = not in_screen
 	if in_screen:
 		return
+
+	# 每 0.2 秒查一次玩家所在房间，实时刷新小屏上的信息。
+	_room_timer -= delta
+	if _room_timer <= 0.0:
+		_room_timer = 0.2
+		_refresh_room_info()
+
+	# 危险房间计时：待满 5 秒就把扫描仪切到红色加速状态
+	var room := _last_room
+	var critical := room != null and str(room.get("status")).to_upper() == "CRITICAL"
+	_critical_time = _critical_time + delta if critical else 0.0
+	if _scanner != null and _scanner.has_method("set_critical"):
+		_scanner.call("set_critical", _critical_time >= CRITICAL_DELAY)
 
 	_time += delta
 

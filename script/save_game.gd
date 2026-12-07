@@ -8,7 +8,14 @@ const LAMP_SWITCH_SCRIPT := preload("res://script/lamp_switch.gd")
 ## 执行文件、记录列表和计数；设置/按键/音量在 settings.cfg 里，不重复存。
 
 const PATH := "user://save.cfg"
-const VERSION := 1
+## 门节点改名后的旧路径迁移：老存档里记的是 "Door Common"，现在叫 "<名字> Door Assembly"
+const LEGACY_DOOR_PATHS := {
+	"Initial Room/Door/Door Common/DoorPivot/HandleHit": "Initial Room/Door/Initial Room Door Assembly/DoorPivot/HandleHit",
+	"Storage Room/Storage Room Door/Door Common/DoorPivot/HandleHit": "Storage Room/Storage Room Door/Storage Room Door Assembly/DoorPivot/HandleHit",
+	"Observation Room/Observation Room Part a/Observation Room Door/Door Common/DoorPivot/HandleHit": "Observation Room/Observation Room Part a/Observation Room Door/Observation Room Door Assembly/DoorPivot/HandleHit",
+	"Observation Room/Observation Room Part a/Observation Room Wall 3 Door/Door Common/DoorPivot/HandleHit": "Observation Room/Observation Room Part a/Observation Room Wall 3 Door/Observation Wall 3 Door Assembly/DoorPivot/HandleHit",
+}
+const VERSION := 2
 
 ## 标题页按 Continue 时置位；主场景的 WorldState 读走后清掉
 var _pending_load: bool = false
@@ -185,6 +192,9 @@ func apply_to(world: Node) -> void:
 				if node.name == "Storage Light Switch" and facility != null \
 						and facility.has_method("apply_storage_light_state"):
 					facility.apply_storage_light_state(on)
+				if node.name == "Observation Light Switch" and facility != null \
+						and facility.has_method("apply_observation_light_state"):
+					facility.apply_observation_light_state(on)
 	if not switch_applied:
 		# 旧存档：三个显式灯键。
 		var desk := SceneNodes.find(world, SceneNodes.LAMP_SWITCH)
@@ -203,10 +213,15 @@ func apply_to(world: Node) -> void:
 	var doors = cfg.get_value("world", "doors", {})
 	var door_applied := false
 	if doors is Dictionary and not doors.is_empty():
+		# 把老存档里 "Door Common" 的旧路径迁移成现在的路径
+		var migrated := {}
+		for old_key in doors:
+			var mapped: String = LEGACY_DOOR_PATHS.get(str(old_key), str(old_key))
+			migrated[mapped] = doors[old_key]
 		for node in world.find_children("HandleHit", "", true, false):
 			var key := str(world.get_path_to(node))
-			if doors.has(key) and node.has_method("set_open"):
-				node.set_open(bool(doors[key]))
+			if migrated.has(key) and node.has_method("set_open"):
+				node.set_open(bool(migrated[key]))
 				door_applied = true
 	if not door_applied:
 		# 旧存档只有一扇门的 door_open。
@@ -226,9 +241,11 @@ func apply_to(world: Node) -> void:
 func _repair_fall_position(position: Vector3, fallback: Vector3) -> Vector3:
 	var in_storage := position.x > -12.1 and position.x < -2.4 \
 		and position.z > 10.5 and position.z < 17.5
+	var in_observation := position.x > 2.4 and position.x < 12.1 \
+		and position.z > 10.5 and position.z < 17.5
 	var in_corridor := position.x > -2.55 and position.x < 2.55 \
 		and position.z > 3.9 and position.z < 34.1
-	if in_storage or in_corridor:
+	if in_storage or in_observation or in_corridor:
 		return Vector3(position.x, 0.05, position.z)
 	return fallback
 

@@ -690,18 +690,15 @@ func _build_keys_page() -> void:
 
 
 func _key_text(action: String) -> String:
-	var settings := _settings()
-	var keycode: int = settings.keycode_for(action)
-	if keycode == 0:
-		return "—"
-	return OS.get_keycode_string(keycode)
+	var text := str(_settings().binding_text(action)).strip_edges()
+	return text if not text.is_empty() else "—"
 
 
 func _start_listening(action: String, button: Button) -> void:
 	_cancel_listening()
 	_listening_action = action
 	_listening_button = button
-	button.text = "PRESS A KEY…"
+	button.text = "PRESS A KEY / MOUSE…"
 	button.add_theme_color_override("font_color", Color(1, 0.85, 0.4))
 
 
@@ -737,18 +734,28 @@ func _input(event: InputEvent) -> void:
 	# 监听时用 _input 而不是 _unhandled_input：方向键、空格会被按钮的焦点导航先吃掉
 	if _listening_action.is_empty():
 		return
-	var key := event as InputEventKey
-	if key == null or not key.pressed or key.echo:
-		return
-	get_viewport().set_input_as_handled()
 
-	if key.keycode == KEY_ESCAPE:
+	var key := event as InputEventKey
+	if key != null:
+		if not key.pressed or key.echo:
+			return
+		get_viewport().set_input_as_handled()
+		if key.keycode == KEY_ESCAPE:
+			_cancel_listening()
+			return
+		var action := _listening_action
+		_settings().rebind_binding(action, {"kind": "key", "code": key.physical_keycode})
 		_cancel_listening()
 		return
 
-	var action := _listening_action
-	_settings().rebind(action, key.physical_keycode)
-	_cancel_listening()
+	var mouse := event as InputEventMouseButton
+	if mouse != null:
+		if not mouse.pressed:
+			return
+		get_viewport().set_input_as_handled()
+		var action := _listening_action
+		_settings().rebind_binding(action, {"kind": "mouse", "button": mouse.button_index})
+		_cancel_listening()
 
 
 # --- 时钟 ---

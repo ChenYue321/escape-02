@@ -1,0 +1,209 @@
+extends Node3D
+
+## 扫描仪小屏 + 半球雷达。
+## 手持时由 held_scanner 实时把玩家所在房间推过来，三个属性直接写屏：
+## LOCATION / STATUS / NO. OF ANOMALIES。
+## 每行文字放不下时按词换行；异常数量是自定义长文字（如 NOT APPLICABLE）放不下时退化成 N/A。
+## 字体已经放大到屏幕能容纳的极限：行距比字体自身行高略紧，但字形不会互相压住。
+
+const BASE_SWEEP_SPEED := 0.85
+## 危险状态的扫描线倍速与渐变时长
+const CRITICAL_SPEED_MULT := 20.0
+const CRITICAL_RAMP := 2.5
+## 危险状态的三档红色（按信息组区分亮度，避免整屏糊成一片）
+const RED_BRIGHT := Color(1.0, 0.42, 0.34)
+const RED_MID := Color(1.0, 0.30, 0.22)
+const RED_DIM := Color(0.92, 0.52, 0.40)
+## 正常状态的文字绿
+const LABEL_NORMAL := Color(0.514, 0.851, 0.584)
+## 文字可用区域（屏幕局部坐标，屏幕本体是 x ∈ [-0.029, 0.029]、z ∈ [0.011, 0.041]）
+const SCREEN_LEFT_X := -0.0285
+const SCREEN_RIGHT_X := 0.0285
+const SCREEN_TOP_Z := 0.0115
+const SCREEN_BOTTOM_Z := 0.0405
+## 行距（米）
+const LINE_PITCH := 0.00645
+## 三组信息之间额外留的间距
+const LINE_GROUP_GAP := 0.0010
+## 最多支持的行数
+const MAX_LINES := 6
+
+@onready var _location_label: Label3D = $LocationLabel
+@onready var _status_label: Label3D = $StatusLabel
+@onready var _anomalies_label: Label3D = $AnomaliesLabel
+@onready var _dome: MeshInstance3D = $Dome
+@onready var _screen: MeshInstance3D = $DisplayScreen
+
+## 一行一个 Label3D，位置由脚本统一排（需要比字体行高更紧的行距）
+var _line_labels: Array[Label3D] = []
+## 每一行属于哪一组（0 位置 / 1 状态 / 2 异常数量），用来分配不同亮度的红
+var _row_of_line := PackedInt32Array()
+var _critical_active := false
+var _critical_t := 0.0
+var _display_mat: StandardMaterial3D
+var _display_mat_base := Color.WHITE
+var _sweep_angle: float = 0.0
+var _sweep_material: ShaderMaterial
+
+
+func _ready() -> void:
+	_sweep_material = _dome.material_override as ShaderMaterial if _dome != null else null
+	if _screen != null and _screen.material_override is StandardMaterial3D:
+		_display_mat = (_screen.material_override as StandardMaterial3D).duplicate() as StandardMaterial3D
+		_screen.material_override = _display_mat
+		_display_mat_base = _display_mat.albedo_color
+	_line_labels = [_location_label, _status_label, _anomalies_label]
+	while _line_labels.size() < MAX_LINES:
+		var extra := _location_label.duplicate() as Label3D
+		extra.name = "Line%d" % (_line_labels.size() + 1)
+		add_child(extra)
+		_line_labels.append(extra)
+	_show_rows(_wrap("LOCATION: —"), _wrap("STATUS: —"), _wrap("NO. OF ANOMALIES: —"))
+
+
+func _process(delta: float) -> void:
+	# 桌面扫描仪被拿起后会隐藏；隐藏时不要继续推进共享的雷达材质。
+	if not is_visible_in_tree():
+		return
+
+	# 危险状态下扫描线逐渐加速到 20 倍
+	var target := 1.0 if _critical_active else 0.0
+	if not is_equal_approx(_critical_t, target):
+		_critical_t = move_toward(_critical_t, target, delta / CRITICAL_RAMP)
+		_apply_critical()
+	var speed_mult := 1.0 + (CRITICAL_SPEED_MULT - 1.0) * _critical_t
+	_sweep_angle = wrapf(_sweep_angle + delta * BASE_SWEEP_SPEED * speed_mult, 0.0, TAU)
+	if _sweep_material != null:
+		_sweep_material.set_shader_parameter("sweep_angle", _sweep_angle)
+
+
+## 把房间属性实时写到小屏上；房间变化时由 held_scanner 调用。
+func set_room_info(room: Node3D) -> void:
+	if room == null:
+		_show_rows(_wrap("LOCATION: UNKNOWN"), _wrap("STATUS: —"), _wrap("NO. OF ANOMALIES: —"))
+		return
+	var location := _wrap_location("LOCATION:", str(room.get("location")).to_upper())
+	var status := _wrap("STATUS: " + str(room.get("status")).to_upper())
+	var anomalies := PackedStringArray()
+	anomalies.append(_anomalies_line(room))
+	_show_rows(location, status, anomalies)
+
+
+func _anomalies_line(room: Node3D) -> String:
+	var custom := str(room.get("anomalies_text")).strip_edges()
+	var value := custom if custom != "" else str(int(room.get("anomalies")))
+	var line := "NO. OF ANOMALIES: " + value
+	# 自定义长文字放不下时退化成 N/A
+	if custom != "" and _text_width_px(line) > _max_width_px():
+		line = "NO. OF ANOMALIES: N/A"
+	return line
+
+
+func _show_rows(location_rows: PackedStringArray, status_rows: PackedStringArray, anomalies_rows: PackedStringArray) -> void:
+	var rows := [location_rows, status_rows, anomalies_rows]
+	var lines := PackedStringArray()
+	var zs := PackedFloat32Array()
+	_row_of_line.clear()
+
+	var total := _line_height() + LINE_PITCH * float(_line_count(rows) - 1) + LINE_GROUP_GAP * 2.0
+	var z := SCREEN_TOP_Z + maxf(0.0, (SCREEN_BOTTOM_Z - SCREEN_TOP_Z - total) * 0.5)
+	for row_index in rows.size():
+		for text in rows[row_index]:
+			lines.append(text)
+			zs.append(z)
+			_row_of_line.append(row_index)
+			z += LINE_PITCH
+		z += LINE_GROUP_GAP
+
+	for i in _line_labels.size():
+		var label := _line_labels[i]
+		if i < lines.size():
+			label.text = lines[i]
+			label.position = Vector3(SCREEN_LEFT_X, label.position.y, zs[i])
+			label.visible = true
+		else:
+			label.visible = false
+
+
+func _line_count(rows: Array) -> int:
+	var total := 0
+	for row in rows:
+		total += (row as PackedStringArray).size()
+	return total
+
+
+func _line_height() -> float:
+	return _location_label.font.get_height(_location_label.font_size) * _location_label.pixel_size
+
+
+func _text_width_px(text: String) -> float:
+	return _location_label.font.get_string_size(
+		text, HORIZONTAL_ALIGNMENT_LEFT, -1, _location_label.font_size).x
+
+
+func _text_width_world(text: String) -> float:
+	return _text_width_px(text) * _location_label.pixel_size * _location_label.scale.x
+
+
+func _max_width_px() -> float:
+	var scale_x := _location_label.scale.x
+	if scale_x <= 0.0:
+		scale_x = 1.0
+	return (SCREEN_RIGHT_X - SCREEN_LEFT_X) / (_location_label.pixel_size * scale_x)
+
+
+## 位置行：优先整行显示；换行时先把 "LOCATION:" 和完整名字分成两行；
+## 名字本身一行也放不下时，才退回普通的按词换行（最多两行）。
+func _wrap_location(prefix: String, name: String) -> PackedStringArray:
+	var one_line := prefix + " " + name
+	var result := PackedStringArray()
+	if _text_width_px(one_line) <= _max_width_px():
+		result.append(one_line)
+		return result
+	if _text_width_px(name) <= _max_width_px():
+		result.append(prefix)
+		result.append(name)
+		return result
+	return _wrap(one_line)
+
+
+## 按词换行；每一行都不会超过屏幕可用宽度。
+func _wrap(text: String) -> PackedStringArray:
+	var max_px := _max_width_px()
+	var lines := PackedStringArray()
+	var current := ""
+	for word in text.split(" ", false):
+		var candidate := word if current.is_empty() else current + " " + word
+		if not current.is_empty() and _text_width_px(candidate) > max_px:
+			lines.append(current)
+			current = word
+		else:
+			current = candidate
+	if not current.is_empty():
+		lines.append(current)
+	if lines.is_empty():
+		lines.append("")
+	return lines
+
+
+## 危险状态（房间 STATUS 为 CRITICAL 且玩家待够时间）：扫描线逐渐加速到 20 倍，屏幕整体转红。
+func set_critical(active: bool) -> void:
+	_critical_active = active
+
+
+func _apply_critical() -> void:
+	if _sweep_material != null:
+		_sweep_material.set_shader_parameter("critical", _critical_t)
+	if _display_mat != null:
+		# 屏幕底色压暗，保证红色文字（比底色更亮）清晰可辨
+		var red := Color(0.11, 0.012, 0.012)
+		_display_mat.albedo_color = _display_mat_base.lerp(red, _critical_t)
+		_display_mat.emission_enabled = _critical_t > 0.01
+		_display_mat.emission = Color(0.75, 0.08, 0.05)
+		_display_mat.emission_energy_multiplier = 0.35 * _critical_t
+	var reds := [RED_BRIGHT, RED_MID, RED_DIM]
+	for i in _line_labels.size():
+		var row := 0
+		if i < _row_of_line.size():
+			row = _row_of_line[i]
+		_line_labels[i].modulate = LABEL_NORMAL.lerp(reds[clampi(row, 0, 2)], _critical_t)

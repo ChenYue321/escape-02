@@ -1,6 +1,5 @@
 [gd_scene format=4 uid="uid://kkc5foqf1t6f"]
 
-[ext_resource type="Script" uid="uid://dnbeuh1k5xa1u" path="res://script/wire.gd" id="1_jjgbg"]
 [ext_resource type="Material" path="res://texture/wall/stucco_wall.tres" id="3_344ge"]
 [ext_resource type="Texture2D" uid="uid://bkd6ioqs57g0k" path="res://texture/table/wood_table_diff_1k.jpg" id="4_ynf5e"]
 [ext_resource type="Texture2D" uid="uid://cli80dl3lj78" path="res://texture/table/wood_table_nor_gl_1k.jpg" id="5_hptm8"]
@@ -11,17 +10,12 @@
 [ext_resource type="Script" uid="uid://dvotsjsr4ahmq" path="res://script/hud.gd" id="12_hud"]
 [ext_resource type="Script" uid="uid://c0d0tdmke7sle" path="res://script/lamp_switch.gd" id="13_switch"]
 [ext_resource type="AudioStream" uid="uid://cw2y874waioec" path="res://audio/voice/fall_01.mp3" id="15_fall_01"]
-[ext_resource type="Shader" uid="uid://npbg7u0nb0ni" path="res://shaders/crt_static.gdshader" id="16_crt_static"]
 [ext_resource type="Script" uid="uid://h4bal0cx1mfq" path="res://script/sit_spot.gd" id="17_sit"]
 [ext_resource type="AudioStream" uid="uid://baivv18okyan3" path="res://audio/sfx/switch_on.mp3" id="18_switch_on"]
 [ext_resource type="AudioStream" uid="uid://chl5rhbkf58o3" path="res://audio/sfx/switch_off.mp3" id="19_switch_off"]
-[ext_resource type="Material" path="res://texture/computer/pc_plastic.tres" id="21_plastic"]
-[ext_resource type="Material" path="res://texture/computer/pc_plastic_aged.tres" id="22_plastic_aged"]
-[ext_resource type="AudioStream" uid="uid://b08od7w3m0miv" path="res://audio/sfx/tv_static.wav" id="23_tv_static"]
 [ext_resource type="AudioStream" uid="uid://476c11cqkj11" path="res://audio/voice/fall_02.mp3" id="26_fall_02"]
 [ext_resource type="PackedScene" path="res://Scenes/escape01_room.tscn" id="27_easter_egg"]
 [ext_resource type="AudioStream" uid="uid://bf4vt45gro54l" path="res://audio/voice/easter_01.mp3" id="28_easter_voice"]
-[ext_resource type="Script" uid="uid://cjrivwuscwy3q" path="res://script/crt_flicker.gd" id="29_crt_flicker"]
 [ext_resource type="PackedScene" path="res://Scenes/pause_menu.tscn" id="31_pause"]
 [ext_resource type="Script" uid="uid://b1sqptdxikvai" path="res://script/world_state.gd" id="32_world_state"]
 [ext_resource type="Shader" uid="uid://dvfurj3ppdhi0" path="res://shaders/camera_filter.gdshader" id="33_camera_filter"]
@@ -41,11 +35,21 @@
 [ext_resource type="PackedScene" path="res://Scenes/props/cardboard_box_half_open.tscn" id="50_box_half"]
 [ext_resource type="PackedScene" path="res://Scenes/props/cardboard_box_open.tscn" id="51_box_open"]
 [ext_resource type="PackedScene" path="res://Scenes/props/paper_pile.tscn" id="52_paper_pile"]
-[ext_resource type="PackedScene" path="res://Scenes/props/scanner.tscn" id="scanner_scene"]
+[ext_resource type="Texture2D" uid="uid://bkkod4qegbd0i" path="res://texture/computer/pc_plastic_rough.jpg" id="57_desk_rough"]
+[ext_resource type="Texture2D" uid="uid://c6ecr4yk8h36p" path="res://texture/computer/pc_plastic_nor_gl.jpg" id="58_desk_nor"]
+[ext_resource type="PackedScene" path="res://Scenes/props/paper_sheet.tscn" id="59_paper_sheet"]
 [ext_resource type="PackedScene" path="res://Scenes/props/computer.tscn" id="computer_scene"]
-
-[ext_resource type="Script" path="res://script/scanner_pickup.gd" id="scanner_pickup_script"]
 [ext_resource type="PackedScene" path="res://Scenes/held_scanner.tscn" id="held_scanner_scene"]
+[ext_resource type="Script" uid="uid://0nonednnm1d0" path="res://script/notice_screen_swap.gd" id="notice_swap_script"]
+[ext_resource type="Material" path="res://texture/door/observation_room_plate.tres" id="obs_plate"]
+[ext_resource type="Material" path="res://texture/computer/pc_plastic_aged.tres" id="pc_plastic_aged"]
+[ext_resource type="Script" uid="uid://07l3bj83rmv6" path="res://script/room_info.gd" id="room_info_script"]
+[ext_resource type="Script" path="res://script/room_decompose.gd" id="room_decompose_script"]
+[ext_resource type="Script" uid="uid://3006ru6kei8r" path="res://script/scanner_pickup.gd" id="scanner_pickup_script"]
+[ext_resource type="PackedScene" path="res://Scenes/props/scanner.tscn" id="scanner_scene"]
+[ext_resource type="Script" uid="uid://cwwr5eximi7w6" path="res://script/soft_strap.gd" id="soft_strap_script"]
+[ext_resource type="FontFile" uid="uid://bl2dh2t12qplq" path="res://fonts/VT323-Regular.ttf" id="vt323_font"]
+[ext_resource type="Script" uid="uid://j4m0fxmsaweb" path="res://script/weightless_drift.gd" id="weightless_script"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_camera_filter"]
 resource_local_to_scene = true
@@ -179,135 +183,6 @@ size = Vector3(0.36, 0.33, 0.32)
 [sub_resource type="BoxShape3D" id="BoxShape3D_computer_keyboard"]
 size = Vector3(0.44, 0.03, 0.16)
 
-[sub_resource type="BoxMesh" id="BoxMesh_case_body"]
-size = Vector3(0.46, 0.14, 0.4)
-
-[sub_resource type="BoxMesh" id="BoxMesh_case_face"]
-size = Vector3(0.44, 0.1, 0.012)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dark_plastic"]
-albedo_color = Color(0.085, 0.085, 0.09, 1)
-roughness = 0.55
-
-[sub_resource type="BoxMesh" id="BoxMesh_case_bay"]
-size = Vector3(0.17, 0.042, 0.016)
-
-[sub_resource type="BoxMesh" id="BoxMesh_case_floppy"]
-size = Vector3(0.13, 0.012, 0.016)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_crt_glass"]
-albedo_color = Color(0.035, 0.042, 0.058, 1)
-metallic = 0.15
-roughness = 0.12
-
-[sub_resource type="BoxMesh" id="BoxMesh_case_button"]
-size = Vector3(0.018, 0.014, 0.014)
-
-[sub_resource type="BoxMesh" id="BoxMesh_case_vent"]
-size = Vector3(0.012, 0.09, 0.018)
-
-[sub_resource type="BoxMesh" id="BoxMesh_case_foot"]
-size = Vector3(0.03, 0.012, 0.03)
-
-[sub_resource type="Curve3D" id="Curve3D_7u77a"]
-_data = {
-"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -0.079, -0.01, 0.01, 0, 0, 0, 0, 0, 0, -0.156, -0.045, 0.056, 0, 0, 0, 0, 0, 0, -0.184, -0.05, 0.125, 0, 0, 0, 0, 0, 0, -0.189, -0.05, 0.194, 0, 0, 0, 0, 0, 0, -0.157, -0.05, 0.253, 0, 0, 0, 0, 0, 0, -0.106, -0.05, 0.292, 0, 0, 0, 0, 0, 0, -0.054, -0.05, 0.302, 0, 0, 0, 0, 0, 0, -0.006, -0.05, 0.305, 0, 0, 0, 0, 0, 0, 0.07836738, -0.048000038, 0.30999994),
-"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
-}
-point_count = 10
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cable_rubber"]
-albedo_color = Color(0.028, 0.028, 0.031, 1)
-metallic_specular = 0.22
-roughness = 0.92
-
-[sub_resource type="ArrayMesh" id="ArrayMesh_o1aky"]
-_surfaces = [{
-"aabb": AABB(-0.19347723, -0.055, -0.0049604173, 0.27184463, 0.059961036, 0.31877378),
-"format": 34359742471,
-"index_count": 1536,
-"index_data": PackedByteArray("AAABAAIAAAACAAMAAQAEAAUAAQAFAAIABAAGAAcABAAHAAUABgAIAAkABgAJAAcACAAKAAsACAALAAkACgAMAA0ACgANAAsADAAOAA8ADAAPAA0ADgAAAAMADgADAA8AAwACABAAAwAQABEAAgAFABIAAgASABAABQAHABMABQATABIABwAJABQABwAUABMACQALABUACQAVABQACwANABYACwAWABUADQAPABcADQAXABYADwADABEADwARABcAEQAQABgAEQAYABkAEAASABoAEAAaABgAEgATABsAEgAbABoAEwAUABwAEwAcABsAFAAVAB0AFAAdABwAFQAWAB4AFQAeAB0AFgAXAB8AFgAfAB4AFwARABkAFwAZAB8AGQAYACAAGQAgACEAGAAaACIAGAAiACAAGgAbACMAGgAjACIAGwAcACQAGwAkACMAHAAdACUAHAAlACQAHQAeACYAHQAmACUAHgAfACcAHgAnACYAHwAZACEAHwAhACcAIQAgACgAIQAoACkAIAAiACoAIAAqACgAIgAjACsAIgArACoAIwAkACwAIwAsACsAJAAlAC0AJAAtACwAJQAmAC4AJQAuAC0AJgAnAC8AJgAvAC4AJwAhACkAJwApAC8AKQAoADAAKQAwADEAKAAqADIAKAAyADAAKgArADMAKgAzADIAKwAsADQAKwA0ADMALAAtADUALAA1ADQALQAuADYALQA2ADUALgAvADcALgA3ADYALwApADEALwAxADcAMQAwADgAMQA4ADkAMAAyADoAMAA6ADgAMgAzADsAMgA7ADoAMwA0ADwAMwA8ADsANAA1AD0ANAA9ADwANQA2AD4ANQA+AD0ANgA3AD8ANgA/AD4ANwAxADkANwA5AD8AOQA4AEAAOQBAAEEAOAA6AEIAOABCAEAAOgA7AEMAOgBDAEIAOwA8AEQAOwBEAEMAPAA9AEUAPABFAEQAPQA+AEYAPQBGAEUAPgA/AEcAPgBHAEYAPwA5AEEAPwBBAEcAQQBAAEgAQQBIAEkAQABCAEoAQABKAEgAQgBDAEsAQgBLAEoAQwBEAEwAQwBMAEsARABFAE0ARABNAEwARQBGAE4ARQBOAE0ARgBHAE8ARgBPAE4ARwBBAEkARwBJAE8ASQBIAFAASQBQAFEASABKAFIASABSAFAASgBLAFMASgBTAFIASwBMAFQASwBUAFMATABNAFUATABVAFQATQBOAFYATQBWAFUATgBPAFcATgBXAFYATwBJAFEATwBRAFcAUQBQAFgAUQBYAFkAUABSAFoAUABaAFgAUgBTAFsAUgBbAFoAUwBUAFwAUwBcAFsAVABVAF0AVABdAFwAVQBWAF4AVQBeAF0AVgBXAF8AVgBfAF4AVwBRAFkAVwBZAF8AWQBYAGAAWQBgAGEAWABaAGIAWABiAGAAWgBbAGMAWgBjAGIAWwBcAGQAWwBkAGMAXABdAGUAXABlAGQAXQBeAGYAXQBmAGUAXgBfAGcAXgBnAGYAXwBZAGEAXwBhAGcAYQBgAGgAYQBoAGkAYABiAGoAYABqAGgAYgBjAGsAYgBrAGoAYwBkAGwAYwBsAGsAZABlAG0AZABtAGwAZQBmAG4AZQBuAG0AZgBnAG8AZgBvAG4AZwBhAGkAZwBpAG8AaQBoAHAAaQBwAHEAaABqAHIAaAByAHAAagBrAHMAagBzAHIAawBsAHQAawB0AHMAbABtAHUAbAB1AHQAbQBuAHYAbQB2AHUAbgBvAHcAbgB3AHYAbwBpAHEAbwBxAHcAcQBwAHgAcQB4AHkAcAByAHoAcAB6AHgAcgBzAHsAcgB7AHoAcwB0AHwAcwB8AHsAdAB1AH0AdAB9AHwAdQB2AH4AdQB+AH0AdgB3AH8AdgB/AH4AdwBxAHkAdwB5AH8AeQB4AIAAeQCAAIEAeAB6AIIAeACCAIAAegB7AIMAegCDAIIAewB8AIQAewCEAIMAfAB9AIUAfACFAIQAfQB+AIYAfQCGAIUAfgB/AIcAfgCHAIYAfwB5AIEAfwCBAIcAgQCAAIgAgQCIAIkAgACCAIoAgACKAIgAggCDAIsAggCLAIoAgwCEAIwAgwCMAIsAhACFAI0AhACNAIwAhQCGAI4AhQCOAI0AhgCHAI8AhgCPAI4AhwCBAIkAhwCJAI8AiQCIAJAAiQCQAJEAiACKAJIAiACSAJAAigCLAJMAigCTAJIAiwCMAJQAiwCUAJMAjACNAJUAjACVAJQAjQCOAJYAjQCWAJUAjgCPAJcAjgCXAJYAjwCJAJEAjwCRAJcAkQCQAJgAkQCYAJkAkACSAJoAkACaAJgAkgCTAJsAkgCbAJoAkwCUAJwAkwCcAJsAlACVAJ0AlACdAJwAlQCWAJ4AlQCeAJ0AlgCXAJ8AlgCfAJ4AlwCRAJkAlwCZAJ8AmQCYAKAAmQCgAKEAmACaAKIAmACiAKAAmgCbAKMAmgCjAKIAmwCcAKQAmwCkAKMAnACdAKUAnAClAKQAnQCeAKYAnQCmAKUAngCfAKcAngCnAKYAnwCZAKEAnwChAKcAoQCgAKgAoQCoAKkAoACiAKoAoACqAKgAogCjAKsAogCrAKoAowCkAKwAowCsAKsApAClAK0ApACtAKwApQCmAK4ApQCuAK0ApgCnAK8ApgCvAK4ApwChAKkApwCpAK8AqQCoALAAqQCwALEAqACqALIAqACyALAAqgCrALMAqgCzALIAqwCsALQAqwC0ALMArACtALUArAC1ALQArQCuALYArQC2ALUArgCvALcArgC3ALYArwCpALEArwCxALcAsQCwALgAsQC4ALkAsACyALoAsAC6ALgAsgCzALsAsgC7ALoAswC0ALwAswC8ALsAtAC1AL0AtAC9ALwAtQC2AL4AtQC+AL0AtgC3AL8AtgC/AL4AtwCxALkAtwC5AL8AuQC4AMAAuQDAAMEAuAC6AMIAuADCAMAAugC7AMMAugDDAMIAuwC8AMQAuwDEAMMAvAC9AMUAvADFAMQAvQC+AMYAvQDGAMUAvgC/AMcAvgDHAMYAvwC5AMEAvwDBAMcAwQDAAMgAwQDIAMkAwADCAMoAwADKAMgAwgDDAMsAwgDLAMoAwwDEAMwAwwDMAMsAxADFAM0AxADNAMwAxQDGAM4AxQDOAM0AxgDHAM8AxgDPAM4AxwDBAMkAxwDJAM8AyQDIANAAyQDQANEAyADKANIAyADSANAAygDLANMAygDTANIAywDMANQAywDUANMAzADNANUAzADVANQAzQDOANYAzQDWANUAzgDPANcAzgDXANYAzwDJANEAzwDRANcA0QDQANgA0QDYANkA0ADSANoA0ADaANgA0gDTANsA0gDbANoA0wDUANwA0wDcANsA1ADVAN0A1ADdANwA1QDWAN4A1QDeAN0A1gDXAN8A1gDfAN4A1wDRANkA1wDZAN8A2QDYAOAA2QDgAOEA2ADaAOIA2ADiAOAA2gDbAOMA2gDjAOIA2wDcAOQA2wDkAOMA3ADdAOUA3ADlAOQA3QDeAOYA3QDmAOUA3gDfAOcA3gDnAOYA3wDZAOEA3wDhAOcA4QDgAOgA4QDoAOkA4ADiAOoA4ADqAOgA4gDjAOsA4gDrAOoA4wDkAOwA4wDsAOsA5ADlAO0A5ADtAOwA5QDmAO4A5QDuAO0A5gDnAO8A5gDvAO4A5wDhAOkA5wDpAO8A6QDoAPAA6QDwAPEA6ADqAPIA6ADyAPAA6gDrAPMA6gDzAPIA6wDsAPQA6wD0APMA7ADtAPUA7AD1APQA7QDuAPYA7QD2APUA7gDvAPcA7gD3APYA7wDpAPEA7wDxAPcA8QDwAPgA8QD4APkA8ADyAPoA8AD6APgA8gDzAPsA8gD7APoA8wD0APwA8wD8APsA9AD1AP0A9AD9APwA9QD2AP4A9QD+AP0A9gD3AP8A9gD/AP4A9wDxAPkA9wD5AP8A+QD4AAAB+QAAAQAB+AD6AAAB+AAAAQAB+gD7AAAB+gAAAQAB+wD8AAAB+wAAAQAB/AD9AAAB/AAAAQAB/QD+AAAB/QAAAQAB/gD/AAAB/gAAAQAB/wD5AAAB/wAAAQAB"),
-"primitive": 3,
-"uv_scale": Vector4(0, 0, 0, 0),
-"vertex_count": 257,
-"vertex_data": PackedByteArray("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")
-}]
-
-[sub_resource type="Curve3D" id="Curve3D_jjgbg"]
-_data = {
-"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.003999993, -0.013019443, -0.123999834, 0, 0, 0, 0, 0, 0, 0.031671673, -0.016311705, -0.28199983, 0, 0, 0, 0, 0, 0, 0.08888294, -0.037637472, -0.47199988, 0, 0, 0, 0, 0, 0, 0.15086515, -0.25554663, -0.5819397, 0, 0, 0, 0, 0, 0, 0.19393249, -0.45344207, -0.67937875, 0, 0, 0, 0, 0, 0, 0.23480089, -0.56295633, -0.82512546, 0, 0, 0, 0, 0, 0, 0.24, -0.60320055, -0.98, 0, 0, 0, 0, 0, 0, 0.237, -0.581086, -1.1500003, 0, 0, 0, 0, 0, 0, 0.237, -0.521441, -1.2559998, 0, 0, 0, 0, 0, 0, 0.237, -0.531, -1.334069),
-"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
-}
-point_count = 11
-
-[sub_resource type="ArrayMesh" id="ArrayMesh_kwxat"]
-_surfaces = [{
-"aabb": AABB(-0.0099948, -0.61257005, -1.334069, 0.25991905, 0.62251544, 1.3351121),
-"format": 34359742471,
-"index_count": 1536,
-"index_data": PackedByteArray("AAABAAIAAAACAAMAAQAEAAUAAQAFAAIABAAGAAcABAAHAAUABgAIAAkABgAJAAcACAAKAAsACAALAAkACgAMAA0ACgANAAsADAAOAA8ADAAPAA0ADgAAAAMADgADAA8AAwACABAAAwAQABEAAgAFABIAAgASABAABQAHABMABQATABIABwAJABQABwAUABMACQALABUACQAVABQACwANABYACwAWABUADQAPABcADQAXABYADwADABEADwARABcAEQAQABgAEQAYABkAEAASABoAEAAaABgAEgATABsAEgAbABoAEwAUABwAEwAcABsAFAAVAB0AFAAdABwAFQAWAB4AFQAeAB0AFgAXAB8AFgAfAB4AFwARABkAFwAZAB8AGQAYACAAGQAgACEAGAAaACIAGAAiACAAGgAbACMAGgAjACIAGwAcACQAGwAkACMAHAAdACUAHAAlACQAHQAeACYAHQAmACUAHgAfACcAHgAnACYAHwAZACEAHwAhACcAIQAgACgAIQAoACkAIAAiACoAIAAqACgAIgAjACsAIgArACoAIwAkACwAIwAsACsAJAAlAC0AJAAtACwAJQAmAC4AJQAuAC0AJgAnAC8AJgAvAC4AJwAhACkAJwApAC8AKQAoADAAKQAwADEAKAAqADIAKAAyADAAKgArADMAKgAzADIAKwAsADQAKwA0ADMALAAtADUALAA1ADQALQAuADYALQA2ADUALgAvADcALgA3ADYALwApADEALwAxADcAMQAwADgAMQA4ADkAMAAyADoAMAA6ADgAMgAzADsAMgA7ADoAMwA0ADwAMwA8ADsANAA1AD0ANAA9ADwANQA2AD4ANQA+AD0ANgA3AD8ANgA/AD4ANwAxADkANwA5AD8AOQA4AEAAOQBAAEEAOAA6AEIAOABCAEAAOgA7AEMAOgBDAEIAOwA8AEQAOwBEAEMAPAA9AEUAPABFAEQAPQA+AEYAPQBGAEUAPgA/AEcAPgBHAEYAPwA5AEEAPwBBAEcAQQBAAEgAQQBIAEkAQABCAEoAQABKAEgAQgBDAEsAQgBLAEoAQwBEAEwAQwBMAEsARABFAE0ARABNAEwARQBGAE4ARQBOAE0ARgBHAE8ARgBPAE4ARwBBAEkARwBJAE8ASQBIAFAASQBQAFEASABKAFIASABSAFAASgBLAFMASgBTAFIASwBMAFQASwBUAFMATABNAFUATABVAFQATQBOAFYATQBWAFUATgBPAFcATgBXAFYATwBJAFEATwBRAFcAUQBQAFgAUQBYAFkAUABSAFoAUABaAFgAUgBTAFsAUgBbAFoAUwBUAFwAUwBcAFsAVABVAF0AVABdAFwAVQBWAF4AVQBeAF0AVgBXAF8AVgBfAF4AVwBRAFkAVwBZAF8AWQBYAGAAWQBgAGEAWABaAGIAWABiAGAAWgBbAGMAWgBjAGIAWwBcAGQAWwBkAGMAXABdAGUAXABlAGQAXQBeAGYAXQBmAGUAXgBfAGcAXgBnAGYAXwBZAGEAXwBhAGcAYQBgAGgAYQBoAGkAYABiAGoAYABqAGgAYgBjAGsAYgBrAGoAYwBkAGwAYwBsAGsAZABlAG0AZABtAGwAZQBmAG4AZQBuAG0AZgBnAG8AZgBvAG4AZwBhAGkAZwBpAG8AaQBoAHAAaQBwAHEAaABqAHIAaAByAHAAagBrAHMAagBzAHIAawBsAHQAawB0AHMAbABtAHUAbAB1AHQAbQBuAHYAbQB2AHUAbgBvAHcAbgB3AHYAbwBpAHEAbwBxAHcAcQBwAHgAcQB4AHkAcAByAHoAcAB6AHgAcgBzAHsAcgB7AHoAcwB0AHwAcwB8AHsAdAB1AH0AdAB9AHwAdQB2AH4AdQB+AH0AdgB3AH8AdgB/AH4AdwBxAHkAdwB5AH8AeQB4AIAAeQCAAIEAeAB6AIIAeACCAIAAegB7AIMAegCDAIIAewB8AIQAewCEAIMAfAB9AIUAfACFAIQAfQB+AIYAfQCGAIUAfgB/AIcAfgCHAIYAfwB5AIEAfwCBAIcAgQCAAIgAgQCIAIkAgACCAIoAgACKAIgAggCDAIsAggCLAIoAgwCEAIwAgwCMAIsAhACFAI0AhACNAIwAhQCGAI4AhQCOAI0AhgCHAI8AhgCPAI4AhwCBAIkAhwCJAI8AiQCIAJAAiQCQAJEAiACKAJIAiACSAJAAigCLAJMAigCTAJIAiwCMAJQAiwCUAJMAjACNAJUAjACVAJQAjQCOAJYAjQCWAJUAjgCPAJcAjgCXAJYAjwCJAJEAjwCRAJcAkQCQAJgAkQCYAJkAkACSAJoAkACaAJgAkgCTAJsAkgCbAJoAkwCUAJwAkwCcAJsAlACVAJ0AlACdAJwAlQCWAJ4AlQCeAJ0AlgCXAJ8AlgCfAJ4AlwCRAJkAlwCZAJ8AmQCYAKAAmQCgAKEAmACaAKIAmACiAKAAmgCbAKMAmgCjAKIAmwCcAKQAmwCkAKMAnACdAKUAnAClAKQAnQCeAKYAnQCmAKUAngCfAKcAngCnAKYAnwCZAKEAnwChAKcAoQCgAKgAoQCoAKkAoACiAKoAoACqAKgAogCjAKsAogCrAKoAowCkAKwAowCsAKsApAClAK0ApACtAKwApQCmAK4ApQCuAK0ApgCnAK8ApgCvAK4ApwChAKkApwCpAK8AqQCoALAAqQCwALEAqACqALIAqACyALAAqgCrALMAqgCzALIAqwCsALQAqwC0ALMArACtALUArAC1ALQArQCuALYArQC2ALUArgCvALcArgC3ALYArwCpALEArwCxALcAsQCwALgAsQC4ALkAsACyALoAsAC6ALgAsgCzALsAsgC7ALoAswC0ALwAswC8ALsAtAC1AL0AtAC9ALwAtQC2AL4AtQC+AL0AtgC3AL8AtgC/AL4AtwCxALkAtwC5AL8AuQC4AMAAuQDAAMEAuAC6AMIAuADCAMAAugC7AMMAugDDAMIAuwC8AMQAuwDEAMMAvAC9AMUAvADFAMQAvQC+AMYAvQDGAMUAvgC/AMcAvgDHAMYAvwC5AMEAvwDBAMcAwQDAAMgAwQDIAMkAwADCAMoAwADKAMgAwgDDAMsAwgDLAMoAwwDEAMwAwwDMAMsAxADFAM0AxADNAMwAxQDGAM4AxQDOAM0AxgDHAM8AxgDPAM4AxwDBAMkAxwDJAM8AyQDIANAAyQDQANEAyADKANIAyADSANAAygDLANMAygDTANIAywDMANQAywDUANMAzADNANUAzADVANQAzQDOANYAzQDWANUAzgDPANcAzgDXANYAzwDJANEAzwDRANcA0QDQANgA0QDYANkA0ADSANoA0ADaANgA0gDTANsA0gDbANoA0wDUANwA0wDcANsA1ADVAN0A1ADdANwA1QDWAN4A1QDeAN0A1gDXAN8A1gDfAN4A1wDRANkA1wDZAN8A2QDYAOAA2QDgAOEA2ADaAOIA2ADiAOAA2gDbAOMA2gDjAOIA2wDcAOQA2wDkAOMA3ADdAOUA3ADlAOQA3QDeAOYA3QDmAOUA3gDfAOcA3gDnAOYA3wDZAOEA3wDhAOcA4QDgAOgA4QDoAOkA4ADiAOoA4ADqAOgA4gDjAOsA4gDrAOoA4wDkAOwA4wDsAOsA5ADlAO0A5ADtAOwA5QDmAO4A5QDuAO0A5gDnAO8A5gDvAO4A5wDhAOkA5wDpAO8A6QDoAPAA6QDwAPEA6ADqAPIA6ADyAPAA6gDrAPMA6gDzAPIA6wDsAPQA6wD0APMA7ADtAPUA7AD1APQA7QDuAPYA7QD2APUA7gDvAPcA7gD3APYA7wDpAPEA7wDxAPcA8QDwAPgA8QD4APkA8ADyAPoA8AD6APgA8gDzAPsA8gD7APoA8wD0APwA8wD8APsA9AD1AP0A9AD9APwA9QD2AP4A9QD+AP0A9gD3AP8A9gD/AP4A9wDxAPkA9wD5AP8A+QD4AAAB+QAAAQAB+AD6AAAB+AAAAQAB+gD7AAAB+gAAAQAB+wD8AAAB+wAAAQAB/AD9AAAB/AAAAQAB/QD+AAAB/QAAAQAB/gD/AAAB/gAAAQAB/wD5AAAB/wAAAQAB"),
-"primitive": 3,
-"uv_scale": Vector4(0, 0, 0, 0),
-"vertex_count": 257,
-"vertex_data": PackedByteArray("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")
-}]
-
-[sub_resource type="BoxMesh" id="BoxMesh_344ge"]
-size = Vector3(0.08, 0.04, 0.05)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ukihg"]
-albedo_color = Color(0.19076231, 0.19076234, 0.19076231, 1)
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_crt_base"]
-top_radius = 0.115
-bottom_radius = 0.115
-height = 0.014
-
-[sub_resource type="BoxMesh" id="BoxMesh_crt_neck"]
-size = Vector3(0.1, 0.03, 0.1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_crt_body"]
-size = Vector3(0.36, 0.33, 0.3)
-
-[sub_resource type="BoxMesh" id="BoxMesh_crt_rear"]
-size = Vector3(0.28, 0.26, 0.16)
-
-[sub_resource type="BoxMesh" id="BoxMesh_crt_bezel_top"]
-size = Vector3(0.385, 0.055, 0.045)
-
-[sub_resource type="BoxMesh" id="BoxMesh_crt_bezel_bottom"]
-size = Vector3(0.385, 0.085, 0.045)
-
-[sub_resource type="BoxMesh" id="BoxMesh_crt_bezel_side"]
-size = Vector3(0.0425, 0.355, 0.045)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_crt_static"]
-render_priority = 0
-shader = ExtResource("16_crt_static")
-shader_parameter/brightness = 0.68
-shader_parameter/grain = 560.0
-shader_parameter/speed = 20.0
-shader_parameter/scanlines = 240.0
-shader_parameter/scanline_strength = 0.22
-shader_parameter/vignette = 0.7
-shader_parameter/flicker = 0.08
-shader_parameter/roll_speed = 0.11
-shader_parameter/tint = Color(0.271, 0.659, 0.353, 1)
-shader_parameter/base_color = Color(0.0275, 0.0627, 0.0353, 1)
-shader_parameter/highlight_color = Color(0.514, 0.851, 0.584, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_crt_screen"]
-size = Vector3(0.31, 0.225, 0.012)
-
-[sub_resource type="BoxMesh" id="BoxMesh_crt_knob"]
-size = Vector3(0.022, 0.012, 0.01)
-
-[sub_resource type="BoxMesh" id="BoxMesh_kb_body"]
-size = Vector3(0.44, 0.022, 0.16)
-
-[sub_resource type="BoxMesh" id="BoxMesh_kb_keys"]
-size = Vector3(0.4, 0.008, 0.125)
-
 [sub_resource type="BoxMesh" id="BoxMesh_stool_seat"]
 size = Vector3(0.36, 0.05, 0.36)
 
@@ -348,9 +223,6 @@ size = Vector3(0.1, 3, 19.45)
 [sub_resource type="BoxShape3D" id="BoxShape3D_corridor_left_header"]
 size = Vector3(0.1, 0.9, 1.1)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_corridor_side"]
-size = Vector3(0.1, 3, 30)
-
 [sub_resource type="BoxShape3D" id="BoxShape3D_corridor_end"]
 size = Vector3(5, 3, 0.1)
 
@@ -359,12 +231,6 @@ size = Vector3(1.95, 3, 0.1)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_corridor_near_lintel"]
 size = Vector3(1.1, 0.9, 0.1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_aqgau"]
-size = Vector3(0.1, 1.5, 30)
-
-[sub_resource type="BoxMesh" id="BoxMesh_o1aky"]
-size = Vector3(0.1, 1.5, 30)
 
 [sub_resource type="BoxMesh" id="BoxMesh_corridor_wall_2_near"]
 size = Vector3(0.1, 1.5, 9.45)
@@ -386,6 +252,19 @@ size = Vector3(0.1, 1.5, 1.1)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_storage_door_block_upper"]
 size = Vector3(0.1, 0.6, 1.1)
+
+[sub_resource type="StandardMaterial3D" id="MatNoticeScreen"]
+shading_mode = 2
+albedo_color = Color(0.0275, 0.0627, 0.0353, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_notice_screen"]
+size = Vector3(0.012, 0.8, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_notice_frame_h"]
+size = Vector3(0.06, 0.05, 1.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_notice_frame_v"]
+size = Vector3(0.06, 0.8, 0.05)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_storage_plate_metal"]
 albedo_color = Color(0.45, 0.47, 0.49, 1)
@@ -440,6 +319,651 @@ size = Vector3(0.1, 0.4, 7)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_storage_threshold"]
 size = Vector3(0.1, 0.1, 1.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_obs_wall1"]
+size = Vector3(0.1, 0.4, 5.57)
+
+[sub_resource type="BoxMesh" id="BoxMesh_obs_wall3_left"]
+size = Vector3(0.41, 3.4, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_obs_wall3_pier"]
+size = Vector3(0.755, 3.4, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_obs_wall3_sill"]
+size = Vector3(6.5, 1.25, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_obs_wall3_head"]
+size = Vector3(6.5, 0.35, 0.1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_window_glass"]
+transparency = 1
+albedo_color = Color(0.58, 0.68, 0.7, 0.14)
+metallic = 0.2
+metallic_specular = 0.85
+roughness = 0.04
+
+[sub_resource type="BoxMesh" id="BoxMesh_obs_glass"]
+size = Vector3(6.4, 1.8, 0.02)
+
+[sub_resource type="BoxMesh" id="BoxMesh_obs_window_frame_side"]
+size = Vector3(0.07, 1.82, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_obs_window_frame_rail"]
+size = Vector3(6.52, 0.07, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_obs_wall3_header"]
+size = Vector3(1.1, 1.3, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_obs_wall4"]
+size = Vector3(0.1, 3.4, 5.57)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_obs_desk_top"]
+albedo_color = Color(0.76, 0.78, 0.79, 1)
+metallic = 0.12
+metallic_specular = 0.55
+roughness = 0.55
+roughness_texture = ExtResource("57_desk_rough")
+normal_enabled = true
+normal_scale = 0.2
+normal_texture = ExtResource("58_desk_nor")
+uv1_scale = Vector3(2, 2, 2)
+uv1_triplanar = true
+uv1_world_triplanar = true
+
+[sub_resource type="BoxMesh" id="BoxMesh_obs_desk_top_wall3"]
+size = Vector3(7.245, 0.06, 1.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_obs_desk_top_wall4"]
+size = Vector3(0.9, 0.06, 1.1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_obs_desk_steel"]
+albedo_color = Color(0.4, 0.42, 0.45, 1)
+metallic = 0.6
+roughness = 0.4
+
+[sub_resource type="BoxMesh" id="BoxMesh_obs_desk_leg"]
+size = Vector3(0.06, 1.2, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_obs_desk_apron_front"]
+size = Vector3(6.365, 0.1, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_obs_desk_apron_west"]
+size = Vector3(0.04, 0.1, 1.16)
+
+[sub_resource type="BoxMesh" id="BoxMesh_obs_desk_apron_south"]
+size = Vector3(0.84, 0.1, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_obs_desk_tie"]
+size = Vector3(0.04, 0.04, 1.18)
+
+[sub_resource type="BoxMesh" id="BoxMesh_obs_desk_cabinet"]
+size = Vector3(0.8, 1.19, 0.56)
+
+[sub_resource type="BoxMesh" id="BoxMesh_obs_desk_drawer"]
+size = Vector3(0.74, 0.32, 0.02)
+
+[sub_resource type="BoxMesh" id="BoxMesh_obs_desk_handle"]
+size = Vector3(0.2, 0.02, 0.02)
+
+[sub_resource type="BoxMesh" id="BoxMesh_obs_desk_splash"]
+size = Vector3(7.245, 0.03, 0.03)
+
+[sub_resource type="BoxMesh" id="BoxMesh_obs_desk_duct"]
+size = Vector3(6.1, 0.012, 0.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_obs_desk_top_wall3"]
+size = Vector3(7.245, 0.06, 1.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_obs_desk_top_wall4"]
+size = Vector3(0.9, 0.06, 1.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_obs_desk_cabinet"]
+size = Vector3(0.8, 1.19, 0.56)
+
+[sub_resource type="BoxMesh" id="BoxMesh_obs_floor"]
+size = Vector3(9.52, 0.1, 5.47)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_obs_floor"]
+size = Vector3(9.5, 0.1, 5.45)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_obs_wall3_left"]
+size = Vector3(0.4, 3.4, 0.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_obs_wall3_pier_left"]
+size = Vector3(0.755, 3.4, 0.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_obs_wall3_pier_right"]
+size = Vector3(0.745, 3.4, 0.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_obs_wall3_sill"]
+size = Vector3(6.5, 1.25, 0.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_obs_wall3_head"]
+size = Vector3(6.5, 0.35, 0.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_obs_window_glass"]
+size = Vector3(6.5, 1.8, 0.04)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_obs_wall3_header"]
+size = Vector3(1.1, 1.3, 0.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_obs_wall4"]
+size = Vector3(0.1, 3.4, 5.55)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_obs_wall1"]
+size = Vector3(0.1, 0.4, 5.55)
+
+[sub_resource type="BoxMesh" id="BoxMesh_obs2_threshold"]
+size = Vector3(1.1, 0.1, 0.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_obs2_threshold"]
+size = Vector3(1.1, 0.1, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lab_table_base"]
+size = Vector3(0.9, 0.14, 0.55)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lab_table_column"]
+size = Vector3(0.32, 0.65, 0.45)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lab_table_top"]
+size = Vector3(1.95, 0.08, 0.68)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lab_pad"]
+albedo_color = Color(0.6, 0.63, 0.62, 1)
+metallic_specular = 0.35
+roughness = 0.42
+
+[sub_resource type="BoxMesh" id="BoxMesh_lab_table_pad"]
+size = Vector3(1.8, 0.07, 0.56)
+
+[sub_resource type="Curve3D" id="Curve3D_nwwfm"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -0.046555996, 0.06789255, -0.11631012, 0, 0, 0, 0, 0, 0, -0.081204414, 0.17745304, -0.2482605, 0, 0, 0, 0, 0, 0, -0.22166967, 0.31401038, -0.31169128, 0, 0, 0, 0, 0, 0, -0.19973373, 0.36220956, -0.45422745),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
+}
+point_count = 5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_v2nl5"]
+cull_mode = 2
+albedo_color = Color(0.08, 0.082, 0.09, 1)
+roughness = 0.72
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_dmskm"]
+_surfaces = [{
+"aabb": AABB(-0.2541039, -0.005275194, -0.45422745, 0.28765982, 0.37348476, 0.46988782),
+"format": 34359742471,
+"index_count": 480,
+"index_data": PackedByteArray("AAABAAUAAAAFAAQAAQACAAYAAQAGAAUAAgADAAcAAgAHAAYAAwAAAAQAAwAEAAcABAAFAAkABAAJAAgABQAGAAoABQAKAAkABgAHAAsABgALAAoABwAEAAgABwAIAAsACAAJAA0ACAANAAwACQAKAA4ACQAOAA0ACgALAA8ACgAPAA4ACwAIAAwACwAMAA8ADAANABEADAARABAADQAOABIADQASABEADgAPABMADgATABIADwAMABAADwAQABMAEAARABUAEAAVABQAEQASABYAEQAWABUAEgATABcAEgAXABYAEwAQABQAEwAUABcAFAAVABkAFAAZABgAFQAWABoAFQAaABkAFgAXABsAFgAbABoAFwAUABgAFwAYABsAGAAZAB0AGAAdABwAGQAaAB4AGQAeAB0AGgAbAB8AGgAfAB4AGwAYABwAGwAcAB8AHAAdACEAHAAhACAAHQAeACIAHQAiACEAHgAfACMAHgAjACIAHwAcACAAHwAgACMAIAAhACUAIAAlACQAIQAiACYAIQAmACUAIgAjACcAIgAnACYAIwAgACQAIwAkACcAJAAlACkAJAApACgAJQAmACoAJQAqACkAJgAnACsAJgArACoAJwAkACgAJwAoACsAKAApAC0AKAAtACwAKQAqAC4AKQAuAC0AKgArAC8AKgAvAC4AKwAoACwAKwAsAC8ALAAtADEALAAxADAALQAuADIALQAyADEALgAvADMALgAzADIALwAsADAALwAwADMAMAAxADUAMAA1ADQAMQAyADYAMQA2ADUAMgAzADcAMgA3ADYAMwAwADQAMwA0ADcANAA1ADkANAA5ADgANQA2ADoANQA6ADkANgA3ADsANgA7ADoANwA0ADgANwA4ADsAOAA5AD0AOAA9ADwAOQA6AD4AOQA+AD0AOgA7AD8AOgA/AD4AOwA4ADwAOwA8AD8APAA9AEEAPABBAEAAPQA+AEIAPQBCAEEAPgA/AEMAPgBDAEIAPwA8AEAAPwBAAEMAQABBAEUAQABFAEQAQQBCAEYAQQBGAEUAQgBDAEcAQgBHAEYAQwBAAEQAQwBEAEcARABFAEkARABJAEgARQBGAEoARQBKAEkARgBHAEsARgBLAEoARwBEAEgARwBIAEsASABJAE0ASABNAEwASQBKAE4ASQBOAE0ASgBLAE8ASgBPAE4ASwBIAEwASwBMAE8ATABNAFEATABRAFAATQBOAFIATQBSAFEATgBPAFMATgBTAFIATwBMAFAATwBQAFMA"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 84,
+"vertex_data": PackedByteArray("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")
+}]
+
+[sub_resource type="Curve3D" id="Curve3D_v2nl5"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.018, -0.036, -0.13859999, 0, 0, 0, 0, 0, 0, 0.053999998, 0.053999998, -0.297, 0, 0, 0, 0, 0, 0, -0.07549763, 0.24703288, -0.30014992, 0, 0, 0, 0, 0, 0, -0.02831316, 0.47716093, -0.2902546),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
+}
+point_count = 5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xdkp6"]
+cull_mode = 2
+albedo_color = Color(0.08, 0.082, 0.09, 1)
+roughness = 0.72
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_54nrm"]
+_surfaces = [{
+"aabb": AABB(-0.10792288, -0.035653673, -0.33466393, 0.19456801, 0.5188146, 0.34065568),
+"format": 34359742471,
+"index_count": 480,
+"index_data": PackedByteArray("AAABAAUAAAAFAAQAAQACAAYAAQAGAAUAAgADAAcAAgAHAAYAAwAAAAQAAwAEAAcABAAFAAkABAAJAAgABQAGAAoABQAKAAkABgAHAAsABgALAAoABwAEAAgABwAIAAsACAAJAA0ACAANAAwACQAKAA4ACQAOAA0ACgALAA8ACgAPAA4ACwAIAAwACwAMAA8ADAANABEADAARABAADQAOABIADQASABEADgAPABMADgATABIADwAMABAADwAQABMAEAARABUAEAAVABQAEQASABYAEQAWABUAEgATABcAEgAXABYAEwAQABQAEwAUABcAFAAVABkAFAAZABgAFQAWABoAFQAaABkAFgAXABsAFgAbABoAFwAUABgAFwAYABsAGAAZAB0AGAAdABwAGQAaAB4AGQAeAB0AGgAbAB8AGgAfAB4AGwAYABwAGwAcAB8AHAAdACEAHAAhACAAHQAeACIAHQAiACEAHgAfACMAHgAjACIAHwAcACAAHwAgACMAIAAhACUAIAAlACQAIQAiACYAIQAmACUAIgAjACcAIgAnACYAIwAgACQAIwAkACcAJAAlACkAJAApACgAJQAmACoAJQAqACkAJgAnACsAJgArACoAJwAkACgAJwAoACsAKAApAC0AKAAtACwAKQAqAC4AKQAuAC0AKgArAC8AKgAvAC4AKwAoACwAKwAsAC8ALAAtADEALAAxADAALQAuADIALQAyADEALgAvADMALgAzADIALwAsADAALwAwADMAMAAxADUAMAA1ADQAMQAyADYAMQA2ADUAMgAzADcAMgA3ADYAMwAwADQAMwA0ADcANAA1ADkANAA5ADgANQA2ADoANQA6ADkANgA3ADsANgA7ADoANwA0ADgANwA4ADsAOAA5AD0AOAA9ADwAOQA6AD4AOQA+AD0AOgA7AD8AOgA/AD4AOwA4ADwAOwA8AD8APAA9AEEAPABBAEAAPQA+AEIAPQBCAEEAPgA/AEMAPgBDAEIAPwA8AEAAPwBAAEMAQABBAEUAQABFAEQAQQBCAEYAQQBGAEUAQgBDAEcAQgBHAEYAQwBAAEQAQwBEAEcARABFAEkARABJAEgARQBGAEoARQBKAEkARgBHAEsARgBLAEoARwBEAEgARwBIAEsASABJAE0ASABNAEwASQBKAE4ASQBOAE0ASgBLAE8ASgBPAE4ASwBIAEwASwBMAE8ATABNAFEATABRAFAATQBOAFIATQBSAFEATgBPAFMATgBTAFIATwBMAFAATwBQAFMA"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 84,
+"vertex_data": PackedByteArray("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")
+}]
+
+[sub_resource type="Curve3D" id="Curve3D_54nrm"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.078588456, -0.036, -0.1001192, 0, 0, 0, 0, 0, 0, 0.18176538, 0.053999998, -0.20682687, 0, 0, 0, 0, 0, 0, 0.17351341, 0.2718873, -0.32229996, 0, 0, 0, 0, 0, 0, 0.32576534, 0.45, -0.45624214),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
+}
+point_count = 5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_55jeb"]
+cull_mode = 2
+albedo_color = Color(0.08, 0.082, 0.09, 1)
+roughness = 0.72
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_gsvbx"]
+_surfaces = [{
+"aabb": AABB(-0.028539669, -0.039467227, -0.46472707, 0.389305, 0.49546722, 0.48762232),
+"format": 34359742471,
+"index_count": 480,
+"index_data": PackedByteArray("AAABAAUAAAAFAAQAAQACAAYAAQAGAAUAAgADAAcAAgAHAAYAAwAAAAQAAwAEAAcABAAFAAkABAAJAAgABQAGAAoABQAKAAkABgAHAAsABgALAAoABwAEAAgABwAIAAsACAAJAA0ACAANAAwACQAKAA4ACQAOAA0ACgALAA8ACgAPAA4ACwAIAAwACwAMAA8ADAANABEADAARABAADQAOABIADQASABEADgAPABMADgATABIADwAMABAADwAQABMAEAARABUAEAAVABQAEQASABYAEQAWABUAEgATABcAEgAXABYAEwAQABQAEwAUABcAFAAVABkAFAAZABgAFQAWABoAFQAaABkAFgAXABsAFgAbABoAFwAUABgAFwAYABsAGAAZAB0AGAAdABwAGQAaAB4AGQAeAB0AGgAbAB8AGgAfAB4AGwAYABwAGwAcAB8AHAAdACEAHAAhACAAHQAeACIAHQAiACEAHgAfACMAHgAjACIAHwAcACAAHwAgACMAIAAhACUAIAAlACQAIQAiACYAIQAmACUAIgAjACcAIgAnACYAIwAgACQAIwAkACcAJAAlACkAJAApACgAJQAmACoAJQAqACkAJgAnACsAJgArACoAJwAkACgAJwAoACsAKAApAC0AKAAtACwAKQAqAC4AKQAuAC0AKgArAC8AKgAvAC4AKwAoACwAKwAsAC8ALAAtADEALAAxADAALQAuADIALQAyADEALgAvADMALgAzADIALwAsADAALwAwADMAMAAxADUAMAA1ADQAMQAyADYAMQA2ADUAMgAzADcAMgA3ADYAMwAwADQAMwA0ADcANAA1ADkANAA5ADgANQA2ADoANQA6ADkANgA3ADsANgA7ADoANwA0ADgANwA4ADsAOAA5AD0AOAA9ADwAOQA6AD4AOQA+AD0AOgA7AD8AOgA/AD4AOwA4ADwAOwA8AD8APAA9AEEAPABBAEAAPQA+AEIAPQBCAEEAPgA/AEMAPgBDAEIAPwA8AEAAPwBAAEMAQABBAEUAQABFAEQAQQBCAEYAQQBGAEUAQgBDAEcAQgBHAEYAQwBAAEQAQwBEAEcARABFAEkARABJAEgARQBGAEoARQBKAEkARgBHAEsARgBLAEoARwBEAEgARwBIAEsASABJAE0ASABNAEwASQBKAE4ASQBOAE0ASgBLAE8ASgBPAE4ASwBIAEwASwBMAE8ATABNAFEATABRAFAATQBOAFIATQBSAFEATgBPAFMATgBTAFIATwBMAFAATwBQAFMA"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 84,
+"vertex_data": PackedByteArray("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")
+}]
+
+[sub_resource type="BoxMesh" id="BoxMesh_lab_lamp_mount"]
+size = Vector3(0.26, 0.08, 0.26)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lab_lamp_arm"]
+size = Vector3(0.07, 1.22, 0.07)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_lab_lamp_head"]
+top_radius = 0.42
+bottom_radius = 0.32
+height = 0.16
+
+[sub_resource type="BoxMesh" id="BoxMesh_lab_cart_body"]
+size = Vector3(0.75, 0.8, 0.45)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lab_cart_top"]
+size = Vector3(0.85, 0.05, 0.55)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lab_cart_tray"]
+size = Vector3(0.55, 0.04, 0.35)
+
+[sub_resource type="BoxMesh" id="BoxMesh_inst_handle"]
+size = Vector3(0.1, 0.008, 0.016)
+
+[sub_resource type="BoxMesh" id="BoxMesh_inst_blade"]
+size = Vector3(0.045, 0.0025, 0.01)
+
+[sub_resource type="BoxMesh" id="BoxMesh_inst_joint"]
+size = Vector3(0.012, 0.006, 0.01)
+
+[sub_resource type="BoxMesh" id="BoxMesh_inst_arm"]
+size = Vector3(0.11, 0.003, 0.006)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lab_cabinet_horizontal"]
+size = Vector3(0.96, 0.02, 0.45)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lab_cabinet_side"]
+size = Vector3(0.02, 1.9, 0.45)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lab_cabinet_back"]
+size = Vector3(0.96, 1.86, 0.02)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lab_cabinet_door"]
+size = Vector3(0.46, 1.8, 0.02)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lab_handle"]
+size = Vector3(0.02, 0.16, 0.02)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lab_shelf_post"]
+size = Vector3(0.05, 2.1, 0.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lab_shelf_board"]
+size = Vector3(1.9, 0.04, 0.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lab_rack_base"]
+size = Vector3(0.65, 0.025, 0.24)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lab_rack_side"]
+size = Vector3(0.03, 0.16, 0.24)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lab_rack_rail"]
+size = Vector3(0.65, 0.025, 0.03)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lab_glass"]
+transparency = 1
+albedo_color = Color(0.78, 0.86, 0.88, 0.22)
+metallic = 0.05
+metallic_specular = 0.8
+roughness = 0.06
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_lab_tube"]
+top_radius = 0.03
+bottom_radius = 0.03
+height = 0.24
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lab_liquid"]
+albedo_color = Color(0.62, 0.36, 0.1, 1)
+metallic_specular = 0.45
+roughness = 0.25
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_lab_tube_liquid"]
+top_radius = 0.024
+bottom_radius = 0.024
+height = 0.09
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lab_bottle_amber"]
+albedo_color = Color(0.34, 0.17, 0.06, 1)
+metallic = 0.05
+metallic_specular = 0.6
+roughness = 0.16
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_lab_bottle_body"]
+top_radius = 0.07
+bottom_radius = 0.07
+height = 0.19
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_lab_bottle_neck"]
+top_radius = 0.025
+bottom_radius = 0.025
+height = 0.055
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_lab_bottle_cap"]
+top_radius = 0.035
+bottom_radius = 0.035
+height = 0.03
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lab_bottle_green"]
+albedo_color = Color(0.11, 0.2, 0.14, 1)
+metallic = 0.05
+metallic_specular = 0.6
+roughness = 0.18
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lab_jar"]
+albedo_color = Color(0.78, 0.77, 0.72, 1)
+metallic_specular = 0.35
+roughness = 0.38
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_lab_jar_body"]
+top_radius = 0.06
+bottom_radius = 0.06
+height = 0.125
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_lab_jar_lid"]
+top_radius = 0.065
+bottom_radius = 0.065
+height = 0.025
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_flask_body"]
+top_radius = 0.0272
+bottom_radius = 0.085
+height = 0.1955
+cap_top = false
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_flask_neck"]
+top_radius = 0.0272
+bottom_radius = 0.0272
+height = 0.0629
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_flask_lip"]
+top_radius = 0.03315
+bottom_radius = 0.03315
+height = 0.0136
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lab_liquid_blue"]
+albedo_color = Color(0.45, 0.68, 0.85, 1)
+roughness = 0.22
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_flask_liquid"]
+top_radius = 0.0442
+bottom_radius = 0.0765
+height = 0.085
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_grad_base"]
+top_radius = 0.065
+bottom_radius = 0.065
+height = 0.014
+radial_segments = 6
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_grad_body"]
+top_radius = 0.028
+bottom_radius = 0.028
+height = 0.3
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_grad_ring"]
+top_radius = 0.0285
+bottom_radius = 0.0285
+height = 0.0016
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="BoxMesh" id="BoxMesh_lab_drain"]
+size = Vector3(0.35, 0.012, 0.35)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lab_stain"]
+albedo_color = Color(0.17, 0.035, 0.03, 1)
+roughness = 0.32
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_lab_stain"]
+top_radius = 0.6
+bottom_radius = 0.55
+height = 0.004
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_lab_stain_large"]
+top_radius = 0.85
+bottom_radius = 0.76
+height = 0.004
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_lab_stain_mid"]
+top_radius = 0.35
+bottom_radius = 0.31
+height = 0.004
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_lab_stain_small"]
+top_radius = 0.22
+bottom_radius = 0.19
+height = 0.004
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lab_table"]
+size = Vector3(1.95, 0.99, 0.68)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lab_cabinet"]
+size = Vector3(1, 1.9, 0.45)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lab_cart"]
+size = Vector3(0.85, 0.9, 0.55)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lab_shelf"]
+size = Vector3(2, 2.1, 0.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_obs2_wall_north_a"]
+size = Vector3(2.36, 3.4, 0.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_obs2_wall_north_b"]
+size = Vector3(3.51, 3.4, 0.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_obs2_wall_north_c"]
+size = Vector3(3.63, 2.23, 0.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_obs2_wall_north_d"]
+size = Vector3(3.63, 1.17, 0.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_obs2_wall_east_a"]
+size = Vector3(0.1, 3.4, 1.74)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_obs2_wall_east_b"]
+size = Vector3(0.1, 3.4, 2.38)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_obs2_wall_east_c"]
+size = Vector3(0.1, 1.47, 1.98)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_obs2_wall_east_d"]
+size = Vector3(0.1, 1.93, 1.98)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_obs2_wall1_header_a"]
+size = Vector3(0.1, 0.4, 2.42)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_obs2_wall1_header_b"]
+size = Vector3(0.1, 0.4, 1.55)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_obs2_wall1_header_c"]
+size = Vector3(0.1, 0.4, 2.13)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_obs2_slab_a"]
+size = Vector3(3.6, 0.1, 3.17)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_obs2_slab_b"]
+size = Vector3(5.9, 0.1, 3.17)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_obs2_slab_c"]
+size = Vector3(6.8, 0.1, 2.83)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_obs2_slab_d"]
+size = Vector3(2.7, 0.1, 2.83)
+
+[sub_resource type="BoxMesh" id="BoxMesh_obs2_wall_north_a"]
+size = Vector3(2.37, 3.4, 0.1)
+
+
+[sub_resource type="BoxMesh" id="BoxMesh_obs2_wall_north_b"]
+size = Vector3(3.51, 3.4, 0.1)
+
+
+[sub_resource type="BoxMesh" id="BoxMesh_obs2_wall_north_c"]
+size = Vector3(3.64, 2.23, 0.1)
+
+
+[sub_resource type="BoxMesh" id="BoxMesh_obs2_wall_north_d"]
+size = Vector3(3.64, 1.17, 0.1)
+
+
+[sub_resource type="BoxMesh" id="BoxMesh_obs2_wall_east_a"]
+size = Vector3(0.1, 3.4, 1.75)
+
+
+[sub_resource type="BoxMesh" id="BoxMesh_obs2_wall_east_b"]
+size = Vector3(0.1, 3.4, 2.38)
+
+
+[sub_resource type="BoxMesh" id="BoxMesh_obs2_wall_east_c"]
+size = Vector3(0.1, 1.47, 1.99)
+
+
+[sub_resource type="BoxMesh" id="BoxMesh_obs2_wall_east_d"]
+size = Vector3(0.1, 1.93, 1.99)
+
+
+[sub_resource type="BoxMesh" id="BoxMesh_obs2_wall1_header_a"]
+size = Vector3(0.1, 0.4, 2.43)
+
+
+[sub_resource type="BoxMesh" id="BoxMesh_obs2_wall1_header_b"]
+size = Vector3(0.1, 0.4, 1.55)
+
+
+[sub_resource type="BoxMesh" id="BoxMesh_obs2_wall1_header_c"]
+size = Vector3(0.1, 0.4, 2.14)
+
+
+[sub_resource type="BoxMesh" id="BoxMesh_obs2_slab_a"]
+size = Vector3(3.61, 0.1, 3.17)
+
+
+[sub_resource type="BoxMesh" id="BoxMesh_obs2_slab_b"]
+size = Vector3(5.91, 0.1, 3.17)
+
+
+[sub_resource type="BoxMesh" id="BoxMesh_obs2_slab_c"]
+size = Vector3(6.81, 0.1, 2.83)
+
+
+[sub_resource type="BoxMesh" id="BoxMesh_obs2_slab_d"]
+size = Vector3(2.71, 0.1, 2.83)
+
+
+[sub_resource type="PrismMesh" id="PrismMesh_wall_5_b"]
+size = Vector3(3.51, 3.4, 0.1)
+left_to_right = true
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_wall_5_b"]
+points = PackedVector3Array(1.755, 1.7, 0.05, 1.755, 1.7, -0.05, -1.755, -1.7, 0.05, -1.755, -1.7, -0.05, 1.755, -1.7, 0.05, 1.755, -1.7, -0.05)
+
+[sub_resource type="PrismMesh" id="PrismMesh_wall_6_b"]
+size = Vector3(2.38, 3.4, 0.1)
+left_to_right = true
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_wall_6_b"]
+points = PackedVector3Array(1.19, 1.7, 0.05, 1.19, 1.7, -0.05, -1.19, -1.7, 0.05, -1.19, -1.7, -0.05, 1.19, -1.7, 0.05, 1.19, -1.7, -0.05)
+
+[sub_resource type="PrismMesh" id="PrismMesh_wall_1_header_2_b"]
+size = Vector3(1.55, 0.4, 0.1)
+left_to_right = true
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_wall_1_header_2_b"]
+points = PackedVector3Array(0.775, 0.2, 0.05, 0.775, 0.2, -0.05, -0.775, -0.2, 0.05, -0.775, -0.2, -0.05, 0.775, -0.2, 0.05, 0.775, -0.2, -0.05)
+
+[sub_resource type="PrismMesh" id="PrismMesh_floor_2_b"]
+size = Vector3(5.91, 3.17, 0.1)
+left_to_right = true
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_floor_2_b"]
+points = PackedVector3Array(2.955, 1.585, 0.05, 2.955, 1.585, -0.05, -2.955, -1.585, 0.05, -2.955, -1.585, -0.05, 2.955, -1.585, 0.05, 2.955, -1.585, -0.05)
+
+[sub_resource type="PrismMesh" id="PrismMesh_ceiling_2_b"]
+size = Vector3(5.91, 3.17, 0.1)
+left_to_right = true
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_ceiling_2_b"]
+points = PackedVector3Array(2.955, 1.585, 0.05, 2.955, 1.585, -0.05, -2.955, -1.585, 0.05, -2.955, -1.585, -0.05, 2.955, -1.585, 0.05, 2.955, -1.585, -0.05)
+
+[sub_resource type="PrismMesh" id="PrismMesh_trap_wall_5_c"]
+size = Vector3(2.002, 2.23, 0.1)
+left_to_right = false
+
+[sub_resource type="BoxMesh" id="BoxMesh_trap_wall_5_c"]
+size = Vector3(1.638, 2.23, 0.1)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_trap_wall_5_c"]
+points = PackedVector3Array(1.001, 1.115, 0.05, 1.001, 1.115, -0.05, -1.001, -1.115, 0.05, -1.001, -1.115, -0.05, 1.001, -1.115, 0.05, 1.001, -1.115, -0.05)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_trap_wall_5_c"]
+size = Vector3(1.638, 2.23, 0.1)
+
+[sub_resource type="PrismMesh" id="PrismMesh_trap_wall_6_c"]
+size = Vector3(1.095, 1.47, 0.1)
+left_to_right = false
+
+[sub_resource type="BoxMesh" id="BoxMesh_trap_wall_6_c"]
+size = Vector3(0.895, 1.47, 0.1)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_trap_wall_6_c"]
+points = PackedVector3Array(0.5475, 0.735, 0.05, 0.5475, 0.735, -0.05, -0.5475, -0.735, 0.05, -0.5475, -0.735, -0.05, 0.5475, -0.735, 0.05, 0.5475, -0.735, -0.05)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_trap_wall_6_c"]
+size = Vector3(0.895, 1.47, 0.1)
+
+[sub_resource type="PrismMesh" id="PrismMesh_trap_wall_1_header_2_c"]
+size = Vector3(1.177, 0.4, 0.1)
+left_to_right = false
+
+[sub_resource type="BoxMesh" id="BoxMesh_trap_wall_1_header_2_c"]
+size = Vector3(0.963, 0.4, 0.1)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_trap_wall_1_header_2_c"]
+points = PackedVector3Array(0.5885, 0.2, 0.05, 0.5885, 0.2, -0.05, -0.5885, -0.2, 0.05, -0.5885, -0.2, -0.05, 0.5885, -0.2, 0.05, 0.5885, -0.2, -0.05)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_trap_wall_1_header_2_c"]
+size = Vector3(0.963, 0.4, 0.1)
+
+[sub_resource type="PrismMesh" id="PrismMesh_trap_floor_2_c"]
+size = Vector3(3.746, 2.83, 0.1)
+left_to_right = false
+
+[sub_resource type="BoxMesh" id="BoxMesh_trap_floor_2_c"]
+size = Vector3(3.064, 2.83, 0.1)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_trap_floor_2_c"]
+points = PackedVector3Array(1.873, 1.415, 0.05, 1.873, 1.415, -0.05, -1.873, -1.415, 0.05, -1.873, -1.415, -0.05, 1.873, -1.415, 0.05, 1.873, -1.415, -0.05)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_trap_floor_2_c"]
+size = Vector3(3.064, 2.83, 0.1)
+
+[sub_resource type="PrismMesh" id="PrismMesh_trap_ceiling_2_c"]
+size = Vector3(3.746, 2.83, 0.1)
+left_to_right = false
+
+[sub_resource type="BoxMesh" id="BoxMesh_trap_ceiling_2_c"]
+size = Vector3(3.064, 2.83, 0.1)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_trap_ceiling_2_c"]
+points = PackedVector3Array(1.873, 1.415, 0.05, 1.873, 1.415, -0.05, -1.873, -1.415, 0.05, -1.873, -1.415, -0.05, 1.873, -1.415, 0.05, 1.873, -1.415, -0.05)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_trap_ceiling_2_c"]
+size = Vector3(3.064, 2.83, 0.1)
 
 [node name="Main" type="Node3D" unique_id=2012244315]
 
@@ -533,9 +1057,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
 cast_shadow = 3
 mesh = SubResource("CylinderMesh_p3ljj")
 
-[node name="HeldScanner" parent="." instance=ExtResource("held_scanner_scene")]
+[node name="HeldScanner" parent="." unique_id=136583034 instance=ExtResource("held_scanner_scene")]
 
 [node name="Initial Room" type="Node3D" parent="." unique_id=1917453701]
+script = ExtResource("room_info_script")
 
 [node name="Room Floor" type="MeshInstance3D" parent="Initial Room" unique_id=1321805653]
 material_override = ExtResource("35_granite")
@@ -662,7 +1187,7 @@ shape = SubResource("BoxShape3D_wall_x")
 [node name="Door" type="Node3D" parent="Initial Room" unique_id=44625684]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3.95)
 
-[node name="Door Common" parent="Initial Room/Door" unique_id=1254735609 instance=ExtResource("48_door_common")]
+[node name="Initial Room Door Assembly" parent="Initial Room/Door" unique_id=1254735609 instance=ExtResource("48_door_common")]
 
 [node name="Door Lamp" type="MeshInstance3D" parent="Initial Room/Door" unique_id=205000701]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.42, -0.06)
@@ -689,13 +1214,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, -2.5)
 [node name="Scanner" parent="Initial Room/Desk" unique_id=1995769991 instance=ExtResource("scanner_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.635, 0.025, 0.31200004)
 
-[node name="ScannerPickup" type="StaticBody3D" parent="Initial Room/Desk"]
+[node name="ScannerPickup" type="StaticBody3D" parent="Initial Room/Desk" unique_id=1830455138]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.635, 0.025, 0.31200004)
 collision_layer = 2
 collision_mask = 0
 script = ExtResource("scanner_pickup_script")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Initial Room/Desk/ScannerPickup"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Initial Room/Desk/ScannerPickup" unique_id=948923242]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
 visible = false
 shape = SubResource("BoxShape3D_scanner_pickup")
@@ -751,7 +1276,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.04, 0.35)
 visible = false
 shape = SubResource("BoxShape3D_computer_keyboard")
 
-[node name="Model" parent="Initial Room/Desk/Computer" instance=ExtResource("computer_scene")]
+[node name="Model" parent="Initial Room/Desk/Computer" unique_id=31801015 instance=ExtResource("computer_scene")]
 
 [node name="Lamp" parent="Initial Room/Desk" unique_id=1796434089 instance=ExtResource("47_desk_lamp")]
 transform = Transform3D(0.3890401, 0, -0.9212208, 0, 1, 0, 0.9212208, 0, 0.3890401, 0.58769476, 0.029999971, 0.22208929)
@@ -802,6 +1327,7 @@ visible = false
 shape = SubResource("BoxShape3D_stool_solid")
 
 [node name="Corridor 1" type="Node3D" parent="." unique_id=1744776724]
+script = ExtResource("room_info_script")
 
 [node name="Corridor Floor" type="MeshInstance3D" parent="Corridor 1" unique_id=740719327]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 19)
@@ -916,10 +1442,20 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 2.55, 14)
 visible = false
 shape = SubResource("BoxShape3D_corridor_left_header")
 
-[node name="Wall Right" type="CollisionShape3D" parent="Corridor 1/CorridorCollision" unique_id=204839205]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 1.5, 19)
+[node name="Wall Right Near" type="CollisionShape3D" parent="Corridor 1/CorridorCollision" unique_id=615861281]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 1.5, 8.725)
 visible = false
-shape = SubResource("BoxShape3D_corridor_side")
+shape = SubResource("BoxShape3D_corridor_left_near")
+
+[node name="Wall Right Far" type="CollisionShape3D" parent="Corridor 1/CorridorCollision" unique_id=753930736]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 1.5, 24.275)
+visible = false
+shape = SubResource("BoxShape3D_corridor_left_far")
+
+[node name="Wall Right Header" type="CollisionShape3D" parent="Corridor 1/CorridorCollision" unique_id=840962744]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 2.55, 14)
+visible = false
+shape = SubResource("BoxShape3D_corridor_left_header")
 
 [node name="Wall Far" type="CollisionShape3D" parent="Corridor 1/CorridorCollision" unique_id=204839206]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 34)
@@ -941,15 +1477,30 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, 4)
 visible = false
 shape = SubResource("BoxShape3D_corridor_near_lintel")
 
-[node name="Corridor Wall 1a" type="MeshInstance3D" parent="Corridor 1" unique_id=194408968]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.45, 2.25, 19)
+[node name="Corridor Wall 1a Near" type="MeshInstance3D" parent="Corridor 1" unique_id=233088047]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.45, 2.25, 8.725)
 material_override = ExtResource("3_344ge")
-mesh = SubResource("BoxMesh_aqgau")
+mesh = SubResource("BoxMesh_corridor_wall_2_near")
 
-[node name="Corridor Wall 1b" type="MeshInstance3D" parent="Corridor 1" unique_id=962859286]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.45, 0.75, 19)
+[node name="Corridor Wall 1b Near" type="MeshInstance3D" parent="Corridor 1" unique_id=870761670]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.45, 0.75, 8.725)
 material_override = ExtResource("41_plaster")
-mesh = SubResource("BoxMesh_o1aky")
+mesh = SubResource("BoxMesh_corridor_wall_2_near")
+
+[node name="Corridor Wall 1a Far" type="MeshInstance3D" parent="Corridor 1" unique_id=1727419510]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.45, 2.25, 24.275)
+material_override = ExtResource("3_344ge")
+mesh = SubResource("BoxMesh_corridor_wall_2_far")
+
+[node name="Corridor Wall 1b Far" type="MeshInstance3D" parent="Corridor 1" unique_id=512217422]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.45, 0.75, 24.275)
+material_override = ExtResource("41_plaster")
+mesh = SubResource("BoxMesh_corridor_wall_2_far")
+
+[node name="Corridor Wall 1a Header" type="MeshInstance3D" parent="Corridor 1" unique_id=1296750020]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.45, 2.55, 14)
+material_override = ExtResource("3_344ge")
+mesh = SubResource("BoxMesh_corridor_wall_2_header")
 
 [node name="Corridor Wall 2a Near" type="MeshInstance3D" parent="Corridor 1" unique_id=205000101]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.45, 2.25, 8.725)
@@ -999,7 +1550,158 @@ shape = SubResource("BoxShape3D_storage_door_block_lower")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.45, 1.8, 14)
 shape = SubResource("BoxShape3D_storage_door_block_upper")
 
+[node name="Observation Door Block" type="Node3D" parent="Corridor 1" unique_id=1310143593]
+visible = false
+
+[node name="Lower" type="MeshInstance3D" parent="Corridor 1/Observation Door Block" unique_id=823825796]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.45, 0.75, 14)
+material_override = ExtResource("41_plaster")
+mesh = SubResource("BoxMesh_storage_door_block_lower")
+
+[node name="Upper" type="MeshInstance3D" parent="Corridor 1/Observation Door Block" unique_id=255538746]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.45, 1.8, 14)
+material_override = ExtResource("3_344ge")
+mesh = SubResource("BoxMesh_storage_door_block_upper")
+
+[node name="Collision" type="StaticBody3D" parent="Corridor 1/Observation Door Block" unique_id=95232456]
+
+[node name="Lower" type="CollisionShape3D" parent="Corridor 1/Observation Door Block/Collision" unique_id=689241120]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.45, 0.75, 14)
+shape = SubResource("BoxShape3D_storage_door_block_lower")
+
+[node name="Upper" type="CollisionShape3D" parent="Corridor 1/Observation Door Block/Collision" unique_id=1708033276]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.45, 1.8, 14)
+shape = SubResource("BoxShape3D_storage_door_block_upper")
+
+[node name="Notice Screen 1" type="Node3D" parent="Corridor 1" unique_id=148930587]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.37, 1.5083901, 5.63)
+
+[node name="Text" type="Label3D" parent="Corridor 1/Notice Screen 1" unique_id=2147483370]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.012, 0, 0)
+pixel_size = 0.0011
+modulate = Color(0.514, 0.851, 0.584, 1)
+text = "This place is manipulated at your will. There are stable rooms that allow you to stay inside safely."
+font = ExtResource("vt323_font")
+font_size = 68
+outline_size = 0
+autowrap_mode = 3
+width = 900.0
+
+[node name="Display" type="MeshInstance3D" parent="Corridor 1/Notice Screen 1" unique_id=2147483351]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.002, 0, 0)
+material_override = SubResource("MatNoticeScreen")
+mesh = SubResource("BoxMesh_notice_screen")
+
+[node name="Frame Top" type="MeshInstance3D" parent="Corridor 1/Notice Screen 1" unique_id=2147483352]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.425, 0)
+material_override = ExtResource("pc_plastic_aged")
+mesh = SubResource("BoxMesh_notice_frame_h")
+
+[node name="Frame Bottom" type="MeshInstance3D" parent="Corridor 1/Notice Screen 1" unique_id=2147483353]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.425, 0)
+material_override = ExtResource("pc_plastic_aged")
+mesh = SubResource("BoxMesh_notice_frame_h")
+
+[node name="Frame Left" type="MeshInstance3D" parent="Corridor 1/Notice Screen 1" unique_id=2147483354]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.525)
+material_override = ExtResource("pc_plastic_aged")
+mesh = SubResource("BoxMesh_notice_frame_v")
+
+[node name="Frame Right" type="MeshInstance3D" parent="Corridor 1/Notice Screen 1" unique_id=2147483355]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.525)
+material_override = ExtResource("pc_plastic_aged")
+mesh = SubResource("BoxMesh_notice_frame_v")
+
+[node name="Notice Screen 2" type="Node3D" parent="Corridor 1" unique_id=1934137129]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.37, 1.5083901, 7.63)
+
+[node name="Text" type="Label3D" parent="Corridor 1/Notice Screen 2" unique_id=2147483372]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.012, 0, 0)
+pixel_size = 0.0011
+modulate = Color(0.514, 0.851, 0.584, 1)
+text = "There are also rooms that are...weirder. The ANOMALIES can vary a lot in terms of size and numbers."
+font = ExtResource("vt323_font")
+font_size = 68
+outline_size = 0
+autowrap_mode = 3
+width = 900.0
+
+[node name="Display" type="MeshInstance3D" parent="Corridor 1/Notice Screen 2" unique_id=2147483356]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.002, 0, 0)
+material_override = SubResource("MatNoticeScreen")
+mesh = SubResource("BoxMesh_notice_screen")
+
+[node name="Frame Top" type="MeshInstance3D" parent="Corridor 1/Notice Screen 2" unique_id=2147483357]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.425, 0)
+material_override = ExtResource("pc_plastic_aged")
+mesh = SubResource("BoxMesh_notice_frame_h")
+
+[node name="Frame Bottom" type="MeshInstance3D" parent="Corridor 1/Notice Screen 2" unique_id=2147483358]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.425, 0)
+material_override = ExtResource("pc_plastic_aged")
+mesh = SubResource("BoxMesh_notice_frame_h")
+
+[node name="Frame Left" type="MeshInstance3D" parent="Corridor 1/Notice Screen 2" unique_id=2147483359]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.525)
+material_override = ExtResource("pc_plastic_aged")
+mesh = SubResource("BoxMesh_notice_frame_v")
+
+[node name="Frame Right" type="MeshInstance3D" parent="Corridor 1/Notice Screen 2" unique_id=2147483360]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.525)
+material_override = ExtResource("pc_plastic_aged")
+mesh = SubResource("BoxMesh_notice_frame_v")
+
+[node name="Notice Screen 3" type="Node3D" parent="Corridor 1" unique_id=2039482951]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.37, 1.5083901, 9.63)
+script = ExtResource("notice_swap_script")
+
+[node name="Line 1" type="Label3D" parent="Corridor 1/Notice Screen 3" unique_id=2147483374]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.012, 0.07, 0)
+pixel_size = 0.0011
+modulate = Color(0.514, 0.851, 0.584, 1)
+text = "Do what you need to do with"
+font = ExtResource("vt323_font")
+font_size = 68
+outline_size = 0
+width = 1000.0
+
+[node name="Text" type="Label3D" parent="Corridor 1/Notice Screen 3" unique_id=2147483373]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.012, -0.07, 0)
+pixel_size = 0.0011
+modulate = Color(0.92, 0.28, 0.25, 1)
+text = "ME."
+font = ExtResource("vt323_font")
+font_size = 76
+outline_size = 0
+width = 1000.0
+
+[node name="Display" type="MeshInstance3D" parent="Corridor 1/Notice Screen 3" unique_id=2147483361]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.002, 0, 0)
+material_override = SubResource("MatNoticeScreen")
+mesh = SubResource("BoxMesh_notice_screen")
+
+[node name="Frame Top" type="MeshInstance3D" parent="Corridor 1/Notice Screen 3" unique_id=2147483362]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.425, 0)
+material_override = ExtResource("pc_plastic_aged")
+mesh = SubResource("BoxMesh_notice_frame_h")
+
+[node name="Frame Bottom" type="MeshInstance3D" parent="Corridor 1/Notice Screen 3" unique_id=2147483363]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.425, 0)
+material_override = ExtResource("pc_plastic_aged")
+mesh = SubResource("BoxMesh_notice_frame_h")
+
+[node name="Frame Left" type="MeshInstance3D" parent="Corridor 1/Notice Screen 3" unique_id=2147483364]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.525)
+material_override = ExtResource("pc_plastic_aged")
+mesh = SubResource("BoxMesh_notice_frame_v")
+
+[node name="Frame Right" type="MeshInstance3D" parent="Corridor 1/Notice Screen 3" unique_id=2147483365]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.525)
+material_override = ExtResource("pc_plastic_aged")
+mesh = SubResource("BoxMesh_notice_frame_v")
+
 [node name="Storage Room" type="Node3D" parent="." unique_id=2026975173]
+script = ExtResource("room_info_script")
 
 [node name="Storage Light Switch" type="StaticBody3D" parent="Storage Room" unique_id=205000604 node_paths=PackedStringArray("target")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.4905, 1.6, 15)
@@ -1037,7 +1739,7 @@ mesh = SubResource("QuadMesh_storage_plate_face")
 [node name="Storage Room Door" type="Node3D" parent="Storage Room" unique_id=1376223327]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -2.45, 0, 14)
 
-[node name="Door Common" parent="Storage Room/Storage Room Door" unique_id=1224527873 instance=ExtResource("48_door_common")]
+[node name="Storage Room Door Assembly" parent="Storage Room/Storage Room Door" unique_id=1224527873 instance=ExtResource("48_door_common")]
 
 [node name="Storage Room Wall 1" type="MeshInstance3D" parent="Storage Room" unique_id=1915916220]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.45, 3.2, 14)
@@ -1168,12 +1870,1655 @@ transform = Transform3D(0.9848078, 0, 0.1736482, 0, 1, 0, -0.1736482, 0, 0.98480
 [node name="Paper Pile" parent="Storage Room" unique_id=1739765902 instance=ExtResource("52_paper_pile")]
 transform = Transform3D(-0.09401793, 0, 0.9955705, 0, 1, 0, -0.9955705, 0, -0.09401793, -5.639, 1.401, 17.145)
 
+[node name="Observation Room" type="Node3D" parent="." unique_id=2088827400]
+
+[node name="Observation Room Part a" type="Node3D" parent="Observation Room" unique_id=417230587]
+script = ExtResource("room_info_script")
+
+[node name="Observation Light Switch" type="StaticBody3D" parent="Observation Room/Observation Room Part a" unique_id=2024490441 node_paths=PackedStringArray("target")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.4905, 1.6, 15)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("13_switch")
+target = NodePath("../Observation Room Ceiling/Observation Light")
+sound_on = ExtResource("18_switch_on")
+sound_off = ExtResource("19_switch_off")
+
+[node name="Plate" type="MeshInstance3D" parent="Observation Room/Observation Room Part a/Observation Light Switch" unique_id=1547005908]
+material_override = SubResource("StandardMaterial3D_door_metal")
+mesh = SubResource("BoxMesh_4rkuk")
+
+[node name="Button" type="MeshInstance3D" parent="Observation Room/Observation Room Part a/Observation Light Switch" unique_id=1631351015]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.033)
+material_override = SubResource("StandardMaterial3D_button_gloss")
+mesh = SubResource("BoxMesh_switch_button")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Observation Room/Observation Room Part a/Observation Light Switch" unique_id=88670264]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.02)
+visible = false
+shape = SubResource("BoxShape3D_switch")
+
+[node name="Door plate" type="MeshInstance3D" parent="Observation Room/Observation Room Part a" unique_id=645036164]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.393526, 2.388516, 14)
+material_override = SubResource("StandardMaterial3D_storage_plate_metal")
+mesh = SubResource("BoxMesh_nwwfm")
+
+[node name="Face" type="MeshInstance3D" parent="Observation Room/Observation Room Part a/Door plate" unique_id=1378004271]
+transform = Transform3D(-1, 0, 0, 0, -1, 0, 0, 0, 1, 0, 0, -0.011)
+material_override = ExtResource("obs_plate")
+mesh = SubResource("QuadMesh_storage_plate_face")
+
+[node name="Observation Room Door" type="Node3D" parent="Observation Room/Observation Room Part a" unique_id=2046447279]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.45, 0, 14)
+
+[node name="Observation Room Door Assembly" parent="Observation Room/Observation Room Part a/Observation Room Door" unique_id=2041252568 instance=ExtResource("48_door_common")]
+
+[node name="Observation Room Wall 3 Door" type="Node3D" parent="Observation Room/Observation Room Part a" unique_id=2147483007]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.45, 0, 17.5)
+
+[node name="Observation Wall 3 Door Assembly" parent="Observation Room/Observation Room Part a/Observation Room Wall 3 Door" unique_id=2147483008 instance=ExtResource("48_door_common")]
+
+[node name="Observation Room Wall 1" type="MeshInstance3D" parent="Observation Room/Observation Room Part a" unique_id=2025865850]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.45, 3.2, 14.725)
+material_override = ExtResource("3_344ge")
+mesh = SubResource("BoxMesh_obs_wall1")
+
+[node name="Observation Room Wall 2" type="MeshInstance3D" parent="Observation Room/Observation Room Part a" unique_id=1245405692]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.25, 1.7, 11.95)
+material_override = ExtResource("3_344ge")
+mesh = SubResource("BoxMesh_aa8k8")
+
+[node name="Observation Room Wall 3 Left" type="MeshInstance3D" parent="Observation Room/Observation Room Part a" unique_id=2147483001]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.695, 1.7, 17.5)
+material_override = ExtResource("3_344ge")
+mesh = SubResource("BoxMesh_obs_wall3_left")
+
+[node name="Observation Room Wall 3 Right" type="MeshInstance3D" parent="Observation Room/Observation Room Part a" unique_id=2147483002]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3775, 1.7, 17.5)
+material_override = ExtResource("3_344ge")
+mesh = SubResource("BoxMesh_obs_wall3_pier")
+
+[node name="Observation Room Wall 3 Right Pier" type="MeshInstance3D" parent="Observation Room/Observation Room Part a" unique_id=2147483011]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.6325, 1.7, 17.5)
+material_override = ExtResource("3_344ge")
+mesh = SubResource("BoxMesh_obs_wall3_pier")
+
+[node name="Observation Room Wall 3 Right Sill" type="MeshInstance3D" parent="Observation Room/Observation Room Part a" unique_id=2147483012]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.005, 0.625, 17.5)
+material_override = ExtResource("3_344ge")
+mesh = SubResource("BoxMesh_obs_wall3_sill")
+
+[node name="Observation Room Wall 3 Right Head" type="MeshInstance3D" parent="Observation Room/Observation Room Part a" unique_id=2147483013]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.005, 3.225, 17.5)
+material_override = ExtResource("3_344ge")
+mesh = SubResource("BoxMesh_obs_wall3_head")
+
+[node name="Observation Room Glass" type="MeshInstance3D" parent="Observation Room/Observation Room Part a" unique_id=1833440094]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.005, 2.15, 17.5)
+material_override = SubResource("StandardMaterial3D_window_glass")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_obs_glass")
+
+[node name="Observation Room Window Frame" type="Node3D" parent="Observation Room/Observation Room Part a" unique_id=2147483014]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.005, 2.15, 17.5)
+
+[node name="Frame Left" type="MeshInstance3D" parent="Observation Room/Observation Room Part a/Observation Room Window Frame" unique_id=2147483015]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.22, 0, 0)
+material_override = SubResource("StandardMaterial3D_door_frame")
+mesh = SubResource("BoxMesh_obs_window_frame_side")
+
+[node name="Frame Right" type="MeshInstance3D" parent="Observation Room/Observation Room Part a/Observation Room Window Frame" unique_id=2147483016]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.22, 0, 0)
+material_override = SubResource("StandardMaterial3D_door_frame")
+mesh = SubResource("BoxMesh_obs_window_frame_side")
+
+[node name="Frame Top" type="MeshInstance3D" parent="Observation Room/Observation Room Part a/Observation Room Window Frame" unique_id=2147483017]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.875, 0)
+material_override = SubResource("StandardMaterial3D_door_frame")
+mesh = SubResource("BoxMesh_obs_window_frame_rail")
+
+[node name="Frame Bottom" type="MeshInstance3D" parent="Observation Room/Observation Room Part a/Observation Room Window Frame" unique_id=2147483018]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.875, 0)
+material_override = SubResource("StandardMaterial3D_door_frame")
+mesh = SubResource("BoxMesh_obs_window_frame_rail")
+
+[node name="Observation Room Wall 3 Header" type="MeshInstance3D" parent="Observation Room/Observation Room Part a" unique_id=2147483003]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.45, 2.75, 17.5)
+material_override = ExtResource("3_344ge")
+mesh = SubResource("BoxMesh_obs_wall3_header")
+
+[node name="Observation Room Wall 4" type="MeshInstance3D" parent="Observation Room/Observation Room Part a" unique_id=2040737656]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.05, 1.7, 14.725)
+material_override = ExtResource("3_344ge")
+mesh = SubResource("BoxMesh_obs_wall4")
+
+[node name="Observation Room Corner Desk" type="Node3D" parent="Observation Room/Observation Room Part a" unique_id=2147483030]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 17.45)
+
+[node name="Top Wall 3" type="MeshInstance3D" parent="Observation Room/Observation Room Part a/Observation Room Corner Desk" unique_id=2147483031]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6225, 1.22, -0.65)
+material_override = SubResource("StandardMaterial3D_obs_desk_top")
+mesh = SubResource("BoxMesh_obs_desk_top_wall3")
+
+[node name="Top Wall 4" type="MeshInstance3D" parent="Observation Room/Observation Room Part a/Observation Room Corner Desk" unique_id=2147483032]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 1.22, -1.85)
+material_override = SubResource("StandardMaterial3D_obs_desk_top")
+mesh = SubResource("BoxMesh_obs_desk_top_wall4")
+
+[node name="Leg 1" type="MeshInstance3D" parent="Observation Room/Observation Room Part a/Observation Room Corner Desk" unique_id=2147483033]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.185, 0.6, -1.24)
+material_override = SubResource("StandardMaterial3D_obs_desk_steel")
+mesh = SubResource("BoxMesh_obs_desk_leg")
+
+[node name="Leg 2" type="MeshInstance3D" parent="Observation Room/Observation Room Part a/Observation Room Corner Desk" unique_id=2147483034]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0.6, -1.24)
+material_override = SubResource("StandardMaterial3D_obs_desk_steel")
+mesh = SubResource("BoxMesh_obs_desk_leg")
+
+[node name="Leg 3" type="MeshInstance3D" parent="Observation Room/Observation Room Part a/Observation Room Corner Desk" unique_id=2147483035]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 0.6, -1.24)
+material_override = SubResource("StandardMaterial3D_obs_desk_steel")
+mesh = SubResource("BoxMesh_obs_desk_leg")
+
+[node name="Leg 4" type="MeshInstance3D" parent="Observation Room/Observation Room Part a/Observation Room Corner Desk" unique_id=2147483036]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.06, 0.6, -1.24)
+material_override = SubResource("StandardMaterial3D_obs_desk_steel")
+mesh = SubResource("BoxMesh_obs_desk_leg")
+
+[node name="Leg 5" type="MeshInstance3D" parent="Observation Room/Observation Room Part a/Observation Room Corner Desk" unique_id=2147483037]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.185, 0.6, -0.06)
+material_override = SubResource("StandardMaterial3D_obs_desk_steel")
+mesh = SubResource("BoxMesh_obs_desk_leg")
+
+[node name="Leg 6" type="MeshInstance3D" parent="Observation Room/Observation Room Part a/Observation Room Corner Desk" unique_id=2147483038]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0.6, -0.06)
+material_override = SubResource("StandardMaterial3D_obs_desk_steel")
+mesh = SubResource("BoxMesh_obs_desk_leg")
+
+[node name="Leg 7" type="MeshInstance3D" parent="Observation Room/Observation Room Part a/Observation Room Corner Desk" unique_id=2147483043]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 0.6, -0.06)
+material_override = SubResource("StandardMaterial3D_obs_desk_steel")
+mesh = SubResource("BoxMesh_obs_desk_leg")
+
+[node name="Leg 8" type="MeshInstance3D" parent="Observation Room/Observation Room Part a/Observation Room Corner Desk" unique_id=2147483044]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.06, 0.6, -0.06)
+material_override = SubResource("StandardMaterial3D_obs_desk_steel")
+mesh = SubResource("BoxMesh_obs_desk_leg")
+
+[node name="Leg 9" type="MeshInstance3D" parent="Observation Room/Observation Room Part a/Observation Room Corner Desk" unique_id=2147483045]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.84, 0.6, -2.34)
+material_override = SubResource("StandardMaterial3D_obs_desk_steel")
+mesh = SubResource("BoxMesh_obs_desk_leg")
+
+[node name="Leg 10" type="MeshInstance3D" parent="Observation Room/Observation Room Part a/Observation Room Corner Desk" unique_id=2147483046]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.06, 0.6, -2.34)
+material_override = SubResource("StandardMaterial3D_obs_desk_steel")
+mesh = SubResource("BoxMesh_obs_desk_leg")
+
+[node name="Apron Front" type="MeshInstance3D" parent="Observation Room/Observation Room Part a/Observation Room Corner Desk" unique_id=2147483050]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.0625, 1.14, -1.26)
+material_override = SubResource("StandardMaterial3D_obs_desk_steel")
+mesh = SubResource("BoxMesh_obs_desk_apron_front")
+
+[node name="Apron West" type="MeshInstance3D" parent="Observation Room/Observation Room Part a/Observation Room Corner Desk" unique_id=2147483051]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.86, 1.14, -1.82)
+material_override = SubResource("StandardMaterial3D_obs_desk_steel")
+mesh = SubResource("BoxMesh_obs_desk_apron_west")
+
+[node name="Apron South" type="MeshInstance3D" parent="Observation Room/Observation Room Part a/Observation Room Corner Desk" unique_id=2147483052]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.42, 1.14, -2.38)
+material_override = SubResource("StandardMaterial3D_obs_desk_steel")
+mesh = SubResource("BoxMesh_obs_desk_apron_south")
+
+[node name="Tie 1" type="MeshInstance3D" parent="Observation Room/Observation Room Part a/Observation Room Corner Desk" unique_id=2147483053]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.185, 0.3, -0.65)
+material_override = SubResource("StandardMaterial3D_obs_desk_steel")
+mesh = SubResource("BoxMesh_obs_desk_tie")
+
+[node name="Tie 2" type="MeshInstance3D" parent="Observation Room/Observation Room Part a/Observation Room Corner Desk" unique_id=2147483054]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0.3, -0.65)
+material_override = SubResource("StandardMaterial3D_obs_desk_steel")
+mesh = SubResource("BoxMesh_obs_desk_tie")
+
+[node name="Tie 3" type="MeshInstance3D" parent="Observation Room/Observation Room Part a/Observation Room Corner Desk" unique_id=2147483055]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 0.3, -0.65)
+material_override = SubResource("StandardMaterial3D_obs_desk_steel")
+mesh = SubResource("BoxMesh_obs_desk_tie")
+
+[node name="Tie 4" type="MeshInstance3D" parent="Observation Room/Observation Room Part a/Observation Room Corner Desk" unique_id=2147483056]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.06, 0.3, -0.65)
+material_override = SubResource("StandardMaterial3D_obs_desk_steel")
+mesh = SubResource("BoxMesh_obs_desk_tie")
+
+[node name="Cabinet" type="MeshInstance3D" parent="Observation Room/Observation Room Part a/Observation Room Corner Desk" unique_id=2147483057]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.6960564, 0.595, -0.91591644)
+material_override = SubResource("StandardMaterial3D_obs_desk_steel")
+mesh = SubResource("BoxMesh_obs_desk_cabinet")
+
+[node name="Drawer 1" type="MeshInstance3D" parent="Observation Room/Observation Room Part a/Observation Room Corner Desk" unique_id=2147483058]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.6960564, 0.99, -1.2009163)
+material_override = SubResource("StandardMaterial3D_obs_desk_steel")
+mesh = SubResource("BoxMesh_obs_desk_drawer")
+
+[node name="Drawer 2" type="MeshInstance3D" parent="Observation Room/Observation Room Part a/Observation Room Corner Desk" unique_id=2147483059]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.6960564, 0.59, -1.2009163)
+material_override = SubResource("StandardMaterial3D_obs_desk_steel")
+mesh = SubResource("BoxMesh_obs_desk_drawer")
+
+[node name="Drawer 3" type="MeshInstance3D" parent="Observation Room/Observation Room Part a/Observation Room Corner Desk" unique_id=2147483060]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.6960564, 0.19, -1.2009163)
+material_override = SubResource("StandardMaterial3D_obs_desk_steel")
+mesh = SubResource("BoxMesh_obs_desk_drawer")
+
+[node name="Handle 1" type="MeshInstance3D" parent="Observation Room/Observation Room Part a/Observation Room Corner Desk" unique_id=2147483061]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.6960564, 1.1, -1.2159176)
+material_override = SubResource("StandardMaterial3D_door_metal")
+mesh = SubResource("BoxMesh_obs_desk_handle")
+
+[node name="Handle 2" type="MeshInstance3D" parent="Observation Room/Observation Room Part a/Observation Room Corner Desk" unique_id=2147483062]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.6960564, 0.7, -1.2159176)
+material_override = SubResource("StandardMaterial3D_door_metal")
+mesh = SubResource("BoxMesh_obs_desk_handle")
+
+[node name="Handle 3" type="MeshInstance3D" parent="Observation Room/Observation Room Part a/Observation Room Corner Desk" unique_id=2147483063]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.6960564, 0.3, -1.2159176)
+material_override = SubResource("StandardMaterial3D_door_metal")
+mesh = SubResource("BoxMesh_obs_desk_handle")
+
+[node name="Splash Guard" type="MeshInstance3D" parent="Observation Room/Observation Room Part a/Observation Room Corner Desk" unique_id=2147483064]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6225, 1.265, -0.025)
+material_override = SubResource("StandardMaterial3D_obs_desk_steel")
+mesh = SubResource("BoxMesh_obs_desk_splash")
+
+[node name="Cable Duct" type="MeshInstance3D" parent="Observation Room/Observation Room Part a/Observation Room Corner Desk" unique_id=2147483065]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.05, 1.251, -0.105)
+material_override = SubResource("StandardMaterial3D_door_frame")
+mesh = SubResource("BoxMesh_obs_desk_duct")
+
+[node name="DeskCollision" type="StaticBody3D" parent="Observation Room/Observation Room Part a/Observation Room Corner Desk" unique_id=2147483040]
+
+[node name="Top Wall 3" type="CollisionShape3D" parent="Observation Room/Observation Room Part a/Observation Room Corner Desk/DeskCollision" unique_id=2147483041]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6225, 1.22, -0.65)
+visible = false
+shape = SubResource("BoxShape3D_obs_desk_top_wall3")
+
+[node name="Top Wall 4" type="CollisionShape3D" parent="Observation Room/Observation Room Part a/Observation Room Corner Desk/DeskCollision" unique_id=2147483042]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 1.22, -1.85)
+visible = false
+shape = SubResource("BoxShape3D_obs_desk_top_wall4")
+
+[node name="Cabinet" type="CollisionShape3D" parent="Observation Room/Observation Room Part a/Observation Room Corner Desk/DeskCollision" unique_id=2147483066]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.25, 0.595, -0.3)
+visible = false
+shape = SubResource("BoxShape3D_obs_desk_cabinet")
+
+[node name="Paper Pile 1" parent="Observation Room/Observation Room Part a" unique_id=2147483080 instance=ExtResource("52_paper_pile")]
+transform = Transform3D(0.9781476, 0, 0.2079117, 0, 1, 0, -0.2079117, 0, 0.9781476, 6.4, 1.25, 16.75)
+
+[node name="Paper Pile 2" parent="Observation Room/Observation Room Part a" unique_id=2147483081 instance=ExtResource("52_paper_pile")]
+transform = Transform3D(0.9063078, 0, -0.4226183, 0, 1, 0, 0.4226183, 0, 0.9063078, 8.6, 1.25, 16.95)
+
+[node name="Paper Pile 3" parent="Observation Room/Observation Room Part a" unique_id=2147483082 instance=ExtResource("52_paper_pile")]
+transform = Transform3D(0.7660444, 0, 0.6427876, 0, 1, 0, -0.6427876, 0, 0.7660444, 10.4, 1.25, 16.7)
+
+[node name="Paper Sheet 1" parent="Observation Room/Observation Room Part a" unique_id=2147483083 instance=ExtResource("59_paper_sheet")]
+transform = Transform3D(0.4539905, 0, 0.8910065, 0, 1, 0, -0.8910065, 0, 0.4539905, 7.1, 1.25, 16.55)
+
+[node name="Paper Sheet 2" parent="Observation Room/Observation Room Part a" unique_id=2147483084 instance=ExtResource("59_paper_sheet")]
+transform = Transform3D(0.9563048, 0, -0.2923717, 0, 1, 0, 0.2923717, 0, 0.9563048, 9.3, 1.25, 16.45)
+
+[node name="Paper Sheet 3" parent="Observation Room/Observation Room Part a" unique_id=2147483085 instance=ExtResource("59_paper_sheet")]
+transform = Transform3D(0.8480481, 0, 0.5299193, 0, 1, 0, -0.5299193, 0, 0.8480481, 5.6, 1.25, 16.6)
+
+[node name="Paper Sheet 4" parent="Observation Room/Observation Room Part a" unique_id=2147483086 instance=ExtResource("59_paper_sheet")]
+transform = Transform3D(0.9816272, 0, 0.190809, 0, 1, 0, -0.190809, 0, 0.9816272, 11.55, 1.25, 15.55)
+
+[node name="Paper Sheet 5" parent="Observation Room/Observation Room Part a" unique_id=2147483087 instance=ExtResource("59_paper_sheet")]
+transform = Transform3D(0.8746197, 0, 0.4848096, 0, 1, 0, -0.4848096, 0, 0.8746197, 3.2, 0.05, 16.4)
+
+[node name="Paper Sheet 6" parent="Observation Room/Observation Room Part a" unique_id=2147483088 instance=ExtResource("59_paper_sheet")]
+transform = Transform3D(0.4539905, 0, -0.8910065, 0, 1, 0, 0.8910065, 0, 0.4539905, 3.9, 0.05, 14.6)
+
+[node name="Paper Sheet 7" parent="Observation Room/Observation Room Part a" unique_id=2147483089 instance=ExtResource("59_paper_sheet")]
+transform = Transform3D(0.9876883, 0, 0.1564345, 0, 1, 0, -0.1564345, 0, 0.9876883, 5.1, 0.05, 15.9)
+
+[node name="Paper Sheet 8" parent="Observation Room/Observation Room Part a" unique_id=2147483090 instance=ExtResource("59_paper_sheet")]
+transform = Transform3D(-0.7313537, 0, 0.6819984, 0, 1, 0, -0.6819984, 0, -0.7313537, 7, 0.05, 13.6)
+
+[node name="Paper Sheet 9" parent="Observation Room/Observation Room Part a" unique_id=2147483091 instance=ExtResource("59_paper_sheet")]
+transform = Transform3D(0.7660444, 0, -0.6427876, 0, 1, 0, 0.6427876, 0, 0.7660444, 8.6, 0.05, 15.2)
+
+[node name="Paper Sheet 10" parent="Observation Room/Observation Room Part a" unique_id=2147483092 instance=ExtResource("59_paper_sheet")]
+transform = Transform3D(-0.1391731, 0, 0.9902681, 0, 1, 0, -0.9902681, 0, -0.1391731, 10.2, 0.05, 14.3)
+
+[node name="Observation Room Floor" type="MeshInstance3D" parent="Observation Room/Observation Room Part a" unique_id=2142008185]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.25, 0, 14.725)
+mesh = SubResource("BoxMesh_obs_floor")
+surface_material_override/0 = ExtResource("40_floor")
+
+[node name="Observation Room Threshold" type="MeshInstance3D" parent="Observation Room/Observation Room Part a" unique_id=1968460513]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.45, 0, 14)
+mesh = SubResource("BoxMesh_storage_threshold")
+surface_material_override/0 = ExtResource("40_floor")
+
+[node name="Observation Room Ceiling" type="MeshInstance3D" parent="Observation Room/Observation Room Part a" unique_id=1566742346]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.25, 3.44, 14.725)
+material_override = ExtResource("36_stucco_ceiling")
+mesh = SubResource("BoxMesh_obs_floor")
+
+[node name="Observation Light" type="Node3D" parent="Observation Room/Observation Room Part a/Observation Room Ceiling" unique_id=638091025]
+
+[node name="Panel" type="MeshInstance3D" parent="Observation Room/Observation Room Part a/Observation Room Ceiling/Observation Light" unique_id=1611191626]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.065, 0)
+material_override = SubResource("StandardMaterial3D_storage_panel")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_storage_panel")
+
+[node name="Light" type="OmniLight3D" parent="Observation Room/Observation Room Part a/Observation Room Ceiling/Observation Light" unique_id=759941624]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+light_color = Color(1, 0.96, 0.9, 1)
+light_energy = 0.8
+shadow_enabled = true
+omni_range = 6.5
+
+[node name="ObservationRoomCollision" type="StaticBody3D" parent="Observation Room/Observation Room Part a" unique_id=1858576292]
+
+[node name="Floor" type="CollisionShape3D" parent="Observation Room/Observation Room Part a/ObservationRoomCollision" unique_id=1580185059]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.25, 0, 14.725)
+visible = false
+shape = SubResource("BoxShape3D_obs_floor")
+
+[node name="Ceiling" type="CollisionShape3D" parent="Observation Room/Observation Room Part a/ObservationRoomCollision" unique_id=969534394]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.25, 3.45, 14.725)
+visible = false
+shape = SubResource("BoxShape3D_obs_floor")
+
+[node name="Wall 2" type="CollisionShape3D" parent="Observation Room/Observation Room Part a/ObservationRoomCollision" unique_id=1787135870]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.25, 1.7, 11.95)
+visible = false
+shape = SubResource("BoxShape3D_storage_side")
+
+[node name="Wall 3 Left" type="CollisionShape3D" parent="Observation Room/Observation Room Part a/ObservationRoomCollision" unique_id=2147483004]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 1.7, 17.5)
+visible = false
+shape = SubResource("BoxShape3D_obs_wall3_left")
+
+[node name="Wall 3 Right" type="CollisionShape3D" parent="Observation Room/Observation Room Part a/ObservationRoomCollision" unique_id=2147483005]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3775, 1.7, 17.5)
+visible = false
+shape = SubResource("BoxShape3D_obs_wall3_pier_left")
+
+[node name="Wall 3 Right Pier" type="CollisionShape3D" parent="Observation Room/Observation Room Part a/ObservationRoomCollision" unique_id=2147483020]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.6275, 1.7, 17.5)
+visible = false
+shape = SubResource("BoxShape3D_obs_wall3_pier_right")
+
+[node name="Wall 3 Right Sill" type="CollisionShape3D" parent="Observation Room/Observation Room Part a/ObservationRoomCollision" unique_id=2147483021]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.005, 0.625, 17.5)
+visible = false
+shape = SubResource("BoxShape3D_obs_wall3_sill")
+
+[node name="Wall 3 Right Head" type="CollisionShape3D" parent="Observation Room/Observation Room Part a/ObservationRoomCollision" unique_id=2147483022]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.005, 3.225, 17.5)
+visible = false
+shape = SubResource("BoxShape3D_obs_wall3_head")
+
+[node name="Wall 3 Glass" type="CollisionShape3D" parent="Observation Room/Observation Room Part a/ObservationRoomCollision" unique_id=2147483023]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.005, 2.15, 17.5)
+visible = false
+shape = SubResource("BoxShape3D_obs_window_glass")
+
+[node name="Wall 3 Header" type="CollisionShape3D" parent="Observation Room/Observation Room Part a/ObservationRoomCollision" unique_id=2147483006]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.45, 2.75, 17.5)
+visible = false
+shape = SubResource("BoxShape3D_obs_wall3_header")
+
+[node name="Wall 4" type="CollisionShape3D" parent="Observation Room/Observation Room Part a/ObservationRoomCollision" unique_id=1649574285]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.05, 1.7, 14.725)
+visible = false
+shape = SubResource("BoxShape3D_obs_wall4")
+
+[node name="Wall 1 Header" type="CollisionShape3D" parent="Observation Room/Observation Room Part a/ObservationRoomCollision" unique_id=1465609110]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.45, 3.2, 14.725)
+visible = false
+shape = SubResource("BoxShape3D_obs_wall1")
+
+[node name="Threshold" type="CollisionShape3D" parent="Observation Room/Observation Room Part a/ObservationRoomCollision" unique_id=1224189115]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.45, 0, 14)
+visible = false
+shape = SubResource("BoxShape3D_storage_threshold")
+
+[node name="Observation Room Part b" type="Node3D" parent="Observation Room" unique_id=1122418341]
+script = ExtResource("room_info_script")
+status = "CRITICAL"
+anomalies_text = "NOT APPLICABLE"
+
+[node name="Room Decompose" type="Node3D" parent="Observation Room/Observation Room Part b" unique_id=2147483700]
+script = ExtResource("room_decompose_script")
+
+[node name="Observation Room Threshold 2" type="MeshInstance3D" parent="Observation Room/Observation Room Part b" unique_id=2147483110]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.45, 0, 17.5)
+mesh = SubResource("BoxMesh_obs2_threshold")
+surface_material_override/0 = ExtResource("40_floor")
+
+[node name="ObservationRoomCollision2" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483104]
+
+[node name="Threshold" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/ObservationRoomCollision2" unique_id=2147483111]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.45, 0, 17.5)
+visible = false
+shape = SubResource("BoxShape3D_obs2_threshold")
+
+[node name="Observation Room Wall 5 A" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483100]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.675, 1.7, 23.6)
+
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 5 A" unique_id=2147483530]
+mesh = SubResource("BoxMesh_obs2_wall_north_a")
+material_override = ExtResource("3_344ge")
+
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 5 A" unique_id=2147483531]
+visible = false
+shape = SubResource("BoxShape3D_obs2_wall_north_a")
+
+
+
+[node name="Observation Room Wall 5 B 1" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483381]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6150000, 1.7000000, 23.6000000)
+
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 5 B 1" unique_id=2147483800]
+mesh = SubResource("PrismMesh_wall_5_b")
+material_override = ExtResource("3_344ge")
+
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 5 B 1" unique_id=2147483801]
+visible = false
+shape = SubResource("ConvexPolygonShape3D_wall_5_b")
+
+[node name="Observation Room Wall 5 B 2" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483802]
+transform = Transform3D(-1, 0, 0, 0, -1, 0, 0, 0, 1, 6.6150000, 1.7000000, 23.6000000)
+
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 5 B 2" unique_id=2147483803]
+mesh = SubResource("PrismMesh_wall_5_b")
+material_override = ExtResource("3_344ge")
+
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 5 B 2" unique_id=2147483804]
+visible = false
+shape = SubResource("ConvexPolygonShape3D_wall_5_b")
+
+
+
+[node name="Observation Room Wall 5 C 1" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483382]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.3710000, 1.1150000, 23.6000000)
+
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 5 C 1" unique_id=2147483825]
+mesh = SubResource("PrismMesh_trap_wall_5_c")
+material_override = ExtResource("3_344ge")
+
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 5 C 1" unique_id=2147483826]
+visible = false
+shape = SubResource("ConvexPolygonShape3D_trap_wall_5_c")
+
+[node name="Observation Room Wall 5 C 2" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483827]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.1910000, 1.1150000, 23.6000000)
+
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 5 C 2" unique_id=2147483828]
+mesh = SubResource("BoxMesh_trap_wall_5_c")
+material_override = ExtResource("3_344ge")
+
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 5 C 2" unique_id=2147483829]
+visible = false
+shape = SubResource("BoxShape3D_trap_wall_5_c")
+
+[node name="Observation Room Wall 5 C 3" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483830]
+transform = Transform3D(-1, 0, 0, 0, -1, 0, 0, 0, 1, 9.3710000, 1.1150000, 23.6000000)
+
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 5 C 3" unique_id=2147483831]
+mesh = SubResource("PrismMesh_trap_wall_5_c")
+material_override = ExtResource("3_344ge")
+
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 5 C 3" unique_id=2147483832]
+visible = false
+shape = SubResource("ConvexPolygonShape3D_trap_wall_5_c")
+
+
+
+[node name="Observation Room Wall 5 D" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483383]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.19, 2.815, 23.6)
+
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 5 D" unique_id=2147483536]
+mesh = SubResource("BoxMesh_obs2_wall_north_d")
+material_override = ExtResource("3_344ge")
+
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 5 D" unique_id=2147483537]
+visible = false
+shape = SubResource("BoxShape3D_obs2_wall_north_d")
+
+
+
+[node name="Observation Room Wall 6 A" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483101]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.05, 1.7, 18.365)
+
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 6 A" unique_id=2147483538]
+mesh = SubResource("BoxMesh_obs2_wall_east_a")
+material_override = ExtResource("3_344ge")
+
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 6 A" unique_id=2147483539]
+visible = false
+shape = SubResource("BoxShape3D_obs2_wall_east_a")
+
+
+
+[node name="Observation Room Wall 6 B 1" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483387]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 12.0500000, 1.7000000, 20.4300000)
+
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 6 B 1" unique_id=2147483805]
+mesh = SubResource("PrismMesh_wall_6_b")
+material_override = ExtResource("3_344ge")
+
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 6 B 1" unique_id=2147483806]
+visible = false
+shape = SubResource("ConvexPolygonShape3D_wall_6_b")
+
+[node name="Observation Room Wall 6 B 2" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483807]
+transform = Transform3D(0, 0, 1, 0, -1, 0, 1, 0, 0, 12.0500000, 1.7000000, 20.4300000)
+
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 6 B 2" unique_id=2147483808]
+mesh = SubResource("PrismMesh_wall_6_b")
+material_override = ExtResource("3_344ge")
+
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 6 B 2" unique_id=2147483809]
+visible = false
+shape = SubResource("ConvexPolygonShape3D_wall_6_b")
+
+
+
+[node name="Observation Room Wall 6 C 1" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483388]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 12.0500000, 0.7350000, 22.1675000)
+
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 6 C 1" unique_id=2147483833]
+mesh = SubResource("PrismMesh_trap_wall_6_c")
+material_override = ExtResource("3_344ge")
+
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 6 C 1" unique_id=2147483834]
+visible = false
+shape = SubResource("ConvexPolygonShape3D_trap_wall_6_c")
+
+[node name="Observation Room Wall 6 C 2" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483835]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 12.0500000, 0.7350000, 23.1625000)
+
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 6 C 2" unique_id=2147483836]
+mesh = SubResource("BoxMesh_trap_wall_6_c")
+material_override = ExtResource("3_344ge")
+
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 6 C 2" unique_id=2147483837]
+visible = false
+shape = SubResource("BoxShape3D_trap_wall_6_c")
+
+[node name="Observation Room Wall 6 C 3" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483838]
+transform = Transform3D(0, 0, 1, 0, -1, 0, 1, 0, 0, 12.0500000, 0.7350000, 22.1675000)
+
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 6 C 3" unique_id=2147483839]
+mesh = SubResource("PrismMesh_trap_wall_6_c")
+material_override = ExtResource("3_344ge")
+
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 6 C 3" unique_id=2147483840]
+visible = false
+shape = SubResource("ConvexPolygonShape3D_trap_wall_6_c")
+
+
+
+[node name="Observation Room Wall 6 D" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483389]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.05, 2.435, 22.615)
+
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 6 D" unique_id=2147483544]
+mesh = SubResource("BoxMesh_obs2_wall_east_d")
+material_override = ExtResource("3_344ge")
+
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 6 D" unique_id=2147483545]
+visible = false
+shape = SubResource("BoxShape3D_obs2_wall_east_d")
+
+
+
+[node name="Observation Room Wall 1 Header 2 A" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483102]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.45, 3.2, 18.705)
+
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 1 Header 2 A" unique_id=2147483546]
+mesh = SubResource("BoxMesh_obs2_wall1_header_a")
+material_override = ExtResource("3_344ge")
+
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 1 Header 2 A" unique_id=2147483547]
+visible = false
+shape = SubResource("BoxShape3D_obs2_wall1_header_a")
+
+
+
+[node name="Observation Room Wall 1 Header 2 B 1" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483393]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.4500000, 3.2000000, 20.6950000)
+
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 1 Header 2 B 1" unique_id=2147483810]
+mesh = SubResource("PrismMesh_wall_1_header_2_b")
+material_override = ExtResource("3_344ge")
+
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 1 Header 2 B 1" unique_id=2147483811]
+visible = false
+shape = SubResource("ConvexPolygonShape3D_wall_1_header_2_b")
+
+[node name="Observation Room Wall 1 Header 2 B 2" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483812]
+transform = Transform3D(0, 0, 1, 0, -1, 0, 1, 0, 0, 2.4500000, 3.2000000, 20.6950000)
+
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 1 Header 2 B 2" unique_id=2147483813]
+mesh = SubResource("PrismMesh_wall_1_header_2_b")
+material_override = ExtResource("3_344ge")
+
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 1 Header 2 B 2" unique_id=2147483814]
+visible = false
+shape = SubResource("ConvexPolygonShape3D_wall_1_header_2_b")
+
+
+
+[node name="Observation Room Wall 1 Header 2 C 1" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483394]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.4500000, 3.2000000, 22.0585000)
+
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 1 Header 2 C 1" unique_id=2147483841]
+mesh = SubResource("PrismMesh_trap_wall_1_header_2_c")
+material_override = ExtResource("3_344ge")
+
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 1 Header 2 C 1" unique_id=2147483842]
+visible = false
+shape = SubResource("ConvexPolygonShape3D_trap_wall_1_header_2_c")
+
+[node name="Observation Room Wall 1 Header 2 C 2" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483843]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.4500000, 3.2000000, 23.1285000)
+
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 1 Header 2 C 2" unique_id=2147483844]
+mesh = SubResource("BoxMesh_trap_wall_1_header_2_c")
+material_override = ExtResource("3_344ge")
+
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 1 Header 2 C 2" unique_id=2147483845]
+visible = false
+shape = SubResource("BoxShape3D_trap_wall_1_header_2_c")
+
+[node name="Observation Room Wall 1 Header 2 C 3" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483846]
+transform = Transform3D(0, 0, 1, 0, -1, 0, 1, 0, 0, 2.4500000, 3.2000000, 22.0585000)
+
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 1 Header 2 C 3" unique_id=2147483847]
+mesh = SubResource("PrismMesh_trap_wall_1_header_2_c")
+material_override = ExtResource("3_344ge")
+
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 1 Header 2 C 3" unique_id=2147483848]
+visible = false
+shape = SubResource("ConvexPolygonShape3D_trap_wall_1_header_2_c")
+
+
+
+[node name="Observation Room Floor 2 A" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=1588224199]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.295, 0, 19.135)
+
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Floor 2 A" unique_id=2147483552]
+mesh = SubResource("BoxMesh_obs2_slab_a")
+surface_material_override/0 = ExtResource("40_floor")
+
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Floor 2 A" unique_id=2147483553]
+visible = false
+shape = SubResource("BoxShape3D_obs2_slab_a")
+
+
+
+[node name="Observation Room Floor 2 B 1" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483411]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 9.0550000, 0.0000000, 19.1350000)
+
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Floor 2 B 1" unique_id=2147483815]
+mesh = SubResource("PrismMesh_floor_2_b")
+surface_material_override/0 = ExtResource("40_floor")
+
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Floor 2 B 1" unique_id=2147483816]
+visible = false
+shape = SubResource("ConvexPolygonShape3D_floor_2_b")
+
+[node name="Observation Room Floor 2 B 2" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483817]
+transform = Transform3D(-1, 0, 0, 0, 0, 1, 0, 1, 0, 9.0550000, 0.0000000, 19.1350000)
+
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Floor 2 B 2" unique_id=2147483818]
+mesh = SubResource("PrismMesh_floor_2_b")
+surface_material_override/0 = ExtResource("40_floor")
+
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Floor 2 B 2" unique_id=2147483819]
+visible = false
+shape = SubResource("ConvexPolygonShape3D_floor_2_b")
+
+
+
+[node name="Observation Room Floor 2 C 1" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483412]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 4.3630000, 0.0000000, 22.1350000)
+
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Floor 2 C 1" unique_id=2147483849]
+mesh = SubResource("PrismMesh_trap_floor_2_c")
+surface_material_override/0 = ExtResource("40_floor")
+
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Floor 2 C 1" unique_id=2147483850]
+visible = false
+shape = SubResource("ConvexPolygonShape3D_trap_floor_2_c")
+
+[node name="Observation Room Floor 2 C 2" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483851]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 7.7680000, 0.0000000, 22.1350000)
+
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Floor 2 C 2" unique_id=2147483852]
+mesh = SubResource("BoxMesh_trap_floor_2_c")
+surface_material_override/0 = ExtResource("40_floor")
+
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Floor 2 C 2" unique_id=2147483853]
+visible = false
+shape = SubResource("BoxShape3D_trap_floor_2_c")
+
+[node name="Observation Room Floor 2 C 3" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483854]
+transform = Transform3D(-1, 0, 0, 0, 0, 1, 0, 1, 0, 4.3630000, 0.0000000, 22.1350000)
+
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Floor 2 C 3" unique_id=2147483855]
+mesh = SubResource("PrismMesh_trap_floor_2_c")
+surface_material_override/0 = ExtResource("40_floor")
+
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Floor 2 C 3" unique_id=2147483856]
+visible = false
+shape = SubResource("ConvexPolygonShape3D_trap_floor_2_c")
+
+
+
+[node name="Observation Room Floor 2 D" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483413]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.655, 0, 22.135)
+
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Floor 2 D" unique_id=2147483558]
+mesh = SubResource("BoxMesh_obs2_slab_d")
+surface_material_override/0 = ExtResource("40_floor")
+
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Floor 2 D" unique_id=2147483559]
+visible = false
+shape = SubResource("BoxShape3D_obs2_slab_d")
+
+
+
+[node name="Observation Room Ceiling 2 A" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483103]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.295, 3.44, 19.135)
+
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Ceiling 2 A" unique_id=2147483560]
+mesh = SubResource("BoxMesh_obs2_slab_a")
+material_override = ExtResource("36_stucco_ceiling")
+
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Ceiling 2 A" unique_id=2147483561]
+visible = false
+shape = SubResource("BoxShape3D_obs2_slab_a")
+
+
+
+[node name="Observation Room Ceiling 2 B 1" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483414]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 9.0550000, 3.4400000, 19.1350000)
+
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Ceiling 2 B 1" unique_id=2147483820]
+mesh = SubResource("PrismMesh_ceiling_2_b")
+material_override = ExtResource("36_stucco_ceiling")
+
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Ceiling 2 B 1" unique_id=2147483821]
+visible = false
+shape = SubResource("ConvexPolygonShape3D_ceiling_2_b")
+
+[node name="Observation Room Ceiling 2 B 2" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483822]
+transform = Transform3D(-1, 0, 0, 0, 0, 1, 0, 1, 0, 9.0550000, 3.4400000, 19.1350000)
+
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Ceiling 2 B 2" unique_id=2147483823]
+mesh = SubResource("PrismMesh_ceiling_2_b")
+material_override = ExtResource("36_stucco_ceiling")
+
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Ceiling 2 B 2" unique_id=2147483824]
+visible = false
+shape = SubResource("ConvexPolygonShape3D_ceiling_2_b")
+
+
+
+[node name="Observation Room Ceiling 2 C 1" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483415]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 4.3630000, 3.4400000, 22.1350000)
+
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Ceiling 2 C 1" unique_id=2147483857]
+mesh = SubResource("PrismMesh_trap_ceiling_2_c")
+material_override = ExtResource("36_stucco_ceiling")
+
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Ceiling 2 C 1" unique_id=2147483858]
+visible = false
+shape = SubResource("ConvexPolygonShape3D_trap_ceiling_2_c")
+
+[node name="Observation Room Ceiling 2 C 2" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483859]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 7.7680000, 3.4400000, 22.1350000)
+
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Ceiling 2 C 2" unique_id=2147483860]
+mesh = SubResource("BoxMesh_trap_ceiling_2_c")
+material_override = ExtResource("36_stucco_ceiling")
+
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Ceiling 2 C 2" unique_id=2147483861]
+visible = false
+shape = SubResource("BoxShape3D_trap_ceiling_2_c")
+
+[node name="Observation Room Ceiling 2 C 3" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483862]
+transform = Transform3D(-1, 0, 0, 0, 0, 1, 0, 1, 0, 4.3630000, 3.4400000, 22.1350000)
+
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Ceiling 2 C 3" unique_id=2147483863]
+mesh = SubResource("PrismMesh_trap_ceiling_2_c")
+material_override = ExtResource("36_stucco_ceiling")
+
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Ceiling 2 C 3" unique_id=2147483864]
+visible = false
+shape = SubResource("ConvexPolygonShape3D_trap_ceiling_2_c")
+
+
+
+[node name="Observation Room Ceiling 2 D" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483416]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.655, 3.44, 22.135)
+
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Ceiling 2 D" unique_id=2147483566]
+mesh = SubResource("BoxMesh_obs2_slab_d")
+material_override = ExtResource("36_stucco_ceiling")
+
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Ceiling 2 D" unique_id=2147483567]
+visible = false
+shape = SubResource("BoxShape3D_obs2_slab_d")
+
+
+
+[node name="Lab Light 1 Panel" type="MeshInstance3D" parent="Observation Room/Observation Room Part b" unique_id=2147483120]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.9, 3.38, 19.3)
+material_override = SubResource("StandardMaterial3D_storage_panel")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_storage_panel")
+
+[node name="Lab Light 1" type="OmniLight3D" parent="Observation Room/Observation Room Part b" unique_id=2147483121]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.9, 3.28, 19.3)
+light_color = Color(0.83, 0.88, 1, 1)
+light_energy = 0.85
+shadow_enabled = true
+omni_range = 5.5
+
+[node name="Lab Light 2 Panel" type="MeshInstance3D" parent="Observation Room/Observation Room Part b" unique_id=2147483122]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.6, 3.38, 19.3)
+material_override = SubResource("StandardMaterial3D_storage_panel")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_storage_panel")
+
+[node name="Lab Light 2" type="OmniLight3D" parent="Observation Room/Observation Room Part b" unique_id=2147483123]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.6, 3.28, 19.3)
+light_color = Color(0.83, 0.88, 1, 1)
+light_energy = 0.85
+shadow_enabled = true
+omni_range = 5.5
+
+[node name="Lab Light 3 Panel" type="MeshInstance3D" parent="Observation Room/Observation Room Part b" unique_id=2147483124]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.9, 3.38, 21.9)
+material_override = SubResource("StandardMaterial3D_storage_panel")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_storage_panel")
+
+[node name="Lab Light 3" type="OmniLight3D" parent="Observation Room/Observation Room Part b" unique_id=2147483125]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.9, 3.28, 21.9)
+light_color = Color(0.83, 0.88, 1, 1)
+light_energy = 0.85
+shadow_enabled = true
+omni_range = 5.5
+
+[node name="Lab Light 4 Panel" type="MeshInstance3D" parent="Observation Room/Observation Room Part b" unique_id=2147483126]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.6, 3.38, 21.9)
+material_override = SubResource("StandardMaterial3D_storage_panel")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_storage_panel")
+
+[node name="Lab Light 4" type="OmniLight3D" parent="Observation Room/Observation Room Part b" unique_id=2147483127]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.6, 3.28, 21.9)
+light_color = Color(0.83, 0.88, 1, 1)
+light_energy = 0.85
+shadow_enabled = true
+omni_range = 5.5
+
+[node name="Operating Table" type="Node3D" parent="Observation Room/Observation Room Part b" unique_id=2147483128]
+transform = Transform3D(0.9926821, 0.061147, 0.1041307, -0.0521368, 0.9948294, -0.0871557, -0.1089216, 0.0810889, 0.9907374, 7.25, 0.5, 20.6)
+metadata/weightless = true
+metadata/original_transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.25, 0.05, 20.6)
+
+[node name="Base" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Operating Table" unique_id=2147483129]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
+material_override = SubResource("StandardMaterial3D_obs_desk_steel")
+mesh = SubResource("BoxMesh_lab_table_base")
+
+[node name="Column" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Operating Table" unique_id=2147483130]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.465, 0)
+material_override = SubResource("StandardMaterial3D_obs_desk_steel")
+mesh = SubResource("BoxMesh_lab_table_column")
+
+[node name="Top" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Operating Table" unique_id=2147483131]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.83, 0)
+material_override = SubResource("StandardMaterial3D_obs_desk_steel")
+mesh = SubResource("BoxMesh_lab_table_top")
+
+[node name="Pad" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Operating Table" unique_id=2147483132]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.905, 0)
+material_override = SubResource("StandardMaterial3D_lab_pad")
+mesh = SubResource("BoxMesh_lab_table_pad")
+
+[node name="Strap 1" type="Path3D" parent="Observation Room/Observation Room Part b/Operating Table" unique_id=2147483133]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 0.94, -0.281)
+curve = SubResource("Curve3D_nwwfm")
+script = ExtResource("soft_strap_script")
+curl = 0.9
+length_scale = 1.8
+bend_heading = 30.0
+
+[node name="StrapMesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Operating Table/Strap 1" unique_id=1063024577]
+material_override = SubResource("StandardMaterial3D_v2nl5")
+mesh = SubResource("ArrayMesh_dmskm")
+
+[node name="Strap 2" type="Path3D" parent="Observation Room/Observation Room Part b/Operating Table" unique_id=2147483134]
+transform = Transform3D(0.9902681, 0, 0.1391731, 0, 1, 0, -0.1391731, 0, 0.9902681, 0, 0.94, -0.281)
+curve = SubResource("Curve3D_v2nl5")
+script = ExtResource("soft_strap_script")
+curl = 1.1
+length_scale = 1.8
+phase = 2.1
+
+[node name="StrapMesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Operating Table/Strap 2" unique_id=692743375]
+material_override = SubResource("StandardMaterial3D_xdkp6")
+mesh = SubResource("ArrayMesh_54nrm")
+
+[node name="Strap 3" type="Path3D" parent="Observation Room/Observation Room Part b/Operating Table" unique_id=2147483135]
+transform = Transform3D(0.9945219, 0, -0.1045285, 0, 1, 0, 0.1045285, 0, 0.9945219, 0.55, 0.94, -0.281)
+curve = SubResource("Curve3D_54nrm")
+script = ExtResource("soft_strap_script")
+length_scale = 1.8
+bend_heading = -30.0
+phase = 4.2
+
+[node name="StrapMesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Operating Table/Strap 3" unique_id=606513129]
+material_override = SubResource("StandardMaterial3D_55jeb")
+mesh = SubResource("ArrayMesh_gsvbx")
+
+[node name="Surgical Lamp" type="Node3D" parent="Observation Room/Observation Room Part b" unique_id=2147483136]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.25, 3.39, 20.6)
+
+[node name="Mount" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Surgical Lamp" unique_id=2147483137]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.04, 0)
+material_override = SubResource("StandardMaterial3D_door_frame")
+mesh = SubResource("BoxMesh_lab_lamp_mount")
+
+[node name="Arm" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Surgical Lamp" unique_id=2147483138]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.65, 0)
+material_override = SubResource("StandardMaterial3D_door_frame")
+mesh = SubResource("BoxMesh_lab_lamp_arm")
+
+[node name="Head" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Surgical Lamp" unique_id=2147483139]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.32, 0)
+material_override = SubResource("StandardMaterial3D_storage_panel")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_lab_lamp_head")
+
+[node name="Spot" type="SpotLight3D" parent="Observation Room/Observation Room Part b/Surgical Lamp" unique_id=2147483140]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, -1.4, 0)
+light_color = Color(0.88, 0.93, 1, 1)
+light_energy = 5.0
+shadow_enabled = true
+spot_range = 6.0
+spot_angle = 42.0
+
+[node name="Instrument Cart" type="Node3D" parent="Observation Room/Observation Room Part b" unique_id=2147483141]
+transform = Transform3D(0.987517, 0.0739228, 0.1390883, -0.069714, 0.9969564, -0.0348995, -0.1412449, 0.0247674, 0.9896648, 9.7, 0.35, 20.25)
+metadata/weightless = true
+metadata/original_transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.7, 0.05, 20.3)
+
+[node name="Body" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Instrument Cart" unique_id=2147483142]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+material_override = SubResource("StandardMaterial3D_obs_desk_steel")
+mesh = SubResource("BoxMesh_lab_cart_body")
+
+[node name="Top" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Instrument Cart" unique_id=2147483143]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.825, 0)
+material_override = SubResource("StandardMaterial3D_obs_desk_steel")
+mesh = SubResource("BoxMesh_lab_cart_top")
+
+[node name="Tray" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Instrument Cart" unique_id=2147483144]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.92, 0)
+material_override = SubResource("StandardMaterial3D_door_metal")
+mesh = SubResource("BoxMesh_lab_cart_tray")
+
+[node name="Instrument 1" type="Node3D" parent="Observation Room/Observation Room Part b/Instrument Cart" unique_id=2147483145]
+transform = Transform3D(0.8825641, 0.0180283, 0.4698463, 0.1631759, 0.9254166, -0.3420201, -0.4409696, 0.3785223, 0.8137977, -0.15, 1.18, 0.02)
+
+[node name="Handle" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Instrument Cart/Instrument 1" unique_id=2147483247]
+material_override = SubResource("StandardMaterial3D_door_metal")
+mesh = SubResource("BoxMesh_inst_handle")
+
+[node name="Blade" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Instrument Cart/Instrument 1" unique_id=2147483248]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.062, 0.001, 0)
+material_override = SubResource("StandardMaterial3D_door_metal")
+mesh = SubResource("BoxMesh_inst_blade")
+
+[node name="Instrument 2" type="Node3D" parent="Observation Room/Observation Room Part b/Instrument Cart" unique_id=2147483146]
+transform = Transform3D(0.7645812, -0.1729659, -0.6208852, 0.4082179, 0.8754261, 0.258819, 0.4987722, -0.4513446, 0.7399421, 0.02, 1.31, 0.06)
+
+[node name="Joint" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Instrument Cart/Instrument 2" unique_id=2147483250]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.055, 0, 0)
+material_override = SubResource("StandardMaterial3D_door_metal")
+mesh = SubResource("BoxMesh_inst_joint")
+
+[node name="Arm Left" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Instrument Cart/Instrument 2" unique_id=2147483251]
+transform = Transform3D(0.9975641, 0, 0.0697565, 0, 1, 0, -0.0697565, 0, 0.9975641, 0, 0, 0.0073)
+material_override = SubResource("StandardMaterial3D_door_metal")
+mesh = SubResource("BoxMesh_inst_arm")
+
+[node name="Arm Right" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Instrument Cart/Instrument 2" unique_id=2147483252]
+transform = Transform3D(0.9975641, 0, -0.0697565, 0, 1, 0, 0.0697565, 0, 0.9975641, 0, 0, -0.0073)
+material_override = SubResource("StandardMaterial3D_door_metal")
+mesh = SubResource("BoxMesh_inst_arm")
+
+[node name="Instrument 3" type="Node3D" parent="Observation Room/Observation Room Part b/Instrument Cart" unique_id=2147483147]
+transform = Transform3D(0.8913512, 0.4304179, 0.1422443, -0.2801665, 0.7697511, -0.5735764, -0.3563703, 0.471406, 0.8067073, 0.18, 1.1, -0.02)
+
+[node name="Handle" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Instrument Cart/Instrument 3" unique_id=2147483254]
+material_override = SubResource("StandardMaterial3D_door_metal")
+mesh = SubResource("BoxMesh_inst_handle")
+
+[node name="Blade" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Instrument Cart/Instrument 3" unique_id=2147483255]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.062, 0.001, 0)
+material_override = SubResource("StandardMaterial3D_door_metal")
+mesh = SubResource("BoxMesh_inst_blade")
+
+[node name="Lab Cabinet 1" type="Node3D" parent="Observation Room/Observation Room Part b" unique_id=2147483148]
+transform = Transform3D(0.998069, -0.0334825, 0.052318, 0.0348875, 0.9990484, -0.0261769, -0.0513918, 0.0279516, 0.9982873, 3.85, 0.4, 23.15)
+metadata/weightless = true
+metadata/original_transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9, 0.05, 23.3)
+
+[node name="Top" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Cabinet 1" unique_id=2147483149]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.89, 0)
+material_override = SubResource("StandardMaterial3D_obs_desk_steel")
+mesh = SubResource("BoxMesh_lab_cabinet_horizontal")
+
+[node name="Bottom" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Cabinet 1" unique_id=2147483210]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0)
+material_override = SubResource("StandardMaterial3D_obs_desk_steel")
+mesh = SubResource("BoxMesh_lab_cabinet_horizontal")
+
+[node name="Side Left" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Cabinet 1" unique_id=2147483211]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.49, 0.95, 0)
+material_override = SubResource("StandardMaterial3D_obs_desk_steel")
+mesh = SubResource("BoxMesh_lab_cabinet_side")
+
+[node name="Side Right" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Cabinet 1" unique_id=2147483212]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.49, 0.95, 0)
+material_override = SubResource("StandardMaterial3D_obs_desk_steel")
+mesh = SubResource("BoxMesh_lab_cabinet_side")
+
+[node name="Back" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Cabinet 1" unique_id=2147483213]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0.215)
+material_override = SubResource("StandardMaterial3D_obs_desk_steel")
+mesh = SubResource("BoxMesh_lab_cabinet_back")
+
+[node name="Door Left" type="Node3D" parent="Observation Room/Observation Room Part b/Lab Cabinet 1" unique_id=3150]
+transform = Transform3D(0.9702957, 0, 0.2419219, 0, 1, 0, -0.2419219, 0, 0.9702957, -0.475, 1, -0.235)
+
+[node name="Panel" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Cabinet 1/Door Left" unique_id=2147483200]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.23, 0, 0)
+material_override = SubResource("StandardMaterial3D_obs_desk_steel")
+mesh = SubResource("BoxMesh_lab_cabinet_door")
+
+[node name="Handle" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Cabinet 1/Door Left" unique_id=3152]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.425, 0, -0.02)
+material_override = SubResource("StandardMaterial3D_door_metal")
+mesh = SubResource("BoxMesh_lab_handle")
+
+[node name="Door Right" type="Node3D" parent="Observation Room/Observation Room Part b/Lab Cabinet 1" unique_id=3151]
+transform = Transform3D(0.898794, 0, -0.4383711, 0, 1, 0, 0.4383711, 0, 0.898794, 0.475, 1, -0.235)
+
+[node name="Panel" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Cabinet 1/Door Right" unique_id=2147483201]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.23, 0, 0)
+material_override = SubResource("StandardMaterial3D_obs_desk_steel")
+mesh = SubResource("BoxMesh_lab_cabinet_door")
+
+[node name="Handle" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Cabinet 1/Door Right" unique_id=3153]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.425, 0, -0.02)
+material_override = SubResource("StandardMaterial3D_door_metal")
+mesh = SubResource("BoxMesh_lab_handle")
+
+[node name="Lab Cabinet 2" type="Node3D" parent="Observation Room/Observation Room Part b" unique_id=2147483154]
+transform = Transform3D(0.9961014, 0.054032, -0.0697326, -0.052318, 0.9982873, 0.0261769, 0.0710275, -0.0224266, 0.9972222, 5.15, 0.5, 23.15)
+metadata/weightless = true
+metadata/original_transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.1, 0.05, 23.3)
+
+[node name="Top" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Cabinet 2" unique_id=2147483155]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.89, 0)
+material_override = SubResource("StandardMaterial3D_obs_desk_steel")
+mesh = SubResource("BoxMesh_lab_cabinet_horizontal")
+
+[node name="Bottom" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Cabinet 2" unique_id=2147483214]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0)
+material_override = SubResource("StandardMaterial3D_obs_desk_steel")
+mesh = SubResource("BoxMesh_lab_cabinet_horizontal")
+
+[node name="Side Left" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Cabinet 2" unique_id=2147483215]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.49, 0.95, 0)
+material_override = SubResource("StandardMaterial3D_obs_desk_steel")
+mesh = SubResource("BoxMesh_lab_cabinet_side")
+
+[node name="Side Right" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Cabinet 2" unique_id=2147483216]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.49, 0.95, 0)
+material_override = SubResource("StandardMaterial3D_obs_desk_steel")
+mesh = SubResource("BoxMesh_lab_cabinet_side")
+
+[node name="Back" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Cabinet 2" unique_id=2147483217]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0.215)
+material_override = SubResource("StandardMaterial3D_obs_desk_steel")
+mesh = SubResource("BoxMesh_lab_cabinet_back")
+
+[node name="Door Left" type="Node3D" parent="Observation Room/Observation Room Part b/Lab Cabinet 2" unique_id=3156]
+transform = Transform3D(0.8480481, 0, 0.5299193, 0, 1, 0, -0.5299193, 0, 0.8480481, -0.475, 1, -0.235)
+
+[node name="Panel" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Cabinet 2/Door Left" unique_id=2147483202]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.23, 0, 0)
+material_override = SubResource("StandardMaterial3D_obs_desk_steel")
+mesh = SubResource("BoxMesh_lab_cabinet_door")
+
+[node name="Handle" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Cabinet 2/Door Left" unique_id=3158]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.425, 0, -0.02)
+material_override = SubResource("StandardMaterial3D_door_metal")
+mesh = SubResource("BoxMesh_lab_handle")
+
+[node name="Door Right" type="Node3D" parent="Observation Room/Observation Room Part b/Lab Cabinet 2" unique_id=3157]
+transform = Transform3D(0.9876883, 0, -0.1564345, 0, 1, 0, 0.1564345, 0, 0.9876883, 0.475, 1, -0.235)
+
+[node name="Panel" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Cabinet 2/Door Right" unique_id=2147483203]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.23, 0, 0)
+material_override = SubResource("StandardMaterial3D_obs_desk_steel")
+mesh = SubResource("BoxMesh_lab_cabinet_door")
+
+[node name="Handle" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Cabinet 2/Door Right" unique_id=3159]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.425, 0, -0.02)
+material_override = SubResource("StandardMaterial3D_door_metal")
+mesh = SubResource("BoxMesh_lab_handle")
+
+[node name="Lab Shelf" type="Node3D" parent="Observation Room/Observation Room Part b" unique_id=2147483160]
+transform = Transform3D(0.9968926, 0.0366394, 0.0697326, -0.0348875, 0.9990484, -0.0261769, -0.0706253, 0.0236628, 0.9972222, 9.8, 0.35, 23.12)
+metadata/weightless = true
+metadata/original_transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.8, 0.05, 23.3)
+
+[node name="Post Left" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Shelf" unique_id=2147483161]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.95, 1.05, 0)
+material_override = SubResource("StandardMaterial3D_storage_plate_metal")
+mesh = SubResource("BoxMesh_lab_shelf_post")
+
+[node name="Post Right" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Shelf" unique_id=2147483162]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 1.05, 0)
+material_override = SubResource("StandardMaterial3D_storage_plate_metal")
+mesh = SubResource("BoxMesh_lab_shelf_post")
+
+[node name="Board 1" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Shelf" unique_id=2147483163]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+material_override = SubResource("StandardMaterial3D_storage_plate_metal")
+mesh = SubResource("BoxMesh_lab_shelf_board")
+
+[node name="Board 2" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Shelf" unique_id=2147483164]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+material_override = SubResource("StandardMaterial3D_storage_plate_metal")
+mesh = SubResource("BoxMesh_lab_shelf_board")
+
+[node name="Board 3" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Shelf" unique_id=2147483165]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+material_override = SubResource("StandardMaterial3D_storage_plate_metal")
+mesh = SubResource("BoxMesh_lab_shelf_board")
+
+[node name="Tube Rack" type="Node3D" parent="Observation Room/Observation Room Part b/Lab Shelf" unique_id=2147483262]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 0.345, 0)
+
+[node name="Base" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Shelf/Tube Rack" unique_id=2147483257]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0125, 0)
+material_override = SubResource("StandardMaterial3D_obs_desk_steel")
+mesh = SubResource("BoxMesh_lab_rack_base")
+
+[node name="Side Left" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Shelf/Tube Rack" unique_id=2147483258]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.31, 0.08, 0)
+material_override = SubResource("StandardMaterial3D_obs_desk_steel")
+mesh = SubResource("BoxMesh_lab_rack_side")
+
+[node name="Side Right" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Shelf/Tube Rack" unique_id=2147483259]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.31, 0.08, 0)
+material_override = SubResource("StandardMaterial3D_obs_desk_steel")
+mesh = SubResource("BoxMesh_lab_rack_side")
+
+[node name="Rail Front" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Shelf/Tube Rack" unique_id=2147483260]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.145, -0.105)
+material_override = SubResource("StandardMaterial3D_obs_desk_steel")
+mesh = SubResource("BoxMesh_lab_rack_rail")
+
+[node name="Rail Back" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Shelf/Tube Rack" unique_id=2147483261]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.145, 0.105)
+material_override = SubResource("StandardMaterial3D_obs_desk_steel")
+mesh = SubResource("BoxMesh_lab_rack_rail")
+
+[node name="Rack Tube 1" type="Node3D" parent="Observation Room/Observation Room Part b/Lab Shelf/Tube Rack" unique_id=2147483265]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.225, 0.05, 0)
+
+[node name="Glass" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Shelf/Tube Rack/Rack Tube 1" unique_id=2147483263]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
+material_override = SubResource("StandardMaterial3D_lab_glass")
+mesh = SubResource("CylinderMesh_lab_tube")
+
+[node name="Liquid" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Shelf/Tube Rack/Rack Tube 1" unique_id=2147483264]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+material_override = SubResource("StandardMaterial3D_lab_liquid")
+mesh = SubResource("CylinderMesh_lab_tube_liquid")
+
+[node name="Rack Tube 2" type="Node3D" parent="Observation Room/Observation Room Part b/Lab Shelf/Tube Rack" unique_id=2147483268]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
+
+[node name="Glass" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Shelf/Tube Rack/Rack Tube 2" unique_id=2147483266]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
+material_override = SubResource("StandardMaterial3D_lab_glass")
+mesh = SubResource("CylinderMesh_lab_tube")
+
+[node name="Liquid" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Shelf/Tube Rack/Rack Tube 2" unique_id=2147483267]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+material_override = SubResource("StandardMaterial3D_lab_liquid")
+mesh = SubResource("CylinderMesh_lab_tube_liquid")
+
+[node name="Rack Tube 3" type="Node3D" parent="Observation Room/Observation Room Part b/Lab Shelf/Tube Rack" unique_id=2147483271]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.225, 0.045, 0)
+
+[node name="Glass" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Shelf/Tube Rack/Rack Tube 3" unique_id=2147483269]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
+material_override = SubResource("StandardMaterial3D_lab_glass")
+mesh = SubResource("CylinderMesh_lab_tube")
+
+[node name="Liquid" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Shelf/Tube Rack/Rack Tube 3" unique_id=2147483270]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+material_override = SubResource("StandardMaterial3D_lab_liquid")
+mesh = SubResource("CylinderMesh_lab_tube_liquid")
+
+[node name="Bottle Amber 1" type="Node3D" parent="Observation Room/Observation Room Part b/Lab Shelf" unique_id=2147483275]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 0.35, 0)
+
+[node name="Body" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Shelf/Bottle Amber 1" unique_id=2147483272]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.095, 0)
+material_override = SubResource("StandardMaterial3D_lab_bottle_amber")
+mesh = SubResource("CylinderMesh_lab_bottle_body")
+
+[node name="Neck" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Shelf/Bottle Amber 1" unique_id=2147483273]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2175, 0)
+material_override = SubResource("StandardMaterial3D_lab_bottle_amber")
+mesh = SubResource("CylinderMesh_lab_bottle_neck")
+
+[node name="Cap" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Shelf/Bottle Amber 1" unique_id=2147483274]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.26, 0)
+material_override = SubResource("StandardMaterial3D_door_frame")
+mesh = SubResource("CylinderMesh_lab_bottle_cap")
+
+[node name="Bottle Green 1" type="Node3D" parent="Observation Room/Observation Room Part b/Lab Shelf" unique_id=2147483279]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 0.345, 0.04)
+
+[node name="Body" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Shelf/Bottle Green 1" unique_id=2147483276]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.095, 0)
+material_override = SubResource("StandardMaterial3D_lab_bottle_green")
+mesh = SubResource("CylinderMesh_lab_bottle_body")
+
+[node name="Neck" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Shelf/Bottle Green 1" unique_id=2147483277]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2175, 0)
+material_override = SubResource("StandardMaterial3D_lab_bottle_green")
+mesh = SubResource("CylinderMesh_lab_bottle_neck")
+
+[node name="Cap" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Shelf/Bottle Green 1" unique_id=2147483278]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.26, 0)
+material_override = SubResource("StandardMaterial3D_door_frame")
+mesh = SubResource("CylinderMesh_lab_bottle_cap")
+
+[node name="Bottle Amber 2" type="Node3D" parent="Observation Room/Observation Room Part b/Lab Shelf" unique_id=2147483283]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0.99, 0)
+
+[node name="Body" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Shelf/Bottle Amber 2" unique_id=2147483280]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.095, 0)
+material_override = SubResource("StandardMaterial3D_lab_bottle_amber")
+mesh = SubResource("CylinderMesh_lab_bottle_body")
+
+[node name="Neck" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Shelf/Bottle Amber 2" unique_id=2147483281]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2175, 0)
+material_override = SubResource("StandardMaterial3D_lab_bottle_amber")
+mesh = SubResource("CylinderMesh_lab_bottle_neck")
+
+[node name="Cap" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Shelf/Bottle Amber 2" unique_id=2147483282]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.26, 0)
+material_override = SubResource("StandardMaterial3D_door_frame")
+mesh = SubResource("CylinderMesh_lab_bottle_cap")
+
+[node name="Jar 1" type="Node3D" parent="Observation Room/Observation Room Part b/Lab Shelf" unique_id=2147483286]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0.99, 0.03)
+
+[node name="Body" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Shelf/Jar 1" unique_id=2147483284]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0625, 0)
+material_override = SubResource("StandardMaterial3D_lab_jar")
+mesh = SubResource("CylinderMesh_lab_jar_body")
+
+[node name="Lid" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Shelf/Jar 1" unique_id=2147483285]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1375, 0)
+material_override = SubResource("StandardMaterial3D_door_frame")
+mesh = SubResource("CylinderMesh_lab_jar_lid")
+
+[node name="Jar 2" type="Node3D" parent="Observation Room/Observation Room Part b/Lab Shelf" unique_id=2147483295]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 1.66, 0)
+
+[node name="Body" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Shelf/Jar 2" unique_id=2147483293]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0625, 0)
+material_override = SubResource("StandardMaterial3D_lab_jar")
+mesh = SubResource("CylinderMesh_lab_jar_body")
+
+[node name="Lid" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Shelf/Jar 2" unique_id=2147483294]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1375, 0)
+material_override = SubResource("StandardMaterial3D_door_frame")
+mesh = SubResource("CylinderMesh_lab_jar_lid")
+
+[node name="Bottle Green 2" type="Node3D" parent="Observation Room/Observation Room Part b/Lab Shelf" unique_id=2147483299]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 1.65, 0.02)
+
+[node name="Body" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Shelf/Bottle Green 2" unique_id=2147483296]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.095, 0)
+material_override = SubResource("StandardMaterial3D_lab_bottle_green")
+mesh = SubResource("CylinderMesh_lab_bottle_body")
+
+[node name="Neck" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Shelf/Bottle Green 2" unique_id=2147483297]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2175, 0)
+material_override = SubResource("StandardMaterial3D_lab_bottle_green")
+mesh = SubResource("CylinderMesh_lab_bottle_neck")
+
+[node name="Cap" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Shelf/Bottle Green 2" unique_id=2147483298]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.26, 0)
+material_override = SubResource("StandardMaterial3D_door_frame")
+mesh = SubResource("CylinderMesh_lab_bottle_cap")
+
+[node name="Jar 3" type="Node3D" parent="Observation Room/Observation Room Part b/Lab Shelf" unique_id=2147483302]
+transform = Transform3D(0.6644374, -0.6226054, 0.413383, 0.7345764, 0.6458872, -0.2079117, -0.1375519, 0.4418057, 0.8865028, 0.3, 1.9, 0)
+
+[node name="Body" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Shelf/Jar 3" unique_id=2147483300]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0625, 0)
+material_override = SubResource("StandardMaterial3D_lab_jar")
+mesh = SubResource("CylinderMesh_lab_jar_body")
+
+[node name="Lid" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Shelf/Jar 3" unique_id=2147483301]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1375, 0)
+material_override = SubResource("StandardMaterial3D_door_frame")
+mesh = SubResource("CylinderMesh_lab_jar_lid")
+
+[node name="Flask 1" type="Node3D" parent="Observation Room/Observation Room Part b/Lab Shelf" unique_id=2147483315]
+transform = Transform3D(0.9097164, -0.0391215, 0.413383, 0.1361318, 0.9686283, -0.2079117, -0.3922807, 0.2454153, 0.8865028, 0.05, 1.06, 0)
+
+[node name="Body" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Shelf/Flask 1" unique_id=2147483310]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09775, 0)
+material_override = SubResource("StandardMaterial3D_lab_glass")
+mesh = SubResource("CylinderMesh_flask_body")
+
+[node name="Neck" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Shelf/Flask 1" unique_id=2147483312]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22695, 0)
+material_override = SubResource("StandardMaterial3D_lab_glass")
+mesh = SubResource("CylinderMesh_flask_neck")
+
+[node name="Lip" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Shelf/Flask 1" unique_id=2147483313]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2652, 0)
+material_override = SubResource("StandardMaterial3D_lab_glass")
+mesh = SubResource("CylinderMesh_flask_lip")
+
+[node name="Liquid" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Shelf/Flask 1" unique_id=2147483314]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.051, 0)
+material_override = SubResource("StandardMaterial3D_lab_liquid_blue")
+mesh = SubResource("CylinderMesh_flask_liquid")
+
+[node name="Flask 2" type="Node3D" parent="Observation Room/Observation Room Part b/Lab Shelf" unique_id=2147483321]
+transform = Transform3D(0.7501806, 0.1910809, -0.6330222, -0.1029404, 0.9794129, 0.1736482, 0.653171, -0.0651039, 0.7544065, 0.4, 1.04, 0.05)
+
+[node name="Body" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Shelf/Flask 2" unique_id=2147483316]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09775, 0)
+material_override = SubResource("StandardMaterial3D_lab_glass")
+mesh = SubResource("CylinderMesh_flask_body")
+
+[node name="Neck" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Shelf/Flask 2" unique_id=2147483318]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22695, 0)
+material_override = SubResource("StandardMaterial3D_lab_glass")
+mesh = SubResource("CylinderMesh_flask_neck")
+
+[node name="Lip" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Shelf/Flask 2" unique_id=2147483319]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2652, 0)
+material_override = SubResource("StandardMaterial3D_lab_glass")
+mesh = SubResource("CylinderMesh_flask_lip")
+
+[node name="Liquid" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Shelf/Flask 2" unique_id=2147483320]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.051, 0)
+material_override = SubResource("StandardMaterial3D_lab_liquid_blue")
+mesh = SubResource("CylinderMesh_flask_liquid")
+
+[node name="Graduated Cylinder" type="Node3D" parent="Observation Room/Observation Room Part b/Lab Shelf" unique_id=2147483336]
+transform = Transform3D(0.9881496, -0.0663542, -0.1384107, 0.0520493, 0.9931589, -0.1045285, 0.1443997, 0.0960856, 0.9848433, 0.6, 1.66, 0)
+
+[node name="Base" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Shelf/Graduated Cylinder" unique_id=2147483330]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.007, 0)
+material_override = SubResource("StandardMaterial3D_lab_glass")
+mesh = SubResource("CylinderMesh_grad_base")
+
+[node name="Body" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Shelf/Graduated Cylinder" unique_id=2147483331]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.164, 0)
+material_override = SubResource("StandardMaterial3D_lab_glass")
+mesh = SubResource("CylinderMesh_grad_body")
+
+[node name="Graduation 1" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Shelf/Graduated Cylinder" unique_id=2147483332]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+material_override = SubResource("StandardMaterial3D_lab_jar")
+mesh = SubResource("CylinderMesh_grad_ring")
+
+[node name="Graduation 2" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Shelf/Graduated Cylinder" unique_id=2147483333]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0)
+material_override = SubResource("StandardMaterial3D_lab_jar")
+mesh = SubResource("CylinderMesh_grad_ring")
+
+[node name="Graduation 3" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Shelf/Graduated Cylinder" unique_id=2147483334]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+material_override = SubResource("StandardMaterial3D_lab_jar")
+mesh = SubResource("CylinderMesh_grad_ring")
+
+[node name="Graduation 4" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Shelf/Graduated Cylinder" unique_id=2147483335]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.26, 0)
+material_override = SubResource("StandardMaterial3D_lab_jar")
+mesh = SubResource("CylinderMesh_grad_ring")
+
+[node name="Graduation 5" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Shelf/Graduated Cylinder" unique_id=2147483340]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
+material_override = SubResource("StandardMaterial3D_lab_jar")
+mesh = SubResource("CylinderMesh_grad_ring")
+
+[node name="Graduation 6" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Shelf/Graduated Cylinder" unique_id=2147483341]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.11, 0)
+material_override = SubResource("StandardMaterial3D_lab_jar")
+mesh = SubResource("CylinderMesh_grad_ring")
+
+[node name="Graduation 7" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Shelf/Graduated Cylinder" unique_id=2147483342]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17, 0)
+material_override = SubResource("StandardMaterial3D_lab_jar")
+mesh = SubResource("CylinderMesh_grad_ring")
+
+[node name="Graduation 8" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Lab Shelf/Graduated Cylinder" unique_id=2147483343]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.23, 0)
+material_override = SubResource("StandardMaterial3D_lab_jar")
+mesh = SubResource("CylinderMesh_grad_ring")
+
+[node name="Floor Drain" type="MeshInstance3D" parent="Observation Room/Observation Room Part b" unique_id=2147483166]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.7, 0.056, 21.6)
+material_override = SubResource("StandardMaterial3D_door_frame")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_lab_drain")
+
+[node name="Floor Stain" type="MeshInstance3D" parent="Observation Room/Observation Room Part b" unique_id=2147483167]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0.053, 21.5)
+material_override = SubResource("StandardMaterial3D_lab_stain")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_lab_stain")
+
+[node name="Floor Stain 2" type="MeshInstance3D" parent="Observation Room/Observation Room Part b" unique_id=2147483180]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.9, 0.053, 21.1)
+material_override = SubResource("StandardMaterial3D_lab_stain")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_lab_stain_large")
+
+[node name="Floor Stain 3" type="MeshInstance3D" parent="Observation Room/Observation Room Part b" unique_id=2147483181]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.7, 0.053, 22.2)
+material_override = SubResource("StandardMaterial3D_lab_stain")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_lab_stain_mid")
+
+[node name="Floor Stain 4" type="MeshInstance3D" parent="Observation Room/Observation Room Part b" unique_id=2147483182]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.3, 0.053, 21.35)
+material_override = SubResource("StandardMaterial3D_lab_stain")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_lab_stain_small")
+
+[node name="Floor Stain 5" type="MeshInstance3D" parent="Observation Room/Observation Room Part b" unique_id=2147483183]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.1, 0.053, 22.3)
+material_override = SubResource("StandardMaterial3D_lab_stain")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_lab_stain_small")
+
+[node name="Floor Stain 6" type="MeshInstance3D" parent="Observation Room/Observation Room Part b" unique_id=2147483184]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.053, 22.4)
+material_override = SubResource("StandardMaterial3D_lab_stain")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_lab_stain_mid")
+
+[node name="Floor Stain 7" type="MeshInstance3D" parent="Observation Room/Observation Room Part b" unique_id=2147483185]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.9, 0.053, 19.8)
+material_override = SubResource("StandardMaterial3D_lab_stain")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_lab_stain_mid")
+
+[node name="Floor Stain 8" type="MeshInstance3D" parent="Observation Room/Observation Room Part b" unique_id=2147483186]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 3, 6.2, 0.053, 20.3)
+material_override = SubResource("StandardMaterial3D_lab_stain")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_lab_stain_mid")
+
+[node name="Floor Stain 9" type="MeshInstance3D" parent="Observation Room/Observation Room Part b" unique_id=2147483187]
+transform = Transform3D(2.2, 0, 0, 0, 1, 0, 0, 0, 1, 7.7, 0.053, 21.9)
+material_override = SubResource("StandardMaterial3D_lab_stain")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_lab_stain_mid")
+
+[node name="Loose Instrument 1" type="Node3D" parent="Observation Room/Observation Room Part b" unique_id=2147483190]
+transform = Transform3D(0.819152, 0.2424039, 0.5198368, 0, 0.9063078, -0.4226183, -0.5735764, 0.3461886, 0.7424039, 7.05, 1.38, 20.35)
+metadata/weightless = true
+
+[node name="Handle" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Loose Instrument 1" unique_id=2147483230]
+material_override = SubResource("StandardMaterial3D_door_metal")
+mesh = SubResource("BoxMesh_inst_handle")
+
+[node name="Blade" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Loose Instrument 1" unique_id=2147483231]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.062, 0.001, 0)
+material_override = SubResource("StandardMaterial3D_door_metal")
+mesh = SubResource("BoxMesh_inst_blade")
+
+[node name="Loose Instrument 2" type="Node3D" parent="Observation Room/Observation Room Part b" unique_id=2147483191]
+transform = Transform3D(0.439385, -0.3686878, -0.819152, 0.6427876, 0.7660444, 0, 0.6275069, -0.5265408, 0.5735764, 7.62, 1.62, 20.95)
+metadata/weightless = true
+
+[node name="Joint" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Loose Instrument 2" unique_id=2147483233]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.055, 0, 0)
+material_override = SubResource("StandardMaterial3D_door_metal")
+mesh = SubResource("BoxMesh_inst_joint")
+
+[node name="Arm Left" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Loose Instrument 2" unique_id=2147483234]
+transform = Transform3D(0.9975641, 0, 0.0697565, 0, 1, 0, -0.0697565, 0, 0.9975641, 0, 0, 0.0073)
+material_override = SubResource("StandardMaterial3D_door_metal")
+mesh = SubResource("BoxMesh_inst_arm")
+
+[node name="Arm Right" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Loose Instrument 2" unique_id=2147483235]
+transform = Transform3D(0.9975641, 0, -0.0697565, 0, 1, 0, 0.0697565, 0, 0.9975641, 0, 0, -0.0073)
+material_override = SubResource("StandardMaterial3D_door_metal")
+mesh = SubResource("BoxMesh_inst_arm")
+
+[node name="Loose Instrument 3" type="Node3D" parent="Observation Room/Observation Room Part b" unique_id=2147483192]
+transform = Transform3D(0.0871557, -0.4980973, 0.8627299, 0, 0.8660254, 0.5, -0.9961947, -0.0435779, 0.0754791, 6.72, 1.8, 20.82)
+metadata/weightless = true
+
+[node name="Handle" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Loose Instrument 3" unique_id=2147483237]
+material_override = SubResource("StandardMaterial3D_door_metal")
+mesh = SubResource("BoxMesh_inst_handle")
+
+[node name="Blade" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Loose Instrument 3" unique_id=2147483238]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.062, 0.001, 0)
+material_override = SubResource("StandardMaterial3D_door_metal")
+mesh = SubResource("BoxMesh_inst_blade")
+
+[node name="Loose Instrument 4" type="Node3D" parent="Observation Room/Observation Room Part b" unique_id=2147483193]
+transform = Transform3D(0.6287412, 0.7493045, 0.2079117, -0.7660444, 0.6427876, 0, -0.1336431, -0.1592696, 0.9781476, 7.9, 1.22, 20.42)
+metadata/weightless = true
+
+[node name="Handle" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Loose Instrument 4" unique_id=2147483240]
+material_override = SubResource("StandardMaterial3D_door_metal")
+mesh = SubResource("BoxMesh_inst_handle")
+
+[node name="Blade" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Loose Instrument 4" unique_id=2147483241]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.062, 0.001, 0)
+material_override = SubResource("StandardMaterial3D_door_metal")
+mesh = SubResource("BoxMesh_inst_blade")
+
+[node name="Loose Instrument 5" type="Node3D" parent="Observation Room/Observation Room Part b" unique_id=2147483194]
+transform = Transform3D(-0.5, 0.6123724, 0.6123724, 0, 0.7071068, -0.7071068, -0.8660254, -0.3535534, -0.3535534, 7.28, 1.95, 20.2)
+metadata/weightless = true
+
+[node name="Joint" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Loose Instrument 5" unique_id=2147483243]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.055, 0, 0)
+material_override = SubResource("StandardMaterial3D_door_metal")
+mesh = SubResource("BoxMesh_inst_joint")
+
+[node name="Arm Left" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Loose Instrument 5" unique_id=2147483244]
+transform = Transform3D(0.9975641, 0, 0.0697565, 0, 1, 0, -0.0697565, 0, 0.9975641, 0, 0, 0.0073)
+material_override = SubResource("StandardMaterial3D_door_metal")
+mesh = SubResource("BoxMesh_inst_arm")
+
+[node name="Arm Right" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Loose Instrument 5" unique_id=2147483245]
+transform = Transform3D(0.9975641, 0, -0.0697565, 0, 1, 0, 0.0697565, 0, 0.9975641, 0, 0, -0.0073)
+material_override = SubResource("StandardMaterial3D_door_metal")
+mesh = SubResource("BoxMesh_inst_arm")
+
+[node name="Weightless Drift" type="Node3D" parent="Observation Room/Observation Room Part b" unique_id=2147483195]
+script = ExtResource("weightless_script")
+
+[node name="LabCollision" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483168]
+
+[node name="Table" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/LabCollision" unique_id=2147483169]
+transform = Transform3D(0.9926821, 0.061147, 0.1041307, -0.0521368, 0.9948294, -0.0871557, -0.1089216, 0.0810889, 0.9907374, 7.2802677, 0.9924406, 20.640139)
+visible = false
+shape = SubResource("BoxShape3D_lab_table")
+metadata/original_transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.25, 0.545, 20.6)
+
+[node name="Cabinet 1" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/LabCollision" unique_id=2147483170]
+transform = Transform3D(0.998069, -0.0334825, 0.052318, 0.0348875, 0.9990484, -0.0261769, -0.0513918, 0.0279516, 0.9982873, 3.8181915, 1.349096, 23.176554)
+visible = false
+shape = SubResource("BoxShape3D_lab_cabinet")
+metadata/original_transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9, 1, 23.3)
+
+[node name="Cabinet 2" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/LabCollision" unique_id=2147483171]
+transform = Transform3D(0.9961014, 0.054032, -0.0697326, -0.052318, 0.9982873, 0.0261769, 0.0710275, -0.0224266, 0.9972222, 5.20133, 1.448373, 23.128695)
+visible = false
+shape = SubResource("BoxShape3D_lab_cabinet")
+metadata/original_transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.1, 1, 23.3)
+
+[node name="Cart" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/LabCollision" unique_id=2147483172]
+transform = Transform3D(0.987517, 0.0739228, 0.1390883, -0.069714, 0.9969564, -0.0348995, -0.1412449, 0.0247674, 0.9896648, 9.733265, 0.7986304, 20.261145)
+visible = false
+shape = SubResource("BoxShape3D_lab_cart")
+metadata/original_transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.7, 0.5, 20.3)
+
+[node name="Shelf" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/LabCollision" unique_id=2147483173]
+transform = Transform3D(0.9968926, 0.0366394, 0.0697326, -0.0348875, 0.9990484, -0.0261769, -0.0706253, 0.0236628, 0.9972222, 9.838471, 1.3990008, 23.144846)
+visible = false
+shape = SubResource("BoxShape3D_lab_shelf")
+metadata/original_transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.8, 1.1, 23.3)
+
 [node name="WorldState" type="Node" parent="." unique_id=197509103]
 script = ExtResource("32_world_state")
 
 [node name="PauseMenu" parent="." unique_id=907900229 instance=ExtResource("31_pause")]
 
-[connection signal="easter_voice_started" from="Character" to="Initial Room/Door/Door Common/DoorPivot/Hanging Sign" method="on_easter_voice_started"]
+[connection signal="easter_voice_started" from="Character" to="Initial Room/Door/Initial Room Door Assembly/DoorPivot/Hanging Sign" method="on_easter_voice_started"]
 [connection signal="prompt_text_changed" from="Character" to="HUD" method="_on_prompt_text_changed"]
-[connection signal="respawned" from="Character" to="Initial Room/Door/Door Common/DoorPivot/HandleHit" method="reset_door"]
+[connection signal="respawned" from="Character" to="Initial Room/Door/Initial Room Door Assembly/DoorPivot/HandleHit" method="reset_door"]
 [connection signal="subtitle_changed" from="Character" to="HUD" method="_on_subtitle_changed"]

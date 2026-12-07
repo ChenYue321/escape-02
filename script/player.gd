@@ -134,7 +134,6 @@ var _seat_tween: Tween = null
 var _prompt_text: String = "[E]"
 
 ## 坐上凳子后弹出的起身提示
-const STAND_HINT := "Press [shift] to stand up"
 ## 当前屏幕上的字幕，用来判断能不能安全清掉
 var _current_subtitle: String = ""
 
@@ -343,6 +342,15 @@ func flash_subtitle(text: String, duration: float) -> void:
 	_flash_subtitle(text, duration)
 
 
+## 当前绑定下的起身提示；crouch 键改了以后提示跟着变
+func _stand_hint() -> String:
+	var settings := get_node_or_null("/root/Settings")
+	var key := "Shift"
+	if settings != null and settings.has_method("action_label"):
+		key = str(settings.call("action_label", "crouch"))
+	return "Press [%s] to stand up" % key
+
+
 ## 清掉当前字幕（离开屏幕时用）
 func clear_subtitle() -> void:
 	_set_subtitle("")
@@ -362,7 +370,7 @@ func sit_down(seat: Node3D, eye_height: float) -> void:
 
 	# 等视角移动完成，再像旁白一样提示怎么起身
 	await _seat_tween.finished
-	_flash_subtitle(STAND_HINT, 5.0)
+	_flash_subtitle(_stand_hint(), 5.0)
 
 
 ## 起身：平滑回到坐下前的位置和朝向
@@ -371,7 +379,7 @@ func stand_up() -> void:
 		return
 	_seated = false
 	_seat = null
-	if _current_subtitle == STAND_HINT:
+	if _current_subtitle == _stand_hint():
 		_set_subtitle("")
 	_glide_to(_saved_position, _saved_rotation_y, 0.35)
 
@@ -544,12 +552,10 @@ func _prompt_for(target: Node) -> String:
 ## 提示里显示玩家当前绑定的交互键，而不是写死 E
 func _interact_key_label() -> String:
 	var settings := get_node_or_null("/root/Settings")
-	if settings != null and settings.has_method("keycode_for"):
-		var code := int(settings.call("keycode_for", "interact"))
-		if code != 0:
-			var text := OS.get_keycode_string(code)
-			if not text.is_empty():
-				return text
+	if settings != null and settings.has_method("action_label"):
+		var text := str(settings.call("action_label", "interact")).strip_edges()
+		if not text.is_empty():
+			return text
 	return "E"
 
 
