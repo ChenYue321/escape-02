@@ -7,6 +7,13 @@ extends Node3D
 ## 字体已经放大到屏幕能容纳的极限：行距比字体自身行高略紧，但字形不会互相压住。
 
 const BASE_SWEEP_SPEED := 0.85
+## 换房间时的“扫描”动画：1 秒内扫描线先加速到 10 倍再回到原速，结果在结束时才显示
+const SCAN_DURATION := 1.0
+const SCAN_PEAK_MULT := 10.0
+## 扫描结束后逐字显示的总时长
+const TYPE_DURATION := 0.3
+## 扫描过程中左上角光标的闪烁周期（秒）
+const CURSOR_BLINK := 0.4
 ## 危险状态的扫描线倍速与渐变时长
 const CRITICAL_SPEED_MULT := 20.0
 const CRITICAL_RAMP := 2.5
@@ -38,6 +45,16 @@ const MAX_LINES := 6
 var _line_labels: Array[Label3D] = []
 ## 每一行属于哪一组（0 位置 / 1 状态 / 2 异常数量），用来分配不同亮度的红
 var _row_of_line := PackedInt32Array()
+## 正在“扫描加载”：-1 表示空闲，否则是已进行的秒数
+var _scan_time := -1.0
+var _pending_room: Node3D
+## 扫描结束后逐字显示
+var _typing := false
+var _type_time := 0.0
+var _full_texts: Array[String] = []
+## 扫描过程中左上角的闪烁光标
+var _cursor: MeshInstance3D
+var _cursor_blink := 0.0
 var _critical_active := false
 var _critical_t := 0.0
 var _display_mat: StandardMaterial3D
@@ -52,6 +69,7 @@ func _ready() -> void:
 		_display_mat = (_screen.material_override as StandardMaterial3D).duplicate() as StandardMaterial3D
 		_screen.material_override = _display_mat
 		_display_mat_base = _display_mat.albedo_color
+	_make_cursor()
 	_line_labels = [_location_label, _status_label, _anomalies_label]
 	while _line_labels.size() < MAX_LINES:
 		var extra := _location_label.duplicate() as Label3D
@@ -71,7 +89,28 @@ func _process(delta: float) -> void:
 	if not is_equal_approx(_critical_t, target):
 		_critical_t = move_toward(_critical_t, target, delta / CRITICAL_RAMP)
 		_apply_critical()
-	var speed_mult := 1.0 + (CRITICAL_SPEED_MULT - 1.0) * _critical_t
+	var scan_mult := 1.0
+	if _scan_time >= 0.0:
+		_scan_time += delta
+		var scan_t := clampf(_scan_time / SCAN_DURATION, 0.0, 1.0)
+		scan_mult = 1.0 + (SCAN_PEAK_MULT - 1.0) * sin(PI * scan_t)
+		# 扫描过程中左上角光标闪烁
+		_cursor_blink += delta
+		if _cursor != null:
+			_cursor.visible = fmod(_cursor_blink, CURSOR_BLINK) < CURSOR_BLINK * 0.5
+		if _scan_time >= SCAN_DURATION:
+			_scan_time = -1.0
+			if _cursor != null:
+				_cursor.visible = false
+			_apply_room(_pending_room)
+
+	if _typing:
+		_type_time += delta
+		var type_t := clampf(_type_time / TYPE_DURATION, 0.0, 1.0)
+		_update_typed(type_t)
+		if type_t >= 1.0:
+			_typing = false
+	var speed_mult := (1.0 + (CRITICAL_SPEED_MULT - 1.0) * _critical_t) * scan_mult
 	_sweep_angle = wrapf(_sweep_angle + delta * BASE_SWEEP_SPEED * speed_mult, 0.0, TAU)
 	if _sweep_material != null:
 		_sweep_material.set_shader_parameter("sweep_angle", _sweep_angle)
@@ -79,6 +118,15 @@ func _process(delta: float) -> void:
 
 ## 把房间属性实时写到小屏上；房间变化时由 held_scanner 调用。
 func set_room_info(room: Node3D) -> void:
+	# 进入新房间：先清空矩形屏，扫描动画结束后再逐字显示
+	_typing = false
+	_pending_room = room
+	_scan_time = 0.0
+	_clear_display()
+
+
+## 把房间属性立刻写到小屏上（不经过扫描动画）
+func _apply_room(room: Node3D) -> void:
 	if room == null:
 		_show_rows(_wrap("LOCATION: UNKNOWN"), _wrap("STATUS: —"), _wrap("NO. OF ANOMALIES: —"))
 		return
@@ -115,14 +163,19 @@ func _show_rows(location_rows: PackedStringArray, status_rows: PackedStringArray
 			z += LINE_PITCH
 		z += LINE_GROUP_GAP
 
+	_full_texts.clear()
 	for i in _line_labels.size():
 		var label := _line_labels[i]
 		if i < lines.size():
-			label.text = lines[i]
+			label.text = ""
 			label.position = Vector3(SCREEN_LEFT_X, label.position.y, zs[i])
-			label.visible = true
+			label.visible = false
+			_full_texts.append(lines[i])
 		else:
 			label.visible = false
+			_full_texts.append("")
+	_typing = true
+	_type_time = 0.0
 
 
 func _line_count(rows: Array) -> int:
@@ -201,9 +254,55 @@ func _apply_critical() -> void:
 		_display_mat.emission_enabled = _critical_t > 0.01
 		_display_mat.emission = Color(0.75, 0.08, 0.05)
 		_display_mat.emission_energy_multiplier = 0.35 * _critical_t
+	if _cursor != null and _cursor.material_override is StandardMaterial3D:
+		var cursor_mat := _cursor.material_override as StandardMaterial3D
+		var cursor_color := LABEL_NORMAL.lerp(RED_BRIGHT, _critical_t)
+		cursor_mat.albedo_color = cursor_color
+		cursor_mat.emission = cursor_color
 	var reds := [RED_BRIGHT, RED_MID, RED_DIM]
 	for i in _line_labels.size():
 		var row := 0
 		if i < _row_of_line.size():
 			row = _row_of_line[i]
 		_line_labels[i].modulate = LABEL_NORMAL.lerp(reds[clampi(row, 0, 2)], _critical_t)
+
+
+## 扫描加载时清空小屏文字
+func _clear_display() -> void:
+	for label in _line_labels:
+		label.text = ""
+		label.visible = false
+
+
+## 扫描过程中显示在矩形屏左上角的闪烁光标
+func _make_cursor() -> void:
+	_cursor = MeshInstance3D.new()
+	_cursor.name = "ScanCursor"
+	var box := BoxMesh.new()
+	box.size = Vector3(0.0018, 0.0005, 0.0048)
+	_cursor.mesh = box
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = LABEL_NORMAL
+	mat.emission_enabled = true
+	mat.emission = LABEL_NORMAL
+	mat.emission_energy_multiplier = 1.6
+	_cursor.material_override = mat
+	_cursor.position = Vector3(SCREEN_LEFT_X + 0.0038, 0.0273, SCREEN_TOP_Z + 0.0047)
+	_cursor.visible = false
+	add_child(_cursor)
+
+
+## 打字机：按总字符数在 TYPE_DURATION 内逐字显示
+func _update_typed(progress: float) -> void:
+	var total := 0
+	for text in _full_texts:
+		total += text.length()
+	var budget := int(round(float(total) * progress))
+	var consumed := 0
+	for i in range(_line_labels.size()):
+		var full: String = _full_texts[i] if i < _full_texts.size() else ""
+		var shown := clampi(budget - consumed, 0, full.length())
+		_line_labels[i].text = full.substr(0, shown)
+		_line_labels[i].visible = shown > 0
+		consumed += full.length()

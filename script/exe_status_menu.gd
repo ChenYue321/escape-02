@@ -1,42 +1,33 @@
 extends Control
 
-## EXECUTABLES 行左侧的三角 + STATUS 下拉菜单。
-## 这个组件不绑定任何具体 exe：exe_name 由 FacilityUI 传入，
-## 状态变化通过信号交回 FacilityUI 处理；新 exe 直接复用同一个场景。
+## EXECUTABLES 行左侧的三角 + 下拉菜单。
+## 下拉沿用旧 STATUS 的排版：左边一列绿色标签，右边是按钮；只是按钮换成
+## SYNC WITH SCANNER（原来的 STABLE / ANOMALOUS / CRITICAL 和 EXIT 已移除）。
+## `set_sync_rows()` 可以放任意多行；Observation Room 就是 PART A / PART B 两行。
 
-signal status_selected(exe_name: String, status: String)
-signal sync_requested(exe_name: String)
-signal sync_cancelled(exe_name: String)
+signal sync_requested(exe_name: String, target: String)
 
 const BorderedHoverButton := preload("res://script/bordered_hover_button.gd")
 const BACKGROUND := Color(0.0275, 0.0627, 0.0353, 1.0)
 const TEXT_COLOR := Color(0.514, 0.851, 0.584, 1.0)
-const STABLE_COLOR := Color(0.62, 0.88, 0.62, 1.0)
-const ANOMALOUS_COLOR := Color(0.96, 0.74, 0.32, 1.0)
-const CRITICAL_COLOR := Color(0.92, 0.28, 0.25, 1.0)
 const WHITE := Color(0.92, 0.95, 0.94, 1.0)
 
-const STATUSES := ["STABLE", "ANOMALOUS", "CRITICAL"]
 const TRIANGLE_RECT := Rect2(0.0, 11.0, 22.0, 22.0)
 const DROPDOWN_Y := 58.0
-const BUTTON_WIDTH := 212.0
 const BUTTON_HEIGHT := 36.0
-const BUTTON_X := [342.0, 566.0, 790.0]
-const SYNC_WIDTH := 540.0
-const EXIT_WIDTH := 108.0
-const BUTTON_GAP := 12.0
+const ROW_PITCH := 46.0
+## 标签列宽度（按钮从 BUTTON_X 开始，和旧 STATUS 排版一致）
+const BUTTON_X := 342.0
+const EDGE_INSET := 10.0
 
 var exe_name: String = ""
 
-var _status: String = ""
 var _expanded: bool = false
-## ANOMALOUS 的 SYNC 子视图；EXIT 只退出子视图，不改状态。
-var _sync_view: bool = false
 var _triangle_color: Color = TEXT_COLOR
 var _dropdown: Control
-var _buttons: Array[Button] = []
-var _sync_button: Button
-var _exit_button: Button
+var _sync_buttons: Array[Button] = []
+## 每行：{ "label": 左侧绿色标签（可空）, "text": 按钮文字 }
+var _rows: Array = [{"label": "", "text": "SYNC WITH SCANNER"}]
 
 
 func _ready() -> void:
@@ -49,21 +40,18 @@ func configure(name: String) -> void:
 	exe_name = name
 
 
-func set_status(status: String) -> void:
-	var previous := _status
-	# 旧存档写过 SAFE；读档时静默迁移到 STABLE，避免状态被清空。
-	if status == "SAFE":
-		status = "STABLE"
-	_status = status if status in STATUSES else ""
-	if _status == "ANOMALOUS" and previous != "ANOMALOUS":
-		_sync_view = true
-	elif _status != "ANOMALOUS":
-		_sync_view = false
-	_refresh()
+## 设置下拉里的行（每行左边绿色标签 + 右边 SYNC 按钮）
+func set_sync_rows(rows: Array) -> void:
+	if rows.is_empty():
+		return
+	_rows = rows
+	if _dropdown != null:
+		_rebuild()
 
 
-func get_status() -> String:
-	return _status
+## 下拉展开时占用的高度，FacilityUI 用它给下面的行让位
+func dropdown_height() -> float:
+	return maxf(float(_rows.size()) * ROW_PITCH - 4.0, 0.0)
 
 
 func set_expanded(expanded: bool) -> void:
@@ -90,24 +78,12 @@ func handle_click(pos: Vector2) -> bool:
 		return true
 	if not _expanded:
 		return false
-
-	if _sync_view:
-		if _sync_button != null and _sync_button.get_global_rect().has_point(pos):
-			sync_requested.emit(exe_name)
-			return true
-		if _exit_button != null and _exit_button.get_global_rect().has_point(pos):
-			_sync_view = false
-			_status = ""
-			_refresh()
-			sync_cancelled.emit(exe_name)
-			return true
-		return false
-
-	for i in range(_buttons.size()):
-		if _buttons[i].get_global_rect().has_point(pos):
-			_sync_view = STATUSES[i] == "ANOMALOUS"
-			_refresh()
-			status_selected.emit(exe_name, STATUSES[i])
+	for i in range(_sync_buttons.size()):
+		if _sync_buttons[i].get_global_rect().has_point(pos):
+			var target := str(_rows[i].get("label", ""))
+			if target == "":
+				target = str(_rows[i].get("text", ""))
+			sync_requested.emit(exe_name, target)
 			return true
 	return false
 
@@ -116,85 +92,54 @@ func _build() -> void:
 	_dropdown = Control.new()
 	_dropdown.name = "Dropdown"
 	_dropdown.position = Vector2(0.0, DROPDOWN_Y)
-	_dropdown.size = Vector2(size.x, 52.0)
+	_dropdown.size = Vector2(size.x, dropdown_height())
 	_dropdown.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_dropdown)
+	_rebuild()
+	_dropdown.visible = false
 
-	var status_label := Label.new()
-	status_label.text = "STATUS"
-	status_label.position = Vector2(10.0, 0.0)
-	status_label.size = Vector2(300.0, BUTTON_HEIGHT)
-	status_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	status_label.add_theme_font_size_override("font_size", 28)
-	status_label.add_theme_color_override("font_color", TEXT_COLOR)
-	_dropdown.add_child(status_label)
 
-	for i in range(STATUSES.size()):
+func _rebuild() -> void:
+	if _dropdown == null:
+		return
+	for child in _dropdown.get_children():
+		child.queue_free()
+	_sync_buttons.clear()
+
+	for i in range(_rows.size()):
+		var y := float(i) * ROW_PITCH
+		var label_text := str(_rows[i].get("label", ""))
+		if label_text != "":
+			var label := Label.new()
+			label.text = label_text
+			label.position = Vector2(EDGE_INSET, y)
+			label.size = Vector2(BUTTON_X - EDGE_INSET * 2.0, BUTTON_HEIGHT)
+			label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			label.add_theme_font_size_override("font_size", 28)
+			label.add_theme_color_override("font_color", TEXT_COLOR)
+			_dropdown.add_child(label)
+
+		var left := BUTTON_X if label_text != "" else EDGE_INSET
 		var button: Button = BorderedHoverButton.new()
-		button.text = STATUSES[i]
-		button.position = Vector2(BUTTON_X[i], 0.0)
-		button.size = Vector2(BUTTON_WIDTH, BUTTON_HEIGHT)
+		button.text = str(_rows[i].get("text", "SYNC WITH SCANNER"))
+		button.position = Vector2(left, y)
+		button.size = Vector2(maxf(size.x - left - EDGE_INSET, 200.0), BUTTON_HEIGHT)
 		button.focus_mode = Control.FOCUS_NONE
 		button.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		button.add_theme_font_size_override("font_size", 24)
-		button.call("configure", BACKGROUND, _status_color(STATUSES[i]), 1)
+		button.add_theme_font_size_override("font_size", 26)
+		# 平时黑底白字，悬停时反色成白底黑字
+		button.call("configure", BACKGROUND, WHITE, 2)
 		_dropdown.add_child(button)
-		_buttons.append(button)
+		_sync_buttons.append(button)
 
-	_sync_button = BorderedHoverButton.new()
-	_sync_button.text = "SYNC WITH SCANNER"
-	_sync_button.position = Vector2(BUTTON_X[0], -2.0)
-	_sync_button.size = Vector2(SYNC_WIDTH, 42.0)
-	_sync_button.focus_mode = Control.FOCUS_NONE
-	_sync_button.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_sync_button.add_theme_font_size_override("font_size", 24)
-	_sync_button.call("configure", BACKGROUND, WHITE, 2)
-	_dropdown.add_child(_sync_button)
-
-	_exit_button = BorderedHoverButton.new()
-	_exit_button.text = "EXIT"
-	_exit_button.position = Vector2(
-		BUTTON_X[0] + SYNC_WIDTH + BUTTON_GAP, -2.0
-	)
-	_exit_button.size = Vector2(EXIT_WIDTH, 42.0)
-	_exit_button.focus_mode = Control.FOCUS_NONE
-	_exit_button.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_exit_button.add_theme_font_size_override("font_size", 24)
-	_exit_button.call("configure", BACKGROUND, WHITE, 2)
-	_dropdown.add_child(_exit_button)
-
-	_dropdown.visible = false
+	_dropdown.size = Vector2(size.x, dropdown_height())
 
 
 func _refresh() -> void:
 	if _dropdown == null:
 		return
 	_dropdown.visible = _expanded
-	for i in range(_buttons.size()):
-		var active: bool = _status == STATUSES[i]
-		_buttons[i].visible = _expanded and not _sync_view
-		_apply_button(i, active)
-	if _sync_button != null:
-		_sync_button.visible = _expanded and _sync_view
-	if _exit_button != null:
-		_exit_button.visible = _expanded and _sync_view
 	queue_redraw()
-
-
-func _apply_button(index: int, active: bool) -> void:
-	_buttons[index].call("set_active", active)
-
-
-func _status_color(status: String) -> Color:
-	match status:
-		"STABLE":
-			return STABLE_COLOR
-		"ANOMALOUS":
-			return ANOMALOUS_COLOR
-		"CRITICAL":
-			return CRITICAL_COLOR
-		_:
-			return TEXT_COLOR
 
 
 func _draw() -> void:

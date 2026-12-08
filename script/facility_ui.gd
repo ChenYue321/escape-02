@@ -93,7 +93,6 @@ var _records: Array[String] = []
 var _started_executables: Dictionary = {}
 ## 主页面 EXECUTABLES 的显示顺序：按首次点击/启动的顺序记录
 var _executable_order: Array[String] = []
-var _exe_status: Dictionary = {}
 var _exe_status_menus: Dictionary = {}
 var _exe_enable_handlers: Dictionary = {}
 var _storage_status_menu: Control
@@ -349,7 +348,6 @@ func capture_save() -> Dictionary:
 		"observation_row_revealed": _observation_row_revealed,
 		"started_executables": _started_executables.keys(),
 		"executable_order": _executable_order.duplicate(),
-		"exe_status": _exe_status.duplicate(),
 		"object_count": _object_count,
 		"records": _records.duplicate(),
 	}
@@ -370,16 +368,6 @@ func apply_save(data: Dictionary) -> void:
 		var name := str(exe_name)
 		if not _executable_order.has(name):
 			_executable_order.append(name)
-
-	_exe_status.clear()
-	var saved_status = data.get("exe_status", {})
-	if saved_status is Dictionary:
-		for exe_name in saved_status:
-			var value := str(saved_status[exe_name])
-			# 兼容旧存档里的 SAFE
-			if value == "SAFE":
-				value = "STABLE"
-			_exe_status[str(exe_name)] = value
 
 	_corridor_operating = bool(data.get("corridor_operating", false))
 	_storage_operating = bool(data.get("storage_operating", false)) and _corridor_operating
@@ -406,9 +394,6 @@ func apply_save(data: Dictionary) -> void:
 	_refresh_file_rows()
 	_refresh_main_rows()
 	_sync_main_actions()
-	for exe_name in _exe_status_menus:
-		var menu: Control = _exe_status_menus[exe_name]
-		menu.call("set_status", String(_exe_status.get(exe_name, "")))
 	_update_object_count()
 	_refresh_records_ui()
 
@@ -492,6 +477,11 @@ func _setup_exe_status_menus() -> void:
 		"observation_room.exe", Vector2(70.0, 604.0), Vector2(1012.0, 110.0)
 	)
 	if _observation_status_menu != null:
+		_observation_status_menu.call("set_sync_rows", [
+			{"label": "PART A", "text": "SYNC WITH SCANNER"},
+			{"label": "PART B", "text": "SYNC WITH SCANNER"},
+		])
+	if _observation_status_menu != null:
 		_observation_status_menu.visible = false
 
 
@@ -505,47 +495,14 @@ func _create_exe_status_menu(exe_name: String, pos: Vector2, menu_size: Vector2)
 	else:
 		_content.add_child(menu)
 	menu.call("configure", exe_name)
-	menu.connect("status_selected", _on_exe_status_selected)
 	menu.connect("sync_requested", _on_exe_sync_requested)
-	menu.connect("sync_cancelled", _on_exe_sync_cancelled)
 	_exe_status_menus[exe_name] = menu
 	return menu
 
 
-func _on_exe_status_selected(exe_name: String, status: String) -> void:
-	_exe_status[exe_name] = status
-	var menu: Control = _exe_status_menus.get(exe_name)
-	if menu != null:
-		menu.call("set_status", status)
-
-	var handler: Variant = _exe_enable_handlers.get(exe_name)
-	if status == "STABLE":
-		if handler is Callable:
-			handler.call(true)
-		if menu != null:
-			menu.call("set_expanded", false)
-	elif status == "CRITICAL":
-		if handler is Callable:
-			handler.call(false)
-		if menu != null:
-			menu.call("set_expanded", false)
-
-
-func _on_exe_sync_requested(_exe_name: String) -> void:
-	# 扫描仪还没做；先保留按钮和信号，后续在这里接。
-	pass
-
-
-func _on_exe_sync_cancelled(exe_name: String) -> void:
-	# EXIT 取消 ANOMALOUS：状态清空，三个按钮恢复且都不选中。
-	_set_exe_status_display(exe_name, "")
-
-
-func _set_exe_status_display(exe_name: String, status: String) -> void:
-	_exe_status[exe_name] = status
-	var menu: Control = _exe_status_menus.get(exe_name)
-	if menu != null:
-		menu.call("set_status", status)
+func _on_exe_sync_requested(_exe_name: String, target: String) -> void:
+	# 扫描仪联动的实际效果待定；先保留按钮和信号，后续在这里接。
+	print("[sync] ", _exe_name, " -> ", target)
 
 
 ## storage_room.exe 的 enable handler。future exe 用同样方式注册。
@@ -872,7 +829,7 @@ func _layout_main_rows(wanted: Array[String]) -> void:
 			"storage_room.exe": menu = _storage_status_menu
 			"observation_room.exe": menu = _observation_status_menu
 		if menu != null and menu.visible and bool(menu.call("is_expanded")):
-			offset += STATUS_MENU_EXTRA
+			offset += float(menu.call("dropdown_height"))
 
 	_executables_list.custom_minimum_size = Vector2(1012.0, maxf(offset, 1.0))
 	var max_scroll := maxf(_executables_list.custom_minimum_size.y - _executables_scroll.size.y, 0.0)
@@ -1016,13 +973,6 @@ func _start_main_action(storage: bool) -> void:
 				return
 			_storage_operating = true
 			_apply_storage_room_state(true)
-		# 如果玩家已经用 STATUS 菜单标过 STABLE/CRITICAL，手动 ENABLE/DISABLE
-		# 时同步显示，避免状态和实际开关打架；ANOMALOUS 不覆盖。
-		var current_status := String(_exe_status.get("storage_room.exe", ""))
-		if current_status == "STABLE" or current_status == "CRITICAL":
-			_set_exe_status_display(
-				"storage_room.exe", "STABLE" if _storage_operating else "CRITICAL"
-			)
 		_append_record(exe_name, event_text)
 		_storage_action_loading = true
 		await _animate_dots(_storage_main_action_label, next_text)
@@ -1074,11 +1024,6 @@ func _start_observation_main_action() -> void:
 			return
 		_observation_operating = true
 		_apply_observation_room_state(true)
-	var current_status := String(_exe_status.get("observation_room.exe", ""))
-	if current_status == "STABLE" or current_status == "CRITICAL":
-		_set_exe_status_display(
-			"observation_room.exe", "STABLE" if _observation_operating else "CRITICAL"
-		)
 	_append_record(exe_name, event_text)
 	_observation_action_loading = true
 	await _animate_dots(_observation_main_action_label, next_text)
