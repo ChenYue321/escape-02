@@ -11,3 +11,7 @@
 
 # macOS
 .DS_Store
+
+# 本机运行态 / 本地记录（不属于作品，勿入库）
+.agents/
+.dsh-meow/
