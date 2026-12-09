@@ -343,6 +343,39 @@ offset_bottom = 532.0
 mouse_filter = 2
 color = Color(0.271, 0.659, 0.353, 0.22)
 
+
+[node name="InitialMainFileHover" type="ColorRect" parent="FacilityUI/Content"]
+visible = false
+layout_mode = 0
+offset_left = 70.0
+offset_top = 476.0
+offset_right = 1082.0
+offset_bottom = 518.0
+mouse_filter = 2
+color = Color(0.271, 0.659, 0.353, 1)
+
+[node name="InitialMainFileName" type="Label" parent="FacilityUI/Content"]
+visible = false
+layout_mode = 0
+offset_left = 34.0
+offset_top = 544.0
+offset_right = 800.0
+offset_bottom = 580.0
+theme_override_colors/font_color = Color(0.514, 0.851, 0.584, 1)
+theme_override_font_sizes/font_size = 32
+text = "initial_room.exe"
+vertical_alignment = 1
+
+[node name="InitialMainSubDivider" type="ColorRect" parent="FacilityUI/Content"]
+visible = false
+layout_mode = 0
+offset_left = 10.0
+offset_top = 594.0
+offset_right = 1002.0
+offset_bottom = 596.0
+mouse_filter = 2
+color = Color(0.271, 0.659, 0.353, 0.22)
+
 [node name="StorageMainFileHover" type="ColorRect" parent="FacilityUI/Content"]
 visible = false
 layout_mode = 0
@@ -461,7 +494,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="FileHover" type="ColorRect" parent="FacilityUI/FolderContent"]
+[node name="InitialFileHover" type="ColorRect" parent="FacilityUI/FolderContent"]
 visible = false
 layout_mode = 0
 offset_left = 70.0
@@ -471,7 +504,7 @@ offset_bottom = 200.0
 mouse_filter = 2
 color = Color(0.271, 0.659, 0.353, 1)
 
-[node name="FileName" type="Label" parent="FacilityUI/FolderContent"]
+[node name="InitialFileName" type="Label" parent="FacilityUI/FolderContent"]
 layout_mode = 0
 offset_left = 80.0
 offset_top = 162.0
@@ -479,11 +512,10 @@ offset_right = 800.0
 offset_bottom = 198.0
 theme_override_colors/font_color = Color(0.514, 0.851, 0.584, 1)
 theme_override_font_sizes/font_size = 32
-text = "corridor_1.exe"
+text = "initial_room.exe"
 vertical_alignment = 1
 
-[node name="FileStatus" type="Label" parent="FacilityUI/FolderContent"]
-visible = false
+[node name="InitialFileStatus" type="Label" parent="FacilityUI/FolderContent"]
 layout_mode = 0
 offset_left = 800.0
 offset_top = 162.0
@@ -493,8 +525,9 @@ theme_override_colors/font_color = Color(0.514, 0.851, 0.584, 1)
 theme_override_font_sizes/font_size = 26
 horizontal_alignment = 2
 vertical_alignment = 1
+text = "[OPERATING]"
 
-[node name="StorageFileHover" type="ColorRect" parent="FacilityUI/FolderContent"]
+[node name="FileHover" type="ColorRect" parent="FacilityUI/FolderContent"]
 visible = false
 layout_mode = 0
 offset_left = 70.0
@@ -504,8 +537,7 @@ offset_bottom = 254.0
 mouse_filter = 2
 color = Color(0.271, 0.659, 0.353, 1)
 
-[node name="StorageFileName" type="Label" parent="FacilityUI/FolderContent"]
-visible = false
+[node name="FileName" type="Label" parent="FacilityUI/FolderContent"]
 layout_mode = 0
 offset_left = 80.0
 offset_top = 216.0
@@ -513,10 +545,10 @@ offset_right = 800.0
 offset_bottom = 252.0
 theme_override_colors/font_color = Color(0.514, 0.851, 0.584, 1)
 theme_override_font_sizes/font_size = 32
-text = "storage_room.exe"
+text = "corridor_1.exe"
 vertical_alignment = 1
 
-[node name="StorageFileStatus" type="Label" parent="FacilityUI/FolderContent"]
+[node name="FileStatus" type="Label" parent="FacilityUI/FolderContent"]
 visible = false
 layout_mode = 0
 offset_left = 800.0
@@ -528,7 +560,7 @@ theme_override_font_sizes/font_size = 26
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="ObservationFileHover" type="ColorRect" parent="FacilityUI/FolderContent"]
+[node name="StorageFileHover" type="ColorRect" parent="FacilityUI/FolderContent"]
 visible = false
 layout_mode = 0
 offset_left = 70.0
@@ -538,7 +570,7 @@ offset_bottom = 308.0
 mouse_filter = 2
 color = Color(0.271, 0.659, 0.353, 1)
 
-[node name="ObservationFileName" type="Label" parent="FacilityUI/FolderContent"]
+[node name="StorageFileName" type="Label" parent="FacilityUI/FolderContent"]
 visible = false
 layout_mode = 0
 offset_left = 80.0
@@ -547,10 +579,10 @@ offset_right = 800.0
 offset_bottom = 306.0
 theme_override_colors/font_color = Color(0.514, 0.851, 0.584, 1)
 theme_override_font_sizes/font_size = 32
-text = "observation_room.exe"
+text = "storage_room.exe"
 vertical_alignment = 1
 
-[node name="ObservationFileStatus" type="Label" parent="FacilityUI/FolderContent"]
+[node name="StorageFileStatus" type="Label" parent="FacilityUI/FolderContent"]
 visible = false
 layout_mode = 0
 offset_left = 800.0
@@ -562,17 +594,41 @@ theme_override_font_sizes/font_size = 26
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="SubSubDividerTop" type="ColorRect" parent="FacilityUI/FolderContent"]
+[node name="ObservationFileHover" type="ColorRect" parent="FacilityUI/FolderContent"]
 visible = false
 layout_mode = 0
-offset_left = 104.0
-offset_top = 206.0
-offset_right = 1048.0
-offset_bottom = 208.0
+offset_left = 70.0
+offset_top = 320.0
+offset_right = 1082.0
+offset_bottom = 362.0
 mouse_filter = 2
-color = Color(0.271, 0.659, 0.353, 0.12)
+color = Color(0.271, 0.659, 0.353, 1)
 
-[node name="SubSubDividerBottom" type="ColorRect" parent="FacilityUI/FolderContent"]
+[node name="ObservationFileName" type="Label" parent="FacilityUI/FolderContent"]
+visible = false
+layout_mode = 0
+offset_left = 80.0
+offset_top = 324.0
+offset_right = 800.0
+offset_bottom = 360.0
+theme_override_colors/font_color = Color(0.514, 0.851, 0.584, 1)
+theme_override_font_sizes/font_size = 32
+text = "observation_room.exe"
+vertical_alignment = 1
+
+[node name="ObservationFileStatus" type="Label" parent="FacilityUI/FolderContent"]
+visible = false
+layout_mode = 0
+offset_left = 800.0
+offset_top = 324.0
+offset_right = 1072.0
+offset_bottom = 360.0
+theme_override_colors/font_color = Color(0.514, 0.851, 0.584, 1)
+theme_override_font_sizes/font_size = 26
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="SubSubDividerTop" type="ColorRect" parent="FacilityUI/FolderContent"]
 visible = false
 layout_mode = 0
 offset_left = 104.0
@@ -582,12 +638,22 @@ offset_bottom = 262.0
 mouse_filter = 2
 color = Color(0.271, 0.659, 0.353, 0.12)
 
+[node name="SubSubDividerBottom" type="ColorRect" parent="FacilityUI/FolderContent"]
+visible = false
+layout_mode = 0
+offset_left = 104.0
+offset_top = 314.0
+offset_right = 1048.0
+offset_bottom = 316.0
+mouse_filter = 2
+color = Color(0.271, 0.659, 0.353, 0.12)
+
 [node name="SubDivider" type="ColorRect" parent="FacilityUI/FolderContent"]
 layout_mode = 0
 offset_left = 80.0
-offset_top = 206.0
+offset_top = 260.0
 offset_right = 1072.0
-offset_bottom = 208.0
+offset_bottom = 262.0
 mouse_filter = 2
 color = Color(0.271, 0.659, 0.353, 0.22)
 

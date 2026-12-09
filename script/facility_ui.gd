@@ -14,8 +14,12 @@ const GREEN := Color(0.271, 0.659, 0.353, 1.0)
 const ERROR_RED := Color(0.92, 0.28, 0.25, 1.0)
 const EXE_STATUS_MENU_SCENE := "res://Scenes/ui/exe_status_menu.tscn"
 const HOVER_BUTTON_GROUP := "bordered_hover_buttons"
+## 初始房间的 exe：一开始就在列表里，只读、没有 DISABLE / SYNC 等操作
+const INITIAL_ROOM_EXE := "initial_room.exe"
 ## STATUS 下拉展开时，下方 exe 行需要让出的高度
 const STATUS_MENU_EXTRA := 52.0
+## 主页面每一行 exe 占的高度；下拉展开后整块（行 + 下拉）也按这个基准排
+const MAIN_ROW_PITCH := 64.0
 
 ## 打开/返回时，卡片内容和标题副标题用完全相同的时长，保证同时结束
 const FOLDER_OPEN_FADE := 0.5
@@ -56,6 +60,11 @@ const FOLDER_CLOSE_FADE := 0.35
 @onready var _observation_file_hover: ColorRect = $FolderContent/ObservationFileHover
 @onready var _observation_file_name: Label = $FolderContent/ObservationFileName
 @onready var _observation_file_status: Label = $FolderContent/ObservationFileStatus
+@onready var _initial_file_name: Label = $FolderContent/InitialFileName
+@onready var _initial_file_status: Label = $FolderContent/InitialFileStatus
+@onready var _initial_main_hover: ColorRect = $Content/InitialMainFileHover
+@onready var _initial_main_file_name: Label = $Content/InitialMainFileName
+@onready var _initial_main_sub_divider: ColorRect = $Content/InitialMainSubDivider
 @onready var _sub_sub_divider_top: ColorRect = $FolderContent/SubSubDividerTop
 @onready var _sub_sub_divider_bottom: ColorRect = $FolderContent/SubSubDividerBottom
 @onready var _observation_main_hover: ColorRect = $Content/ObservationMainFileHover
@@ -71,6 +80,8 @@ var _opened: bool = false
 var _file_hovered: bool = false
 var _main_hovered: bool = false
 var _main_row_visible: bool = false
+var _initial_main_row_visible: bool = false
+var _initial_main_hovered: bool = false
 var _storage_file_hovered: bool = false
 var _storage_main_hovered: bool = false
 var _storage_main_row_visible: bool = false
@@ -131,6 +142,7 @@ var _action_error: StyleBoxFlat
 
 func _ready() -> void:
 	visible = false
+	_ensure_initial_room()
 	_build_action_styles()
 	_setup_executables_scroll()
 	_setup_exe_status_menus()
@@ -196,6 +208,7 @@ func set_pointer(uv) -> void:
 		_set_storage_file_hover(false)
 		_set_observation_file_hover(false)
 		_set_main_hover(false)
+		_set_initial_main_hover(false)
 		_set_storage_main_hover(false)
 		_set_observation_main_hover(false)
 		return
@@ -205,6 +218,7 @@ func set_pointer(uv) -> void:
 		_clear_bordered_button_hover()
 		_clear_hover()
 		_set_main_hover(false)
+		_set_initial_main_hover(false)
 		_set_storage_main_hover(false)
 		_set_observation_main_hover(false)
 		var over_file := _folder_content.visible and _file_hover.get_global_rect().has_point(pos)
@@ -223,18 +237,22 @@ func set_pointer(uv) -> void:
 	_set_storage_file_hover(false)
 	_set_observation_file_hover(false)
 	var list_rect := _executables_scroll.get_global_rect()
+	var over_initial_main := _initial_main_row_visible and list_rect.has_point(pos) \
+		and _initial_main_hover.get_global_rect().has_point(pos)
 	var over_main := _main_row_visible and list_rect.has_point(pos) \
 		and _main_hover.get_global_rect().has_point(pos)
 	var over_storage_main := _storage_main_row_visible and not _storage_action_error() \
 		and list_rect.has_point(pos) and _storage_main_hover.get_global_rect().has_point(pos)
 	var over_observation_main := _observation_main_row_visible and not _observation_action_error() \
 		and list_rect.has_point(pos) and _observation_main_hover.get_global_rect().has_point(pos)
+	_set_initial_main_hover(over_initial_main)
 	_set_main_hover(over_main)
 	_set_storage_main_hover(over_storage_main)
 	_set_observation_main_hover(over_observation_main)
 	for card in _cards:
-		card.call("set_hovered", not over_main and not over_storage_main \
-			and not over_observation_main and card.get_global_rect().has_point(pos))
+		card.call("set_hovered", not over_initial_main and not over_main \
+			and not over_storage_main and not over_observation_main \
+			and card.get_global_rect().has_point(pos))
 	_update_bordered_button_hover(pos)
 
 
@@ -288,9 +306,11 @@ func handle_click(uv: Vector2, double_click: bool) -> void:
 
 	if _storage_status_menu != null and _storage_status_menu.call("handle_click", pos):
 		_refresh_main_rows()
+		_reveal_menu(_storage_status_menu)
 		return
 	if _observation_status_menu != null and _observation_status_menu.call("handle_click", pos):
 		_refresh_main_rows()
+		_reveal_menu(_observation_status_menu)
 		return
 
 	var list_rect := _executables_scroll.get_global_rect()
@@ -381,6 +401,7 @@ func apply_save(data: Dictionary) -> void:
 		_corridor_operating or _observation_operating or _started_executables.has("observation_room.exe")
 	))
 	_object_count = int(data.get("object_count", _started_executables.size()))
+	_ensure_initial_room()
 	_records.clear()
 	var records = data.get("records", [])
 	if records is Array:
@@ -436,6 +457,7 @@ func _build_action_styles() -> void:
 ## 把主页面 exe 行收进可滚动区域，并按需要的行高刷新滚动条。
 func _setup_executables_scroll() -> void:
 	var rows: Array[Control] = [
+		_initial_main_hover, _initial_main_file_name, _initial_main_sub_divider,
 		_main_hover, _main_file_name, _main_action_box, _main_sub_divider,
 		_storage_main_hover, _storage_main_file_name, _storage_main_action_box,
 		_storage_main_sub_divider,
@@ -500,9 +522,48 @@ func _create_exe_status_menu(exe_name: String, pos: Vector2, menu_size: Vector2)
 	return menu
 
 
-func _on_exe_sync_requested(_exe_name: String, target: String) -> void:
-	# 扫描仪联动的实际效果待定；先保留按钮和信号，后续在这里接。
-	print("[sync] ", _exe_name, " -> ", target)
+## 点击 SYNC WITH SCANNER：
+## - 扫描仪没带着来过这个房间 → 红色 NO RELEVANT DATA 闪 3 次
+## - 来过 → 按钮变 SYNCHRONIZING...（1~6 个点，3 轮），然后换成 STATUS / 异常数量
+func _on_exe_sync_requested(exe_name: String, target: String) -> void:
+	var menu: Control = _exe_status_menus.get(exe_name)
+	if menu == null:
+		return
+	var room := _sync_room_for(exe_name, target)
+	var scanner := get_tree().get_first_node_in_group("held_scanner")
+	var visited := false
+	if room != null and scanner != null and scanner.has_method("has_visited"):
+		visited = bool(scanner.call("has_visited", str(room.get("location"))))
+	if not visited:
+		menu.call("play_no_data", target)
+		return
+	var status := str(room.get("status")).to_upper()
+	var anomalies := str(room.get("anomalies_text")).strip_edges()
+	if anomalies == "":
+		anomalies = str(int(room.get("anomalies")))
+	menu.call("play_sync", target, status, anomalies)
+
+
+## 是否有 SYNC 动画在播（播放期间不能离开电脑界面，但其它按钮照常可用）
+func is_syncing() -> bool:
+	for exe_name in _exe_status_menus:
+		var menu: Control = _exe_status_menus[exe_name]
+		if is_instance_valid(menu) and menu.has_method("is_busy") and bool(menu.call("is_busy")):
+			return true
+	return false
+
+
+## SYNC 目标对应的房间：storage 行是 Storage Room；observation 行按 PART A / PART B 取两半
+func _sync_room_for(exe_name: String, target: String) -> Node3D:
+	if exe_name == "storage_room.exe":
+		return _storage_room
+	if exe_name == "observation_room.exe":
+		var scene := get_tree().current_scene
+		if scene == null:
+			return null
+		var part := "a" if target.to_upper().ends_with("A") else "b"
+		return scene.find_child("Observation Room Part " + part, true, false) as Node3D
+	return null
 
 
 ## storage_room.exe 的 enable handler。future exe 用同样方式注册。
@@ -530,6 +591,7 @@ func _open_folder(folder_name: String) -> void:
 	_set_storage_file_hover(false)
 	_set_observation_file_hover(false)
 	_set_main_hover(false)
+	_set_initial_main_hover(false)
 	_set_storage_main_hover(false)
 	_set_observation_main_hover(false)
 	_subtitle.text = folder_name
@@ -575,6 +637,7 @@ func _reset_page() -> void:
 	_set_storage_file_hover(false)
 	_set_observation_file_hover(false)
 	_set_main_hover(false)
+	_set_initial_main_hover(false)
 	_set_storage_main_hover(false)
 	_set_observation_main_hover(false)
 	_content.modulate.a = 1.0
@@ -600,6 +663,7 @@ func _close_folder() -> void:
 	_set_storage_file_hover(false)
 	_set_observation_file_hover(false)
 	_set_main_hover(false)
+	_set_initial_main_hover(false)
 	_set_storage_main_hover(false)
 	_set_observation_main_hover(false)
 	var t := create_tween()
@@ -655,6 +719,15 @@ func _set_storage_file_hover(hovered: bool) -> void:
 	_storage_file_status.add_theme_color_override("font_color", color)
 
 
+func _set_initial_main_row_visible(visible_now: bool) -> void:
+	_initial_main_row_visible = visible_now
+	_initial_main_hover.visible = false
+	_initial_main_hovered = false
+	_initial_main_file_name.visible = visible_now
+	_initial_main_sub_divider.visible = visible_now
+	_initial_main_file_name.add_theme_color_override("font_color", FILE_NORMAL_COLOR)
+
+
 func _set_main_row_visible(visible_now: bool) -> void:
 	_main_row_visible = visible_now
 	_main_hover.visible = false
@@ -682,6 +755,16 @@ func _set_storage_main_row_visible(visible_now: bool) -> void:
 		_storage_status_menu.call("set_triangle_color", FILE_NORMAL_COLOR)
 		if not visible_now:
 			_storage_status_menu.call("set_expanded", false)
+
+
+## initial_room.exe 是"伪装按钮"：hover 表现和别的行一样，点了没有任何效果
+func _set_initial_main_hover(hovered: bool) -> void:
+	if _initial_main_hovered == hovered:
+		return
+	_initial_main_hovered = hovered
+	_initial_main_hover.visible = _initial_main_row_visible and hovered
+	var color := FILE_HOVER_COLOR if hovered else FILE_NORMAL_COLOR
+	_initial_main_file_name.add_theme_color_override("font_color", color)
 
 
 func _set_main_hover(hovered: bool) -> void:
@@ -772,6 +855,14 @@ func _set_observation_main_hover(hovered: bool) -> void:
 		_observation_status_menu.call("set_triangle_color", color)
 
 
+## initial_room.exe 永远存在：一开始就登记为已启动并排到最前，计数也算它一个
+func _ensure_initial_room() -> void:
+	_started_executables[INITIAL_ROOM_EXE] = true
+	_executable_order.erase(INITIAL_ROOM_EXE)
+	_executable_order.push_front(INITIAL_ROOM_EXE)
+	_object_count = maxi(_object_count, _started_executables.size())
+
+
 func _update_object_count() -> void:
 	_object_count_label.text = "%d OBJECTS" % _object_count
 
@@ -784,14 +875,18 @@ func _remember_executable(exe_name: String) -> void:
 
 
 func _refresh_main_rows() -> void:
-	var wanted: Array[String] = []
+	var wanted: Array[String] = [INITIAL_ROOM_EXE]
 	for exe_name in _executable_order:
+		if str(exe_name) == INITIAL_ROOM_EXE:
+			continue
 		if _started_executables.has(exe_name):
 			wanted.append(exe_name)
 	for exe_name in _started_executables:
 		var name := str(exe_name)
-		if not wanted.has(name):
-			wanted.append(name)
+		if name == INITIAL_ROOM_EXE or wanted.has(name):
+			continue
+		wanted.append(name)
+	_set_initial_main_row_visible(true)
 	_set_main_row_visible(wanted.has("corridor_1.exe"))
 	_set_storage_main_row_visible(wanted.has("storage_room.exe"))
 	_set_observation_main_row_visible(wanted.has("observation_room.exe"))
@@ -805,11 +900,36 @@ func scroll_executables(direction: float) -> void:
 	_executables_scroll.scroll_vertical += int(direction * 48.0)
 
 
+## 展开下拉后，把整块菜单滚进列表的可视区。
+## Observation 有两行（PART A / PART B），展开后总高度会超过列表窗口，
+## 不滚的话 PART B 会落在可视区外，NO RELEVANT DATA 的闪烁也看不见。
+func _reveal_menu(menu: Control) -> void:
+	if menu == null or _executables_scroll == null:
+		return
+	# ScrollContainer 要到本帧末尾才按新的内容高度重算，并且会把刚设的
+	# scroll_vertical 打回 0；等过这一帧再滚，否则滚了等于没滚。
+	await get_tree().process_frame
+	var top := menu.position.y
+	var bottom := top + MAIN_ROW_PITCH + float(menu.call("dropdown_height"))
+	var view := _executables_scroll.size.y
+	var scroll := float(_executables_scroll.scroll_vertical)
+	if bottom > scroll + view:
+		scroll = bottom - view
+	elif top < scroll:
+		scroll = top
+	_executables_scroll.scroll_vertical = int(round(maxf(scroll, 0.0)))
+
+
 ## 按实际显示顺序把三种行贴紧排列；STATUS 展开时把下面的行让出下拉高度。
 func _layout_main_rows(wanted: Array[String]) -> void:
 	var offset := 0.0
 	for exe_name in wanted:
 		match exe_name:
+			"initial_room.exe":
+				# 没有按钮、没有三角，文字和其他没有三角的行（corridor_1.exe）对齐
+				_initial_main_hover.position = Vector2(0.0, offset)
+				_initial_main_file_name.position = Vector2(10.0, offset + 4.0)
+				_initial_main_sub_divider.position = Vector2(10.0, offset + 54.0)
 			"corridor_1.exe":
 				_position_main_row(_main_hover, _main_file_name, _main_action_box,
 					_main_sub_divider, offset, 10.0)
@@ -823,7 +943,7 @@ func _layout_main_rows(wanted: Array[String]) -> void:
 					_observation_main_action_box, _observation_main_sub_divider, offset, 34.0)
 				if _observation_status_menu != null:
 					_observation_status_menu.position = Vector2(0.0, offset)
-		offset += 64.0
+		offset += MAIN_ROW_PITCH
 		var menu: Control = null
 		match exe_name:
 			"storage_room.exe": menu = _storage_status_menu
@@ -890,7 +1010,7 @@ func _start_environment_operation(exe_name: String) -> void:
 	if _started_executables.has(exe_name):
 		return
 	if exe_name == "storage_room.exe":
-		if not _corridor_operating or _file_loading or _storage_loading:
+		if not _corridor_operating or _storage_loading:
 			return
 		_storage_loading = true
 		_append_record(exe_name, "started for the first time")
@@ -911,7 +1031,7 @@ func _start_environment_operation(exe_name: String) -> void:
 		return
 
 	if exe_name == "observation_room.exe":
-		if not _corridor_operating or _file_loading or _storage_loading or _observation_loading:
+		if not _corridor_operating or _observation_loading:
 			return
 		_observation_loading = true
 		_append_record(exe_name, "started for the first time")
@@ -931,7 +1051,7 @@ func _start_environment_operation(exe_name: String) -> void:
 		_sync_main_actions()
 		return
 
-	if exe_name != "corridor_1.exe" or _file_loading or _storage_loading or _observation_loading:
+	if exe_name != "corridor_1.exe" or _file_loading:
 		return
 	_file_loading = true
 	_append_record(exe_name, "started for the first time")
@@ -1180,6 +1300,11 @@ func _apply_observation_room_state(enabled: bool) -> void:
 
 
 func _refresh_file_rows() -> void:
+	# initial_room.exe 永远在 ENVIRONMENT 里，且一开始就是 OPERATING
+	_initial_file_name.visible = true
+	_initial_file_status.visible = true
+	_initial_file_status.text = "[OPERATING]"
+	_initial_file_status.add_theme_color_override("font_color", FILE_NORMAL_COLOR)
 	if _corridor_operating:
 		_storage_row_revealed = true
 	var show_storage := _storage_row_revealed
@@ -1223,11 +1348,11 @@ func _refresh_file_rows() -> void:
 		_observation_file_status.visible = false
 		_observation_file_status.text = ""
 
-	var divider_y := 206.0
+	var divider_y := 260.0
 	if show_storage:
-		divider_y = 266.0
+		divider_y = 314.0
 	if show_observation:
-		divider_y = 320.0
+		divider_y = 368.0
 	_sub_divider.offset_top = divider_y
 	_sub_divider.offset_bottom = divider_y + 2.0
 

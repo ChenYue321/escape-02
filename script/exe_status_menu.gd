@@ -4,6 +4,9 @@ extends Control
 ## 下拉沿用旧 STATUS 的排版：左边一列绿色标签，右边是按钮；只是按钮换成
 ## SYNC WITH SCANNER（原来的 STABLE / ANOMALOUS / CRITICAL 和 EXIT 已移除）。
 ## `set_sync_rows()` 可以放任意多行；Observation Room 就是 PART A / PART B 两行。
+##
+## 每一行互相独立：某一行在播 NO DATA / SYNCHRONIZING 动画时，其它行仍然可以点击；
+## 已经出过结果的行不能再点，结果会一直留在原地。
 
 signal sync_requested(exe_name: String, target: String)
 
@@ -20,6 +23,19 @@ const ROW_PITCH := 46.0
 const BUTTON_X := 342.0
 const EDGE_INSET := 10.0
 
+## SYNC 交互
+const WARNING_TEXT := "NO RELEVANT DATA"
+const SYNC_TEXT := "SYNCHRONIZING"
+const WARNING_COLOR := Color(0.92, 0.28, 0.25, 1.0)
+const SAFE_COLOR := Color(0.66, 0.98, 0.72, 1.0)
+const ANOMALOUS_COLOR := Color(0.96, 0.74, 0.32, 1.0)
+const CRITICAL_COLOR := Color(0.92, 0.28, 0.25, 1.0)
+const WARNING_BLINKS := 3
+const WARNING_HALF := 0.22
+const DOT_STEP := 0.12
+const DOT_CYCLES := 3
+const DOT_MAX := 6
+
 var exe_name: String = ""
 
 var _expanded: bool = false
@@ -28,6 +44,12 @@ var _dropdown: Control
 var _sync_buttons: Array[Button] = []
 ## 每行：{ "label": 左侧绿色标签（可空）, "text": 按钮文字 }
 var _rows: Array = [{"label": "", "text": "SYNC WITH SCANNER"}]
+## 每行独立的动画状态
+var _busy_rows: Array[bool] = []
+var _row_token: Array[int] = []
+var _results: Dictionary = {}
+## 全局重置计数，让所有进行中的协程作废
+var _anim_token := 0
 
 
 func _ready() -> void:
@@ -52,6 +74,14 @@ func set_sync_rows(rows: Array) -> void:
 ## 下拉展开时占用的高度，FacilityUI 用它给下面的行让位
 func dropdown_height() -> float:
 	return maxf(float(_rows.size()) * ROW_PITCH - 4.0, 0.0)
+
+
+## 是否有行正在播动画（FacilityUI 用它禁止离开电脑界面）
+func is_busy() -> bool:
+	for busy in _busy_rows:
+		if busy:
+			return true
+	return false
 
 
 func set_expanded(expanded: bool) -> void:
@@ -79,6 +109,9 @@ func handle_click(pos: Vector2) -> bool:
 	if not _expanded:
 		return false
 	for i in range(_sync_buttons.size()):
+		# 正在播动画、或已经出过结果的行不再响应
+		if _is_row_locked(i):
+			continue
 		if _sync_buttons[i].get_global_rect().has_point(pos):
 			var target := str(_rows[i].get("label", ""))
 			if target == "":
@@ -86,6 +119,12 @@ func handle_click(pos: Vector2) -> bool:
 			sync_requested.emit(exe_name, target)
 			return true
 	return false
+
+
+func _is_row_locked(index: int) -> bool:
+	if index < 0 or index >= _busy_rows.size():
+		return true
+	return _busy_rows[index] or _results.has(index)
 
 
 func _build() -> void:
@@ -105,6 +144,9 @@ func _rebuild() -> void:
 	for child in _dropdown.get_children():
 		child.queue_free()
 	_sync_buttons.clear()
+	_results.clear()
+	_busy_rows.clear()
+	_row_token.clear()
 
 	for i in range(_rows.size()):
 		var y := float(i) * ROW_PITCH
@@ -131,6 +173,8 @@ func _rebuild() -> void:
 		button.call("configure", BACKGROUND, WHITE, 2)
 		_dropdown.add_child(button)
 		_sync_buttons.append(button)
+		_busy_rows.append(false)
+		_row_token.append(0)
 
 	_dropdown.size = Vector2(size.x, dropdown_height())
 
@@ -158,3 +202,143 @@ func _draw() -> void:
 			center + Vector2(7.0, 0.0),
 		])
 	draw_colored_polygon(points, _triangle_color)
+
+
+## 没带扫描仪来过当前场景：红色警示闪烁 3 次后恢复
+func play_no_data(target: String) -> void:
+	var index := _row_index_for(target)
+	if index < 0 or _is_row_locked(index):
+		return
+	var button := _sync_buttons[index]
+	var token := _begin_row_animation(index)
+	var original_text := button.text
+	for blink in WARNING_BLINKS:
+		if not _is_row_animation_valid(index, token):
+			return
+		button.text = WARNING_TEXT
+		button.call("configure", BACKGROUND, WARNING_COLOR, 2)
+		button.visible = true
+		await get_tree().create_timer(WARNING_HALF).timeout
+		if not _is_row_animation_valid(index, token):
+			return
+		button.visible = false
+		await get_tree().create_timer(WARNING_HALF).timeout
+	if not _is_row_animation_valid(index, token):
+		return
+	button.text = original_text
+	button.call("configure", BACKGROUND, WHITE, 2)
+	button.visible = true
+	_end_row_animation(index)
+
+
+## 有数据：按钮文字逐字加省略号（1~6 点，重复 3 轮），结束后换成 STATUS / 异常数量
+func play_sync(target: String, status: String, anomalies: String) -> void:
+	var index := _row_index_for(target)
+	if index < 0 or _is_row_locked(index):
+		return
+	var button := _sync_buttons[index]
+	var token := _begin_row_animation(index)
+	for cycle in DOT_CYCLES:
+		for dots in range(1, DOT_MAX + 1):
+			if not _is_row_animation_valid(index, token):
+				return
+			button.text = SYNC_TEXT + ".".repeat(dots)
+			button.visible = true
+			await get_tree().create_timer(DOT_STEP).timeout
+	if not _is_row_animation_valid(index, token):
+		return
+	button.visible = false
+	_show_result(index, status, anomalies)
+	_busy_rows[index] = false
+
+
+## 用两行标签替代按钮，显示 STATUS 与异常数量；只动这一行，别的行结果保留
+func _show_result(index: int, status: String, anomalies: String) -> void:
+	_clear_row_result(index)
+	var label_text := str(_rows[index].get("label", "")) if index < _rows.size() else ""
+	var left := BUTTON_X if label_text != "" else EDGE_INSET
+	var y := float(index) * ROW_PITCH
+	var labels: Array[Label] = []
+
+	var status_label := Label.new()
+	status_label.text = "STATUS: " + status
+	status_label.position = Vector2(left, y)
+	status_label.size = Vector2(270.0, BUTTON_HEIGHT)
+	status_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	status_label.add_theme_font_size_override("font_size", 26)
+	status_label.add_theme_color_override("font_color", _status_color(status))
+	_dropdown.add_child(status_label)
+	labels.append(status_label)
+
+	var anomalies_label := Label.new()
+	anomalies_label.text = "NO. OF ANOMALIES: " + anomalies
+	anomalies_label.position = Vector2(left + 300.0, y)
+	anomalies_label.size = Vector2(340.0, BUTTON_HEIGHT)
+	anomalies_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	anomalies_label.add_theme_font_size_override("font_size", 26)
+	anomalies_label.add_theme_color_override("font_color", TEXT_COLOR)
+	_dropdown.add_child(anomalies_label)
+	labels.append(anomalies_label)
+
+	_results[index] = labels
+
+
+func _clear_row_result(index: int) -> void:
+	var labels: Array = _results.get(index, [])
+	for label in labels:
+		if is_instance_valid(label):
+			label.queue_free()
+	_results.erase(index)
+
+
+func _status_color(status: String) -> Color:
+	match status:
+		"SAFE":
+			return SAFE_COLOR
+		"ANOMALOUS":
+			return ANOMALOUS_COLOR
+		"CRITICAL":
+			return CRITICAL_COLOR
+		_:
+			return TEXT_COLOR
+
+
+func _row_index_for(target: String) -> int:
+	for i in range(_rows.size()):
+		var key := str(_rows[i].get("label", ""))
+		if key == "":
+			key = str(_rows[i].get("text", ""))
+		if key == target:
+			return i
+	return -1
+
+
+func _begin_row_animation(index: int) -> int:
+	_busy_rows[index] = true
+	_row_token[index] += 1
+	return _row_token[index]
+
+
+func _end_row_animation(index: int) -> void:
+	if index >= 0 and index < _busy_rows.size():
+		_busy_rows[index] = false
+
+
+func _is_row_animation_valid(index: int, token: int) -> bool:
+	return index >= 0 and index < _row_token.size() and _row_token[index] == token \
+		and is_instance_valid(_sync_buttons[index]) and _sync_buttons[index].is_inside_tree()
+
+
+## 彻底重置（按钮恢复、结果清空、动画作废）
+func reset_rows() -> void:
+	_anim_token += 1
+	for i in range(_sync_buttons.size()):
+		_row_token[i] += 1
+		_busy_rows[i] = false
+		if is_instance_valid(_sync_buttons[i]):
+			_sync_buttons[i].visible = true
+			_sync_buttons[i].text = str(_rows[i].get("text", "SYNC WITH SCANNER")) \
+				if i < _rows.size() else "SYNC WITH SCANNER"
+			_sync_buttons[i].call("configure", BACKGROUND, WHITE, 2)
+	for index in _results.keys():
+		_clear_row_result(int(index))

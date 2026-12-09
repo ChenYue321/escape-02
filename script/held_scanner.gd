@@ -21,9 +21,12 @@ var _walk_amount: float = 0.0
 var _last_room: Node3D
 var _room_timer: float = 0.0
 var _critical_time: float = 0.0
+## 带着扫描仪去过的房间，按 room_info.location 记录
+var _visited_rooms: Dictionary = {}
 
 
 func _ready() -> void:
+	add_to_group("save_state")
 	layer = 0
 	visible = false
 	add_to_group("held_scanner")
@@ -108,6 +111,10 @@ func _refresh_room_info() -> void:
 	if room == _last_room:
 		return
 	_last_room = room
+	if room != null:
+		var location_name := str(room.get("location"))
+		if location_name != "":
+			_visited_rooms[location_name] = true
 	if _scanner.has_method("set_room_info"):
 		_scanner.call("set_room_info", room)
 
@@ -176,3 +183,17 @@ func _process(delta: float) -> void:
 		sin(_time * 0.95) * 0.012,
 		sin(_time * 0.7) * 0.006
 	)
+
+
+## 这台扫描仪是否带着去过某个房间（按 room_info.location 比对）
+func has_visited(location: String) -> bool:
+	return _visited_rooms.has(location)
+
+
+func capture_save() -> Dictionary:
+	return {"visited_rooms": _visited_rooms.keys()}
+
+
+func apply_save(data: Dictionary) -> void:
+	for location_name in data.get("visited_rooms", []):
+		_visited_rooms[str(location_name)] = true

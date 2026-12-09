@@ -156,13 +156,22 @@ func _process(delta: float) -> void:
 
 	_keep_screen_pointer()
 
-	if Input.is_action_pressed("crouch"):
+	# SYNC 动画播放期间不能离开电脑界面；其它按钮仍然可点
+	if Input.is_action_pressed("crouch") and not _facility_busy():
 		_return_hold += delta
 		if _return_hold >= RETURN_HOLD:
 			_return_hold = 0.0
 			_return_from_screen()
 	else:
 		_return_hold = 0.0
+
+
+func _facility_busy() -> bool:
+	if _facility_ui == null:
+		return false
+	if not _facility_ui.has_method("is_syncing"):
+		return false
+	return bool(_facility_ui.call("is_syncing"))
 
 
 ## 鼠标事件在主窗口上发生，但页面在 SubViewport 里：
