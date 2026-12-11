@@ -43,8 +43,8 @@
 [ext_resource type="Script" uid="uid://0nonednnm1d0" path="res://script/notice_screen_swap.gd" id="notice_swap_script"]
 [ext_resource type="Material" path="res://texture/door/observation_room_plate.tres" id="obs_plate"]
 [ext_resource type="Material" path="res://texture/computer/pc_plastic_aged.tres" id="pc_plastic_aged"]
+[ext_resource type="Script" uid="uid://dt7fr88heujyq" path="res://script/room_decompose.gd" id="room_decompose_script"]
 [ext_resource type="Script" uid="uid://07l3bj83rmv6" path="res://script/room_info.gd" id="room_info_script"]
-[ext_resource type="Script" path="res://script/room_decompose.gd" id="room_decompose_script"]
 [ext_resource type="Script" uid="uid://3006ru6kei8r" path="res://script/scanner_pickup.gd" id="scanner_pickup_script"]
 [ext_resource type="PackedScene" path="res://Scenes/props/scanner.tscn" id="scanner_scene"]
 [ext_resource type="Script" uid="uid://cwwr5eximi7w6" path="res://script/soft_strap.gd" id="soft_strap_script"]
@@ -222,9 +222,6 @@ size = Vector3(0.1, 3, 19.45)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_corridor_left_header"]
 size = Vector3(0.1, 0.9, 1.1)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_corridor_end"]
-size = Vector3(5, 3, 0.1)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_corridor_near_side"]
 size = Vector3(1.95, 3, 0.1)
@@ -459,6 +456,148 @@ size = Vector3(1.1, 0.1, 0.1)
 [sub_resource type="BoxShape3D" id="BoxShape3D_obs2_threshold"]
 size = Vector3(1.1, 0.1, 0.1)
 
+[sub_resource type="BoxMesh" id="BoxMesh_obs2_wall_north_a"]
+size = Vector3(2.37, 3.4, 0.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_obs2_wall_north_a"]
+size = Vector3(2.36, 3.4, 0.1)
+
+[sub_resource type="PrismMesh" id="PrismMesh_wall_5_b"]
+left_to_right = 1.0
+size = Vector3(3.51, 3.4, 0.1)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_wall_5_b"]
+points = PackedVector3Array(1.755, 1.7, 0.05, 1.755, 1.7, -0.05, -1.755, -1.7, 0.05, -1.755, -1.7, -0.05, 1.755, -1.7, 0.05, 1.755, -1.7, -0.05)
+
+[sub_resource type="PrismMesh" id="PrismMesh_trap_wall_5_c"]
+left_to_right = 0.0
+size = Vector3(2.002, 2.23, 0.1)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_trap_wall_5_c"]
+points = PackedVector3Array(1.001, 1.115, 0.05, 1.001, 1.115, -0.05, -1.001, -1.115, 0.05, -1.001, -1.115, -0.05, 1.001, -1.115, 0.05, 1.001, -1.115, -0.05)
+
+[sub_resource type="BoxMesh" id="BoxMesh_trap_wall_5_c"]
+size = Vector3(1.638, 2.23, 0.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_trap_wall_5_c"]
+size = Vector3(1.638, 2.23, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_obs2_wall_north_d"]
+size = Vector3(3.64, 1.17, 0.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_obs2_wall_north_d"]
+size = Vector3(3.63, 1.17, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_obs2_wall_east_a"]
+size = Vector3(0.1, 3.4, 1.75)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_obs2_wall_east_a"]
+size = Vector3(0.1, 3.4, 1.74)
+
+[sub_resource type="PrismMesh" id="PrismMesh_wall_6_b"]
+left_to_right = 1.0
+size = Vector3(2.38, 3.4, 0.1)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_wall_6_b"]
+points = PackedVector3Array(1.19, 1.7, 0.05, 1.19, 1.7, -0.05, -1.19, -1.7, 0.05, -1.19, -1.7, -0.05, 1.19, -1.7, 0.05, 1.19, -1.7, -0.05)
+
+[sub_resource type="PrismMesh" id="PrismMesh_trap_wall_6_c"]
+left_to_right = 0.0
+size = Vector3(1.095, 1.47, 0.1)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_trap_wall_6_c"]
+points = PackedVector3Array(0.5475, 0.735, 0.05, 0.5475, 0.735, -0.05, -0.5475, -0.735, 0.05, -0.5475, -0.735, -0.05, 0.5475, -0.735, 0.05, 0.5475, -0.735, -0.05)
+
+[sub_resource type="BoxMesh" id="BoxMesh_trap_wall_6_c"]
+size = Vector3(0.895, 1.47, 0.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_trap_wall_6_c"]
+size = Vector3(0.895, 1.47, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_obs2_wall_east_d"]
+size = Vector3(0.1, 1.93, 1.99)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_obs2_wall_east_d"]
+size = Vector3(0.1, 1.93, 1.98)
+
+[sub_resource type="BoxMesh" id="BoxMesh_obs2_wall1_header_a"]
+size = Vector3(0.1, 0.4, 2.43)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_obs2_wall1_header_a"]
+size = Vector3(0.1, 0.4, 2.42)
+
+[sub_resource type="PrismMesh" id="PrismMesh_wall_1_header_2_b"]
+left_to_right = 1.0
+size = Vector3(1.55, 0.4, 0.1)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_wall_1_header_2_b"]
+points = PackedVector3Array(0.775, 0.2, 0.05, 0.775, 0.2, -0.05, -0.775, -0.2, 0.05, -0.775, -0.2, -0.05, 0.775, -0.2, 0.05, 0.775, -0.2, -0.05)
+
+[sub_resource type="PrismMesh" id="PrismMesh_trap_wall_1_header_2_c"]
+left_to_right = 0.0
+size = Vector3(1.177, 0.4, 0.1)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_trap_wall_1_header_2_c"]
+points = PackedVector3Array(0.5885, 0.2, 0.05, 0.5885, 0.2, -0.05, -0.5885, -0.2, 0.05, -0.5885, -0.2, -0.05, 0.5885, -0.2, 0.05, 0.5885, -0.2, -0.05)
+
+[sub_resource type="BoxMesh" id="BoxMesh_trap_wall_1_header_2_c"]
+size = Vector3(0.963, 0.4, 0.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_trap_wall_1_header_2_c"]
+size = Vector3(0.963, 0.4, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_obs2_slab_a"]
+size = Vector3(3.61, 0.1, 3.17)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_obs2_slab_a"]
+size = Vector3(3.6, 0.1, 3.17)
+
+[sub_resource type="PrismMesh" id="PrismMesh_floor_2_b"]
+left_to_right = 1.0
+size = Vector3(5.91, 3.17, 0.1)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_floor_2_b"]
+points = PackedVector3Array(2.955, 1.585, 0.05, 2.955, 1.585, -0.05, -2.955, -1.585, 0.05, -2.955, -1.585, -0.05, 2.955, -1.585, 0.05, 2.955, -1.585, -0.05)
+
+[sub_resource type="PrismMesh" id="PrismMesh_trap_floor_2_c"]
+left_to_right = 0.0
+size = Vector3(3.746, 2.83, 0.1)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_trap_floor_2_c"]
+points = PackedVector3Array(1.873, 1.415, 0.05, 1.873, 1.415, -0.05, -1.873, -1.415, 0.05, -1.873, -1.415, -0.05, 1.873, -1.415, 0.05, 1.873, -1.415, -0.05)
+
+[sub_resource type="BoxMesh" id="BoxMesh_trap_floor_2_c"]
+size = Vector3(3.064, 2.83, 0.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_trap_floor_2_c"]
+size = Vector3(3.064, 2.83, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_obs2_slab_d"]
+size = Vector3(2.71, 0.1, 2.83)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_obs2_slab_d"]
+size = Vector3(2.7, 0.1, 2.83)
+
+[sub_resource type="PrismMesh" id="PrismMesh_ceiling_2_b"]
+left_to_right = 1.0
+size = Vector3(5.91, 3.17, 0.1)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_ceiling_2_b"]
+points = PackedVector3Array(2.955, 1.585, 0.05, 2.955, 1.585, -0.05, -2.955, -1.585, 0.05, -2.955, -1.585, -0.05, 2.955, -1.585, 0.05, 2.955, -1.585, -0.05)
+
+[sub_resource type="PrismMesh" id="PrismMesh_trap_ceiling_2_c"]
+left_to_right = 0.0
+size = Vector3(3.746, 2.83, 0.1)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_trap_ceiling_2_c"]
+points = PackedVector3Array(1.873, 1.415, 0.05, 1.873, 1.415, -0.05, -1.873, -1.415, 0.05, -1.873, -1.415, -0.05, 1.873, -1.415, 0.05, 1.873, -1.415, -0.05)
+
+[sub_resource type="BoxMesh" id="BoxMesh_trap_ceiling_2_c"]
+size = Vector3(3.064, 2.83, 0.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_trap_ceiling_2_c"]
+size = Vector3(3.064, 2.83, 0.1)
+
 [sub_resource type="BoxMesh" id="BoxMesh_lab_table_base"]
 size = Vector3(0.9, 0.14, 0.55)
 
@@ -483,12 +622,12 @@ _data = {
 }
 point_count = 5
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_v2nl5"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dmskm"]
 cull_mode = 2
 albedo_color = Color(0.08, 0.082, 0.09, 1)
 roughness = 0.72
 
-[sub_resource type="ArrayMesh" id="ArrayMesh_dmskm"]
+[sub_resource type="ArrayMesh" id="ArrayMesh_xdkp6"]
 _surfaces = [{
 "aabb": AABB(-0.2541039, -0.005275194, -0.45422745, 0.28765982, 0.37348476, 0.46988782),
 "format": 34359742471,
@@ -507,12 +646,12 @@ _data = {
 }
 point_count = 5
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xdkp6"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_54nrm"]
 cull_mode = 2
 albedo_color = Color(0.08, 0.082, 0.09, 1)
 roughness = 0.72
 
-[sub_resource type="ArrayMesh" id="ArrayMesh_54nrm"]
+[sub_resource type="ArrayMesh" id="ArrayMesh_55jeb"]
 _surfaces = [{
 "aabb": AABB(-0.10792288, -0.035653673, -0.33466393, 0.19456801, 0.5188146, 0.34065568),
 "format": 34359742471,
@@ -531,12 +670,12 @@ _data = {
 }
 point_count = 5
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_55jeb"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gsvbx"]
 cull_mode = 2
 albedo_color = Color(0.08, 0.082, 0.09, 1)
 roughness = 0.72
 
-[sub_resource type="ArrayMesh" id="ArrayMesh_gsvbx"]
+[sub_resource type="ArrayMesh" id="ArrayMesh_bv80c"]
 _surfaces = [{
 "aabb": AABB(-0.028539669, -0.039467227, -0.46472707, 0.389305, 0.49546722, 0.48762232),
 "format": 34359742471,
@@ -760,210 +899,161 @@ size = Vector3(0.85, 0.9, 0.55)
 [sub_resource type="BoxShape3D" id="BoxShape3D_lab_shelf"]
 size = Vector3(2, 2.1, 0.4)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_obs2_wall_north_a"]
-size = Vector3(2.36, 3.4, 0.1)
+[sub_resource type="BoxShape3D" id="stair_BoxShape3D_floor_cut"]
+size = Vector3(4.9, 0.1, 5.6)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_obs2_wall_north_b"]
-size = Vector3(3.51, 3.4, 0.1)
+[sub_resource type="BoxShape3D" id="stair_BoxShape3D_floor"]
+size = Vector3(4.9, 0.1, 5.8)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_obs2_wall_north_c"]
-size = Vector3(3.63, 2.23, 0.1)
+[sub_resource type="BoxShape3D" id="stair_BoxShape3D_wall_side"]
+size = Vector3(0.1, 6.1, 5.8)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_obs2_wall_north_d"]
-size = Vector3(3.63, 1.17, 0.1)
+[sub_resource type="BoxShape3D" id="stair_BoxShape3D_back"]
+size = Vector3(4.9, 6.1, 0.1)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_obs2_wall_east_a"]
-size = Vector3(0.1, 3.4, 1.74)
+[sub_resource type="BoxShape3D" id="stair_BoxShape3D_front_low"]
+size = Vector3(4.9, 0.85, 0.1)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_obs2_wall_east_b"]
-size = Vector3(0.1, 3.4, 2.38)
+[sub_resource type="BoxShape3D" id="stair_BoxShape3D_front_side"]
+size = Vector3(1.895, 2.15, 0.1)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_obs2_wall_east_c"]
-size = Vector3(0.1, 1.47, 1.98)
+[sub_resource type="BoxShape3D" id="stair_BoxShape3D_front_top"]
+size = Vector3(4.9, 0.95, 0.1)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_obs2_wall_east_d"]
-size = Vector3(0.1, 1.93, 1.98)
+[sub_resource type="BoxShape3D" id="stair_BoxShape3D_alcove_back"]
+size = Vector3(1.4, 2.2, 0.1)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_obs2_wall1_header_a"]
-size = Vector3(0.1, 0.4, 2.42)
+[sub_resource type="BoxShape3D" id="stair_BoxShape3D_alcove_side"]
+size = Vector3(0.1, 2.2, 0.5)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_obs2_wall1_header_b"]
-size = Vector3(0.1, 0.4, 1.55)
+[sub_resource type="BoxShape3D" id="stair_BoxShape3D_alcove_floor"]
+size = Vector3(1.4, 0.1, 0.5)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_obs2_wall1_header_c"]
-size = Vector3(0.1, 0.4, 2.13)
+[sub_resource type="BoxShape3D" id="stair_BoxShape3D_mid_landing"]
+size = Vector3(4.8, 1.5, 1.2)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_obs2_slab_a"]
-size = Vector3(3.6, 0.1, 3.17)
+[sub_resource type="BoxShape3D" id="stair_BoxShape3D_upper_landing"]
+size = Vector3(4.8, 0.2, 2)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_obs2_slab_b"]
-size = Vector3(5.9, 0.1, 3.17)
+[sub_resource type="BoxShape3D" id="stair_BoxShape3D_ramp"]
+size = Vector3(2.1, 0.2, 2.83019)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_obs2_slab_c"]
-size = Vector3(6.8, 0.1, 2.83)
+[sub_resource type="BoxShape3D" id="stair_BoxShape3D_slab"]
+size = Vector3(2.1, 0.33, 2.83019)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_obs2_slab_d"]
-size = Vector3(2.7, 0.1, 2.83)
+[sub_resource type="BoxShape3D" id="stair_BoxShape3D_well_end"]
+size = Vector3(0.5, 1.6, 0.1)
 
-[sub_resource type="BoxMesh" id="BoxMesh_obs2_wall_north_a"]
-size = Vector3(2.37, 3.4, 0.1)
+[sub_resource type="BoxShape3D" id="stair_BoxShape3D_well_barrier"]
+size = Vector3(0.06, 4.6, 2.4)
 
+[sub_resource type="BoxShape3D" id="stair_BoxShape3D_balcony_barrier"]
+size = Vector3(2.6, 1.15, 0.06)
 
-[sub_resource type="BoxMesh" id="BoxMesh_obs2_wall_north_b"]
-size = Vector3(3.51, 3.4, 0.1)
+[sub_resource type="BoxShape3D" id="stair_BoxShape3D_mid_barrier"]
+size = Vector3(0.5, 1.15, 0.06)
 
+[sub_resource type="BoxMesh" id="stair_BoxMesh_1"]
+size = Vector3(4.9, 0.1, 5.6)
 
-[sub_resource type="BoxMesh" id="BoxMesh_obs2_wall_north_c"]
-size = Vector3(3.64, 2.23, 0.1)
+[sub_resource type="BoxMesh" id="stair_BoxMesh_2"]
+size = Vector3(4.9, 0.1, 5.8)
 
+[sub_resource type="BoxMesh" id="stair_BoxMesh_3"]
+size = Vector3(0.1, 1.5, 5.8)
 
-[sub_resource type="BoxMesh" id="BoxMesh_obs2_wall_north_d"]
-size = Vector3(3.64, 1.17, 0.1)
+[sub_resource type="BoxMesh" id="stair_BoxMesh_4"]
+size = Vector3(0.1, 4.5, 5.8)
 
+[sub_resource type="BoxMesh" id="stair_BoxMesh_5"]
+size = Vector3(4.9, 1.5, 0.1)
 
-[sub_resource type="BoxMesh" id="BoxMesh_obs2_wall_east_a"]
-size = Vector3(0.1, 3.4, 1.75)
+[sub_resource type="BoxMesh" id="stair_BoxMesh_6"]
+size = Vector3(4.9, 4.5, 0.1)
 
+[sub_resource type="BoxMesh" id="stair_BoxMesh_7"]
+size = Vector3(4.9, 0.85, 0.1)
 
-[sub_resource type="BoxMesh" id="BoxMesh_obs2_wall_east_b"]
-size = Vector3(0.1, 3.4, 2.38)
+[sub_resource type="BoxMesh" id="stair_BoxMesh_8"]
+size = Vector3(1.895, 2.15, 0.1)
 
+[sub_resource type="BoxMesh" id="stair_BoxMesh_9"]
+size = Vector3(4.9, 0.95, 0.1)
 
-[sub_resource type="BoxMesh" id="BoxMesh_obs2_wall_east_c"]
-size = Vector3(0.1, 1.47, 1.99)
+[sub_resource type="BoxMesh" id="stair_BoxMesh_10"]
+size = Vector3(1.4, 2.2, 0.1)
 
+[sub_resource type="BoxMesh" id="stair_BoxMesh_11"]
+size = Vector3(0.1, 2.2, 0.5)
 
-[sub_resource type="BoxMesh" id="BoxMesh_obs2_wall_east_d"]
-size = Vector3(0.1, 1.93, 1.99)
+[sub_resource type="BoxMesh" id="stair_BoxMesh_12"]
+size = Vector3(1.4, 0.1, 0.5)
 
+[sub_resource type="BoxMesh" id="stair_BoxMesh_13"]
+size = Vector3(4.8, 1.48, 1.2)
 
-[sub_resource type="BoxMesh" id="BoxMesh_obs2_wall1_header_a"]
-size = Vector3(0.1, 0.4, 2.43)
+[sub_resource type="BoxMesh" id="stair_BoxMesh_14"]
+size = Vector3(4.8, 0.02, 1.2)
 
+[sub_resource type="BoxMesh" id="stair_BoxMesh_15"]
+size = Vector3(4.8, 0.2, 2)
 
-[sub_resource type="BoxMesh" id="BoxMesh_obs2_wall1_header_b"]
-size = Vector3(0.1, 0.4, 1.55)
+[sub_resource type="BoxMesh" id="stair_BoxMesh_16"]
+size = Vector3(4.8, 0.02, 2)
 
+[sub_resource type="BoxMesh" id="stair_BoxMesh_17"]
+size = Vector3(2.1, 0.26, 0.302)
 
-[sub_resource type="BoxMesh" id="BoxMesh_obs2_wall1_header_c"]
-size = Vector3(0.1, 0.4, 2.14)
+[sub_resource type="BoxMesh" id="stair_BoxMesh_slab"]
+size = Vector3(2.1, 0.33, 2.83019)
 
+[sub_resource type="BoxMesh" id="stair_BoxMesh_18"]
+size = Vector3(0.5, 1.1, 0.1)
 
-[sub_resource type="BoxMesh" id="BoxMesh_obs2_slab_a"]
-size = Vector3(3.61, 0.1, 3.17)
+[sub_resource type="StandardMaterial3D" id="stair_MatRail"]
+albedo_color = Color(0.74, 0.75, 0.76, 1)
+metallic = 0.18
+roughness = 0.38
 
+[sub_resource type="BoxMesh" id="stair_BoxMesh_19"]
+size = Vector3(0.032, 1, 0.032)
 
-[sub_resource type="BoxMesh" id="BoxMesh_obs2_slab_b"]
-size = Vector3(5.91, 0.1, 3.17)
+[sub_resource type="BoxMesh" id="stair_BoxMesh_20"]
+size = Vector3(0.042, 0.042, 2.83019)
 
+[sub_resource type="BoxMesh" id="stair_BoxMesh_21"]
+size = Vector3(0.042, 0.042, 2.6)
 
-[sub_resource type="BoxMesh" id="BoxMesh_obs2_slab_c"]
-size = Vector3(6.81, 0.1, 2.83)
+[sub_resource type="BoxMesh" id="stair_BoxMesh_22"]
+size = Vector3(0.042, 0.042, 0.5)
 
+[sub_resource type="StandardMaterial3D" id="stair_MatStairPanel"]
+albedo_color = Color(0.92, 0.92, 0.9, 1)
+roughness = 0.35
+emission_enabled = true
+emission = Color(1, 0.96, 0.9, 1)
+emission_energy_multiplier = 2.0
 
-[sub_resource type="BoxMesh" id="BoxMesh_obs2_slab_d"]
-size = Vector3(2.71, 0.1, 2.83)
+[sub_resource type="BoxMesh" id="stair_BoxMesh_23"]
+size = Vector3(0.34, 0.03, 0.34)
 
+[sub_resource type="StandardMaterial3D" id="stair_MatDoorMetal"]
+albedo_color = Color(0.3, 0.31, 0.32, 1)
+metallic = 0.12
+roughness = 0.62
 
-[sub_resource type="PrismMesh" id="PrismMesh_wall_5_b"]
-size = Vector3(3.51, 3.4, 0.1)
-left_to_right = true
+[sub_resource type="BoxMesh" id="stair_BoxMesh_24"]
+size = Vector3(0.05, 2.405, 0.05)
 
-[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_wall_5_b"]
-points = PackedVector3Array(1.755, 1.7, 0.05, 1.755, 1.7, -0.05, -1.755, -1.7, 0.05, -1.755, -1.7, -0.05, 1.755, -1.7, 0.05, 1.755, -1.7, -0.05)
+[sub_resource type="BoxMesh" id="stair_BoxMesh_25"]
+size = Vector3(0.05, 0.755, 0.05)
 
-[sub_resource type="PrismMesh" id="PrismMesh_wall_6_b"]
-size = Vector3(2.38, 3.4, 0.1)
-left_to_right = true
+[sub_resource type="BoxMesh" id="stair_BoxMesh_26"]
+size = Vector3(0.5, 0.16, 0.08)
 
-[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_wall_6_b"]
-points = PackedVector3Array(1.19, 1.7, 0.05, 1.19, 1.7, -0.05, -1.19, -1.7, 0.05, -1.19, -1.7, -0.05, 1.19, -1.7, 0.05, 1.19, -1.7, -0.05)
-
-[sub_resource type="PrismMesh" id="PrismMesh_wall_1_header_2_b"]
-size = Vector3(1.55, 0.4, 0.1)
-left_to_right = true
-
-[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_wall_1_header_2_b"]
-points = PackedVector3Array(0.775, 0.2, 0.05, 0.775, 0.2, -0.05, -0.775, -0.2, 0.05, -0.775, -0.2, -0.05, 0.775, -0.2, 0.05, 0.775, -0.2, -0.05)
-
-[sub_resource type="PrismMesh" id="PrismMesh_floor_2_b"]
-size = Vector3(5.91, 3.17, 0.1)
-left_to_right = true
-
-[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_floor_2_b"]
-points = PackedVector3Array(2.955, 1.585, 0.05, 2.955, 1.585, -0.05, -2.955, -1.585, 0.05, -2.955, -1.585, -0.05, 2.955, -1.585, 0.05, 2.955, -1.585, -0.05)
-
-[sub_resource type="PrismMesh" id="PrismMesh_ceiling_2_b"]
-size = Vector3(5.91, 3.17, 0.1)
-left_to_right = true
-
-[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_ceiling_2_b"]
-points = PackedVector3Array(2.955, 1.585, 0.05, 2.955, 1.585, -0.05, -2.955, -1.585, 0.05, -2.955, -1.585, -0.05, 2.955, -1.585, 0.05, 2.955, -1.585, -0.05)
-
-[sub_resource type="PrismMesh" id="PrismMesh_trap_wall_5_c"]
-size = Vector3(2.002, 2.23, 0.1)
-left_to_right = false
-
-[sub_resource type="BoxMesh" id="BoxMesh_trap_wall_5_c"]
-size = Vector3(1.638, 2.23, 0.1)
-
-[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_trap_wall_5_c"]
-points = PackedVector3Array(1.001, 1.115, 0.05, 1.001, 1.115, -0.05, -1.001, -1.115, 0.05, -1.001, -1.115, -0.05, 1.001, -1.115, 0.05, 1.001, -1.115, -0.05)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_trap_wall_5_c"]
-size = Vector3(1.638, 2.23, 0.1)
-
-[sub_resource type="PrismMesh" id="PrismMesh_trap_wall_6_c"]
-size = Vector3(1.095, 1.47, 0.1)
-left_to_right = false
-
-[sub_resource type="BoxMesh" id="BoxMesh_trap_wall_6_c"]
-size = Vector3(0.895, 1.47, 0.1)
-
-[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_trap_wall_6_c"]
-points = PackedVector3Array(0.5475, 0.735, 0.05, 0.5475, 0.735, -0.05, -0.5475, -0.735, 0.05, -0.5475, -0.735, -0.05, 0.5475, -0.735, 0.05, 0.5475, -0.735, -0.05)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_trap_wall_6_c"]
-size = Vector3(0.895, 1.47, 0.1)
-
-[sub_resource type="PrismMesh" id="PrismMesh_trap_wall_1_header_2_c"]
-size = Vector3(1.177, 0.4, 0.1)
-left_to_right = false
-
-[sub_resource type="BoxMesh" id="BoxMesh_trap_wall_1_header_2_c"]
-size = Vector3(0.963, 0.4, 0.1)
-
-[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_trap_wall_1_header_2_c"]
-points = PackedVector3Array(0.5885, 0.2, 0.05, 0.5885, 0.2, -0.05, -0.5885, -0.2, 0.05, -0.5885, -0.2, -0.05, 0.5885, -0.2, 0.05, 0.5885, -0.2, -0.05)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_trap_wall_1_header_2_c"]
-size = Vector3(0.963, 0.4, 0.1)
-
-[sub_resource type="PrismMesh" id="PrismMesh_trap_floor_2_c"]
-size = Vector3(3.746, 2.83, 0.1)
-left_to_right = false
-
-[sub_resource type="BoxMesh" id="BoxMesh_trap_floor_2_c"]
-size = Vector3(3.064, 2.83, 0.1)
-
-[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_trap_floor_2_c"]
-points = PackedVector3Array(1.873, 1.415, 0.05, 1.873, 1.415, -0.05, -1.873, -1.415, 0.05, -1.873, -1.415, -0.05, 1.873, -1.415, 0.05, 1.873, -1.415, -0.05)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_trap_floor_2_c"]
-size = Vector3(3.064, 2.83, 0.1)
-
-[sub_resource type="PrismMesh" id="PrismMesh_trap_ceiling_2_c"]
-size = Vector3(3.746, 2.83, 0.1)
-left_to_right = false
-
-[sub_resource type="BoxMesh" id="BoxMesh_trap_ceiling_2_c"]
-size = Vector3(3.064, 2.83, 0.1)
-
-[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_trap_ceiling_2_c"]
-points = PackedVector3Array(1.873, 1.415, 0.05, 1.873, 1.415, -0.05, -1.873, -1.415, 0.05, -1.873, -1.415, -0.05, 1.873, -1.415, 0.05, 1.873, -1.415, -0.05)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_trap_ceiling_2_c"]
-size = Vector3(3.064, 2.83, 0.1)
+[sub_resource type="StandardMaterial3D" id="stair_MatAlcove"]
+albedo_color = Color(0.045, 0.047, 0.05, 1)
+roughness = 0.92
 
 [node name="Main" type="Node3D" unique_id=2012244315]
 
@@ -1456,11 +1546,6 @@ shape = SubResource("BoxShape3D_corridor_left_far")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 2.55, 14)
 visible = false
 shape = SubResource("BoxShape3D_corridor_left_header")
-
-[node name="Wall Far" type="CollisionShape3D" parent="Corridor 1/CorridorCollision" unique_id=204839206]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 34)
-visible = false
-shape = SubResource("BoxShape3D_corridor_end")
 
 [node name="Wall Near Left" type="CollisionShape3D" parent="Corridor 1/CorridorCollision" unique_id=204839207]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.525, 1.5, 4)
@@ -2293,7 +2378,7 @@ script = ExtResource("room_info_script")
 status = "CRITICAL"
 anomalies_text = "NOT APPLICABLE"
 
-[node name="Room Decompose" type="Node3D" parent="Observation Room/Observation Room Part b" unique_id=2147483700]
+[node name="Room Decompose" type="Node3D" parent="Observation Room/Observation Room Part b" unique_id=-2147483596]
 script = ExtResource("room_decompose_script")
 
 [node name="Observation Room Threshold 2" type="MeshInstance3D" parent="Observation Room/Observation Room Part b" unique_id=2147483110]
@@ -2312,243 +2397,221 @@ shape = SubResource("BoxShape3D_obs2_threshold")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.675, 1.7, 23.6)
 
 [node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 5 A" unique_id=2147483530]
-mesh = SubResource("BoxMesh_obs2_wall_north_a")
 material_override = ExtResource("3_344ge")
+mesh = SubResource("BoxMesh_obs2_wall_north_a")
 
 [node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 5 A" unique_id=2147483531]
 visible = false
 shape = SubResource("BoxShape3D_obs2_wall_north_a")
 
-
-
 [node name="Observation Room Wall 5 B 1" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483381]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6150000, 1.7000000, 23.6000000)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.615, 1.7, 23.6)
 
-[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 5 B 1" unique_id=2147483800]
-mesh = SubResource("PrismMesh_wall_5_b")
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 5 B 1" unique_id=-2147483496]
 material_override = ExtResource("3_344ge")
+mesh = SubResource("PrismMesh_wall_5_b")
 
-[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 5 B 1" unique_id=2147483801]
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 5 B 1" unique_id=-2147483495]
 visible = false
 shape = SubResource("ConvexPolygonShape3D_wall_5_b")
 
-[node name="Observation Room Wall 5 B 2" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483802]
-transform = Transform3D(-1, 0, 0, 0, -1, 0, 0, 0, 1, 6.6150000, 1.7000000, 23.6000000)
+[node name="Observation Room Wall 5 B 2" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=-2147483494]
+transform = Transform3D(-1, 0, 0, 0, -1, 0, 0, 0, 1, 6.615, 1.7, 23.6)
 
-[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 5 B 2" unique_id=2147483803]
-mesh = SubResource("PrismMesh_wall_5_b")
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 5 B 2" unique_id=-2147483493]
 material_override = ExtResource("3_344ge")
+mesh = SubResource("PrismMesh_wall_5_b")
 
-[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 5 B 2" unique_id=2147483804]
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 5 B 2" unique_id=-2147483492]
 visible = false
 shape = SubResource("ConvexPolygonShape3D_wall_5_b")
-
-
 
 [node name="Observation Room Wall 5 C 1" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483382]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.3710000, 1.1150000, 23.6000000)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.371, 1.115, 23.6)
 
-[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 5 C 1" unique_id=2147483825]
-mesh = SubResource("PrismMesh_trap_wall_5_c")
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 5 C 1" unique_id=-2147483471]
 material_override = ExtResource("3_344ge")
+mesh = SubResource("PrismMesh_trap_wall_5_c")
 
-[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 5 C 1" unique_id=2147483826]
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 5 C 1" unique_id=-2147483470]
 visible = false
 shape = SubResource("ConvexPolygonShape3D_trap_wall_5_c")
 
-[node name="Observation Room Wall 5 C 2" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483827]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.1910000, 1.1150000, 23.6000000)
+[node name="Observation Room Wall 5 C 2" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=-2147483469]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.191, 1.115, 23.6)
 
-[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 5 C 2" unique_id=2147483828]
-mesh = SubResource("BoxMesh_trap_wall_5_c")
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 5 C 2" unique_id=-2147483468]
 material_override = ExtResource("3_344ge")
+mesh = SubResource("BoxMesh_trap_wall_5_c")
 
-[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 5 C 2" unique_id=2147483829]
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 5 C 2" unique_id=-2147483467]
 visible = false
 shape = SubResource("BoxShape3D_trap_wall_5_c")
 
-[node name="Observation Room Wall 5 C 3" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483830]
-transform = Transform3D(-1, 0, 0, 0, -1, 0, 0, 0, 1, 9.3710000, 1.1150000, 23.6000000)
+[node name="Observation Room Wall 5 C 3" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=-2147483466]
+transform = Transform3D(-1, 0, 0, 0, -1, 0, 0, 0, 1, 9.371, 1.115, 23.6)
 
-[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 5 C 3" unique_id=2147483831]
-mesh = SubResource("PrismMesh_trap_wall_5_c")
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 5 C 3" unique_id=-2147483465]
 material_override = ExtResource("3_344ge")
+mesh = SubResource("PrismMesh_trap_wall_5_c")
 
-[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 5 C 3" unique_id=2147483832]
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 5 C 3" unique_id=-2147483464]
 visible = false
 shape = SubResource("ConvexPolygonShape3D_trap_wall_5_c")
-
-
 
 [node name="Observation Room Wall 5 D" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483383]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.19, 2.815, 23.6)
 
 [node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 5 D" unique_id=2147483536]
-mesh = SubResource("BoxMesh_obs2_wall_north_d")
 material_override = ExtResource("3_344ge")
+mesh = SubResource("BoxMesh_obs2_wall_north_d")
 
 [node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 5 D" unique_id=2147483537]
 visible = false
 shape = SubResource("BoxShape3D_obs2_wall_north_d")
 
-
-
 [node name="Observation Room Wall 6 A" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483101]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.05, 1.7, 18.365)
 
 [node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 6 A" unique_id=2147483538]
-mesh = SubResource("BoxMesh_obs2_wall_east_a")
 material_override = ExtResource("3_344ge")
+mesh = SubResource("BoxMesh_obs2_wall_east_a")
 
 [node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 6 A" unique_id=2147483539]
 visible = false
 shape = SubResource("BoxShape3D_obs2_wall_east_a")
 
-
-
 [node name="Observation Room Wall 6 B 1" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483387]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 12.0500000, 1.7000000, 20.4300000)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 12.05, 1.7, 20.43)
 
-[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 6 B 1" unique_id=2147483805]
-mesh = SubResource("PrismMesh_wall_6_b")
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 6 B 1" unique_id=-2147483491]
 material_override = ExtResource("3_344ge")
+mesh = SubResource("PrismMesh_wall_6_b")
 
-[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 6 B 1" unique_id=2147483806]
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 6 B 1" unique_id=-2147483490]
 visible = false
 shape = SubResource("ConvexPolygonShape3D_wall_6_b")
 
-[node name="Observation Room Wall 6 B 2" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483807]
-transform = Transform3D(0, 0, 1, 0, -1, 0, 1, 0, 0, 12.0500000, 1.7000000, 20.4300000)
+[node name="Observation Room Wall 6 B 2" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=-2147483489]
+transform = Transform3D(0, 0, 1, 0, -1, 0, 1, 0, 0, 12.05, 1.7, 20.43)
 
-[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 6 B 2" unique_id=2147483808]
-mesh = SubResource("PrismMesh_wall_6_b")
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 6 B 2" unique_id=-2147483488]
 material_override = ExtResource("3_344ge")
+mesh = SubResource("PrismMesh_wall_6_b")
 
-[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 6 B 2" unique_id=2147483809]
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 6 B 2" unique_id=-2147483487]
 visible = false
 shape = SubResource("ConvexPolygonShape3D_wall_6_b")
-
-
 
 [node name="Observation Room Wall 6 C 1" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483388]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 12.0500000, 0.7350000, 22.1675000)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 12.05, 0.735, 22.1675)
 
-[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 6 C 1" unique_id=2147483833]
-mesh = SubResource("PrismMesh_trap_wall_6_c")
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 6 C 1" unique_id=-2147483463]
 material_override = ExtResource("3_344ge")
+mesh = SubResource("PrismMesh_trap_wall_6_c")
 
-[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 6 C 1" unique_id=2147483834]
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 6 C 1" unique_id=-2147483462]
 visible = false
 shape = SubResource("ConvexPolygonShape3D_trap_wall_6_c")
 
-[node name="Observation Room Wall 6 C 2" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483835]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 12.0500000, 0.7350000, 23.1625000)
+[node name="Observation Room Wall 6 C 2" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=-2147483461]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 12.05, 0.735, 23.1625)
 
-[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 6 C 2" unique_id=2147483836]
-mesh = SubResource("BoxMesh_trap_wall_6_c")
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 6 C 2" unique_id=-2147483460]
 material_override = ExtResource("3_344ge")
+mesh = SubResource("BoxMesh_trap_wall_6_c")
 
-[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 6 C 2" unique_id=2147483837]
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 6 C 2" unique_id=-2147483459]
 visible = false
 shape = SubResource("BoxShape3D_trap_wall_6_c")
 
-[node name="Observation Room Wall 6 C 3" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483838]
-transform = Transform3D(0, 0, 1, 0, -1, 0, 1, 0, 0, 12.0500000, 0.7350000, 22.1675000)
+[node name="Observation Room Wall 6 C 3" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=-2147483458]
+transform = Transform3D(0, 0, 1, 0, -1, 0, 1, 0, 0, 12.05, 0.735, 22.1675)
 
-[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 6 C 3" unique_id=2147483839]
-mesh = SubResource("PrismMesh_trap_wall_6_c")
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 6 C 3" unique_id=-2147483457]
 material_override = ExtResource("3_344ge")
+mesh = SubResource("PrismMesh_trap_wall_6_c")
 
-[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 6 C 3" unique_id=2147483840]
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 6 C 3" unique_id=-2147483456]
 visible = false
 shape = SubResource("ConvexPolygonShape3D_trap_wall_6_c")
-
-
 
 [node name="Observation Room Wall 6 D" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483389]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.05, 2.435, 22.615)
 
 [node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 6 D" unique_id=2147483544]
-mesh = SubResource("BoxMesh_obs2_wall_east_d")
 material_override = ExtResource("3_344ge")
+mesh = SubResource("BoxMesh_obs2_wall_east_d")
 
 [node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 6 D" unique_id=2147483545]
 visible = false
 shape = SubResource("BoxShape3D_obs2_wall_east_d")
 
-
-
 [node name="Observation Room Wall 1 Header 2 A" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483102]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.45, 3.2, 18.705)
 
 [node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 1 Header 2 A" unique_id=2147483546]
-mesh = SubResource("BoxMesh_obs2_wall1_header_a")
 material_override = ExtResource("3_344ge")
+mesh = SubResource("BoxMesh_obs2_wall1_header_a")
 
 [node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 1 Header 2 A" unique_id=2147483547]
 visible = false
 shape = SubResource("BoxShape3D_obs2_wall1_header_a")
 
-
-
 [node name="Observation Room Wall 1 Header 2 B 1" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483393]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.4500000, 3.2000000, 20.6950000)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.45, 3.2, 20.695)
 
-[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 1 Header 2 B 1" unique_id=2147483810]
-mesh = SubResource("PrismMesh_wall_1_header_2_b")
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 1 Header 2 B 1" unique_id=-2147483486]
 material_override = ExtResource("3_344ge")
+mesh = SubResource("PrismMesh_wall_1_header_2_b")
 
-[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 1 Header 2 B 1" unique_id=2147483811]
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 1 Header 2 B 1" unique_id=-2147483485]
 visible = false
 shape = SubResource("ConvexPolygonShape3D_wall_1_header_2_b")
 
-[node name="Observation Room Wall 1 Header 2 B 2" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483812]
-transform = Transform3D(0, 0, 1, 0, -1, 0, 1, 0, 0, 2.4500000, 3.2000000, 20.6950000)
+[node name="Observation Room Wall 1 Header 2 B 2" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=-2147483484]
+transform = Transform3D(0, 0, 1, 0, -1, 0, 1, 0, 0, 2.45, 3.2, 20.695)
 
-[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 1 Header 2 B 2" unique_id=2147483813]
-mesh = SubResource("PrismMesh_wall_1_header_2_b")
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 1 Header 2 B 2" unique_id=-2147483483]
 material_override = ExtResource("3_344ge")
+mesh = SubResource("PrismMesh_wall_1_header_2_b")
 
-[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 1 Header 2 B 2" unique_id=2147483814]
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 1 Header 2 B 2" unique_id=-2147483482]
 visible = false
 shape = SubResource("ConvexPolygonShape3D_wall_1_header_2_b")
-
-
 
 [node name="Observation Room Wall 1 Header 2 C 1" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483394]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.4500000, 3.2000000, 22.0585000)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.45, 3.2, 22.0585)
 
-[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 1 Header 2 C 1" unique_id=2147483841]
-mesh = SubResource("PrismMesh_trap_wall_1_header_2_c")
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 1 Header 2 C 1" unique_id=-2147483455]
 material_override = ExtResource("3_344ge")
+mesh = SubResource("PrismMesh_trap_wall_1_header_2_c")
 
-[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 1 Header 2 C 1" unique_id=2147483842]
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 1 Header 2 C 1" unique_id=-2147483454]
 visible = false
 shape = SubResource("ConvexPolygonShape3D_trap_wall_1_header_2_c")
 
-[node name="Observation Room Wall 1 Header 2 C 2" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483843]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.4500000, 3.2000000, 23.1285000)
+[node name="Observation Room Wall 1 Header 2 C 2" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=-2147483453]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.45, 3.2, 23.1285)
 
-[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 1 Header 2 C 2" unique_id=2147483844]
-mesh = SubResource("BoxMesh_trap_wall_1_header_2_c")
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 1 Header 2 C 2" unique_id=-2147483452]
 material_override = ExtResource("3_344ge")
+mesh = SubResource("BoxMesh_trap_wall_1_header_2_c")
 
-[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 1 Header 2 C 2" unique_id=2147483845]
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 1 Header 2 C 2" unique_id=-2147483451]
 visible = false
 shape = SubResource("BoxShape3D_trap_wall_1_header_2_c")
 
-[node name="Observation Room Wall 1 Header 2 C 3" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483846]
-transform = Transform3D(0, 0, 1, 0, -1, 0, 1, 0, 0, 2.4500000, 3.2000000, 22.0585000)
+[node name="Observation Room Wall 1 Header 2 C 3" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=-2147483450]
+transform = Transform3D(0, 0, 1, 0, -1, 0, 1, 0, 0, 2.45, 3.2, 22.0585)
 
-[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 1 Header 2 C 3" unique_id=2147483847]
-mesh = SubResource("PrismMesh_trap_wall_1_header_2_c")
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 1 Header 2 C 3" unique_id=-2147483449]
 material_override = ExtResource("3_344ge")
+mesh = SubResource("PrismMesh_trap_wall_1_header_2_c")
 
-[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 1 Header 2 C 3" unique_id=2147483848]
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Wall 1 Header 2 C 3" unique_id=-2147483448]
 visible = false
 shape = SubResource("ConvexPolygonShape3D_trap_wall_1_header_2_c")
-
-
 
 [node name="Observation Room Floor 2 A" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=1588224199]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.295, 0, 19.135)
@@ -2561,66 +2624,60 @@ surface_material_override/0 = ExtResource("40_floor")
 visible = false
 shape = SubResource("BoxShape3D_obs2_slab_a")
 
-
-
 [node name="Observation Room Floor 2 B 1" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483411]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 9.0550000, 0.0000000, 19.1350000)
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 9.055, 0, 19.135)
 
-[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Floor 2 B 1" unique_id=2147483815]
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Floor 2 B 1" unique_id=-2147483481]
 mesh = SubResource("PrismMesh_floor_2_b")
 surface_material_override/0 = ExtResource("40_floor")
 
-[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Floor 2 B 1" unique_id=2147483816]
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Floor 2 B 1" unique_id=-2147483480]
 visible = false
 shape = SubResource("ConvexPolygonShape3D_floor_2_b")
 
-[node name="Observation Room Floor 2 B 2" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483817]
-transform = Transform3D(-1, 0, 0, 0, 0, 1, 0, 1, 0, 9.0550000, 0.0000000, 19.1350000)
+[node name="Observation Room Floor 2 B 2" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=-2147483479]
+transform = Transform3D(-1, 0, 0, 0, 0, 1, 0, 1, 0, 9.055, 0, 19.135)
 
-[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Floor 2 B 2" unique_id=2147483818]
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Floor 2 B 2" unique_id=-2147483478]
 mesh = SubResource("PrismMesh_floor_2_b")
 surface_material_override/0 = ExtResource("40_floor")
 
-[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Floor 2 B 2" unique_id=2147483819]
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Floor 2 B 2" unique_id=-2147483477]
 visible = false
 shape = SubResource("ConvexPolygonShape3D_floor_2_b")
-
-
 
 [node name="Observation Room Floor 2 C 1" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483412]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 4.3630000, 0.0000000, 22.1350000)
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 4.363, 0, 22.135)
 
-[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Floor 2 C 1" unique_id=2147483849]
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Floor 2 C 1" unique_id=-2147483447]
 mesh = SubResource("PrismMesh_trap_floor_2_c")
 surface_material_override/0 = ExtResource("40_floor")
 
-[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Floor 2 C 1" unique_id=2147483850]
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Floor 2 C 1" unique_id=-2147483446]
 visible = false
 shape = SubResource("ConvexPolygonShape3D_trap_floor_2_c")
 
-[node name="Observation Room Floor 2 C 2" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483851]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 7.7680000, 0.0000000, 22.1350000)
+[node name="Observation Room Floor 2 C 2" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=-2147483445]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 7.768, 0, 22.135)
 
-[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Floor 2 C 2" unique_id=2147483852]
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Floor 2 C 2" unique_id=-2147483444]
 mesh = SubResource("BoxMesh_trap_floor_2_c")
 surface_material_override/0 = ExtResource("40_floor")
 
-[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Floor 2 C 2" unique_id=2147483853]
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Floor 2 C 2" unique_id=-2147483443]
 visible = false
 shape = SubResource("BoxShape3D_trap_floor_2_c")
 
-[node name="Observation Room Floor 2 C 3" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483854]
-transform = Transform3D(-1, 0, 0, 0, 0, 1, 0, 1, 0, 4.3630000, 0.0000000, 22.1350000)
+[node name="Observation Room Floor 2 C 3" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=-2147483442]
+transform = Transform3D(-1, 0, 0, 0, 0, 1, 0, 1, 0, 4.363, 0, 22.135)
 
-[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Floor 2 C 3" unique_id=2147483855]
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Floor 2 C 3" unique_id=-2147483441]
 mesh = SubResource("PrismMesh_trap_floor_2_c")
 surface_material_override/0 = ExtResource("40_floor")
 
-[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Floor 2 C 3" unique_id=2147483856]
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Floor 2 C 3" unique_id=-2147483440]
 visible = false
 shape = SubResource("ConvexPolygonShape3D_trap_floor_2_c")
-
-
 
 [node name="Observation Room Floor 2 D" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483413]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.655, 0, 22.135)
@@ -2633,92 +2690,82 @@ surface_material_override/0 = ExtResource("40_floor")
 visible = false
 shape = SubResource("BoxShape3D_obs2_slab_d")
 
-
-
 [node name="Observation Room Ceiling 2 A" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483103]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.295, 3.44, 19.135)
 
 [node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Ceiling 2 A" unique_id=2147483560]
-mesh = SubResource("BoxMesh_obs2_slab_a")
 material_override = ExtResource("36_stucco_ceiling")
+mesh = SubResource("BoxMesh_obs2_slab_a")
 
 [node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Ceiling 2 A" unique_id=2147483561]
 visible = false
 shape = SubResource("BoxShape3D_obs2_slab_a")
 
-
-
 [node name="Observation Room Ceiling 2 B 1" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483414]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 9.0550000, 3.4400000, 19.1350000)
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 9.055, 3.44, 19.135)
 
-[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Ceiling 2 B 1" unique_id=2147483820]
-mesh = SubResource("PrismMesh_ceiling_2_b")
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Ceiling 2 B 1" unique_id=-2147483476]
 material_override = ExtResource("36_stucco_ceiling")
+mesh = SubResource("PrismMesh_ceiling_2_b")
 
-[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Ceiling 2 B 1" unique_id=2147483821]
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Ceiling 2 B 1" unique_id=-2147483475]
 visible = false
 shape = SubResource("ConvexPolygonShape3D_ceiling_2_b")
 
-[node name="Observation Room Ceiling 2 B 2" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483822]
-transform = Transform3D(-1, 0, 0, 0, 0, 1, 0, 1, 0, 9.0550000, 3.4400000, 19.1350000)
+[node name="Observation Room Ceiling 2 B 2" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=-2147483474]
+transform = Transform3D(-1, 0, 0, 0, 0, 1, 0, 1, 0, 9.055, 3.44, 19.135)
 
-[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Ceiling 2 B 2" unique_id=2147483823]
-mesh = SubResource("PrismMesh_ceiling_2_b")
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Ceiling 2 B 2" unique_id=-2147483473]
 material_override = ExtResource("36_stucco_ceiling")
+mesh = SubResource("PrismMesh_ceiling_2_b")
 
-[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Ceiling 2 B 2" unique_id=2147483824]
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Ceiling 2 B 2" unique_id=-2147483472]
 visible = false
 shape = SubResource("ConvexPolygonShape3D_ceiling_2_b")
-
-
 
 [node name="Observation Room Ceiling 2 C 1" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483415]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 4.3630000, 3.4400000, 22.1350000)
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 4.363, 3.44, 22.135)
 
-[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Ceiling 2 C 1" unique_id=2147483857]
-mesh = SubResource("PrismMesh_trap_ceiling_2_c")
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Ceiling 2 C 1" unique_id=-2147483439]
 material_override = ExtResource("36_stucco_ceiling")
+mesh = SubResource("PrismMesh_trap_ceiling_2_c")
 
-[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Ceiling 2 C 1" unique_id=2147483858]
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Ceiling 2 C 1" unique_id=-2147483438]
 visible = false
 shape = SubResource("ConvexPolygonShape3D_trap_ceiling_2_c")
 
-[node name="Observation Room Ceiling 2 C 2" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483859]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 7.7680000, 3.4400000, 22.1350000)
+[node name="Observation Room Ceiling 2 C 2" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=-2147483437]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 7.768, 3.44, 22.135)
 
-[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Ceiling 2 C 2" unique_id=2147483860]
-mesh = SubResource("BoxMesh_trap_ceiling_2_c")
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Ceiling 2 C 2" unique_id=-2147483436]
 material_override = ExtResource("36_stucco_ceiling")
+mesh = SubResource("BoxMesh_trap_ceiling_2_c")
 
-[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Ceiling 2 C 2" unique_id=2147483861]
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Ceiling 2 C 2" unique_id=-2147483435]
 visible = false
 shape = SubResource("BoxShape3D_trap_ceiling_2_c")
 
-[node name="Observation Room Ceiling 2 C 3" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483862]
-transform = Transform3D(-1, 0, 0, 0, 0, 1, 0, 1, 0, 4.3630000, 3.4400000, 22.1350000)
+[node name="Observation Room Ceiling 2 C 3" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=-2147483434]
+transform = Transform3D(-1, 0, 0, 0, 0, 1, 0, 1, 0, 4.363, 3.44, 22.135)
 
-[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Ceiling 2 C 3" unique_id=2147483863]
-mesh = SubResource("PrismMesh_trap_ceiling_2_c")
+[node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Ceiling 2 C 3" unique_id=-2147483433]
 material_override = ExtResource("36_stucco_ceiling")
+mesh = SubResource("PrismMesh_trap_ceiling_2_c")
 
-[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Ceiling 2 C 3" unique_id=2147483864]
+[node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Ceiling 2 C 3" unique_id=-2147483432]
 visible = false
 shape = SubResource("ConvexPolygonShape3D_trap_ceiling_2_c")
-
-
 
 [node name="Observation Room Ceiling 2 D" type="StaticBody3D" parent="Observation Room/Observation Room Part b" unique_id=2147483416]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.655, 3.44, 22.135)
 
 [node name="Mesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Observation Room Ceiling 2 D" unique_id=2147483566]
-mesh = SubResource("BoxMesh_obs2_slab_d")
 material_override = ExtResource("36_stucco_ceiling")
+mesh = SubResource("BoxMesh_obs2_slab_d")
 
 [node name="Collision" type="CollisionShape3D" parent="Observation Room/Observation Room Part b/Observation Room Ceiling 2 D" unique_id=2147483567]
 visible = false
 shape = SubResource("BoxShape3D_obs2_slab_d")
-
-
 
 [node name="Lab Light 1 Panel" type="MeshInstance3D" parent="Observation Room/Observation Room Part b" unique_id=2147483120]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.9, 3.38, 19.3)
@@ -2806,8 +2853,8 @@ length_scale = 1.8
 bend_heading = 30.0
 
 [node name="StrapMesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Operating Table/Strap 1" unique_id=1063024577]
-material_override = SubResource("StandardMaterial3D_v2nl5")
-mesh = SubResource("ArrayMesh_dmskm")
+material_override = SubResource("StandardMaterial3D_dmskm")
+mesh = SubResource("ArrayMesh_xdkp6")
 
 [node name="Strap 2" type="Path3D" parent="Observation Room/Observation Room Part b/Operating Table" unique_id=2147483134]
 transform = Transform3D(0.9902681, 0, 0.1391731, 0, 1, 0, -0.1391731, 0, 0.9902681, 0, 0.94, -0.281)
@@ -2818,8 +2865,8 @@ length_scale = 1.8
 phase = 2.1
 
 [node name="StrapMesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Operating Table/Strap 2" unique_id=692743375]
-material_override = SubResource("StandardMaterial3D_xdkp6")
-mesh = SubResource("ArrayMesh_54nrm")
+material_override = SubResource("StandardMaterial3D_54nrm")
+mesh = SubResource("ArrayMesh_55jeb")
 
 [node name="Strap 3" type="Path3D" parent="Observation Room/Observation Room Part b/Operating Table" unique_id=2147483135]
 transform = Transform3D(0.9945219, 0, -0.1045285, 0, 1, 0, 0.1045285, 0, 0.9945219, 0.55, 0.94, -0.281)
@@ -2830,8 +2877,8 @@ bend_heading = -30.0
 phase = 4.2
 
 [node name="StrapMesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Operating Table/Strap 3" unique_id=606513129]
-material_override = SubResource("StandardMaterial3D_55jeb")
-mesh = SubResource("ArrayMesh_gsvbx")
+material_override = SubResource("StandardMaterial3D_gsvbx")
+mesh = SubResource("ArrayMesh_bv80c")
 
 [node name="Surgical Lamp" type="Node3D" parent="Observation Room/Observation Room Part b" unique_id=2147483136]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.25, 3.39, 20.6)
@@ -3512,6 +3559,561 @@ transform = Transform3D(0.9968926, 0.0366394, 0.0697326, -0.0348875, 0.9990484, 
 visible = false
 shape = SubResource("BoxShape3D_lab_shelf")
 metadata/original_transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.8, 1.1, 23.3)
+
+[node name="Stairwell" type="Node3D" parent="." unique_id=943448846]
+script = ExtResource("room_info_script")
+location = "STAIRWELL"
+
+[node name="StairwellCollision" type="StaticBody3D" parent="Stairwell" unique_id=1764954885]
+
+[node name="Floor" type="CollisionShape3D" parent="Stairwell/StairwellCollision" unique_id=2039019263]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 36.8)
+visible = false
+shape = SubResource("stair_BoxShape3D_floor_cut")
+
+[node name="Ceiling" type="CollisionShape3D" parent="Stairwell/StairwellCollision" unique_id=1438258738]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.05, 36.8)
+visible = false
+shape = SubResource("stair_BoxShape3D_floor")
+
+[node name="Wall Left" type="CollisionShape3D" parent="Stairwell/StairwellCollision" unique_id=1969568906]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.45, 3, 36.8)
+visible = false
+shape = SubResource("stair_BoxShape3D_wall_side")
+
+[node name="Wall Right" type="CollisionShape3D" parent="Stairwell/StairwellCollision" unique_id=180080144]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.45, 3, 36.8)
+visible = false
+shape = SubResource("stair_BoxShape3D_wall_side")
+
+[node name="Wall Back" type="CollisionShape3D" parent="Stairwell/StairwellCollision" unique_id=387045412]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 39.65)
+visible = false
+shape = SubResource("stair_BoxShape3D_back")
+
+[node name="Wall Front Header Low" type="CollisionShape3D" parent="Stairwell/StairwellCollision" unique_id=670065419]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.575, 34)
+visible = false
+shape = SubResource("stair_BoxShape3D_front_low")
+
+[node name="Wall Front Header Left" type="CollisionShape3D" parent="Stairwell/StairwellCollision" unique_id=1131643395]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5025, 4.075, 34)
+visible = false
+shape = SubResource("stair_BoxShape3D_front_side")
+
+[node name="Wall Front Header Right" type="CollisionShape3D" parent="Stairwell/StairwellCollision" unique_id=1845907420]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5025, 4.075, 34)
+visible = false
+shape = SubResource("stair_BoxShape3D_front_side")
+
+[node name="Wall Front Header Top" type="CollisionShape3D" parent="Stairwell/StairwellCollision" unique_id=1914823948]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.625, 34)
+visible = false
+shape = SubResource("stair_BoxShape3D_front_top")
+
+[node name="Alcove Back Shape" type="CollisionShape3D" parent="Stairwell/StairwellCollision" unique_id=1700742840]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.1, 33.45)
+visible = false
+shape = SubResource("stair_BoxShape3D_alcove_back")
+
+[node name="Alcove Left Shape" type="CollisionShape3D" parent="Stairwell/StairwellCollision" unique_id=405055863]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, 4.1, 33.7)
+visible = false
+shape = SubResource("stair_BoxShape3D_alcove_side")
+
+[node name="Alcove Right Shape" type="CollisionShape3D" parent="Stairwell/StairwellCollision" unique_id=1146937989]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65, 4.1, 33.7)
+visible = false
+shape = SubResource("stair_BoxShape3D_alcove_side")
+
+[node name="Alcove Floor Shape" type="CollisionShape3D" parent="Stairwell/StairwellCollision" unique_id=752938245]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 33.7)
+visible = false
+shape = SubResource("stair_BoxShape3D_alcove_floor")
+
+[node name="Mid Landing" type="CollisionShape3D" parent="Stairwell/StairwellCollision" unique_id=2100517552]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 39)
+visible = false
+shape = SubResource("stair_BoxShape3D_mid_landing")
+
+[node name="Upper Landing" type="CollisionShape3D" parent="Stairwell/StairwellCollision" unique_id=1138354409]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.9, 35)
+visible = false
+shape = SubResource("stair_BoxShape3D_upper_landing")
+
+[node name="Stairs Ramp Right" type="CollisionShape3D" parent="Stairwell/StairwellCollision" unique_id=968051960]
+transform = Transform3D(1, 0, 0, 0, 0.848, 0.53, 0, -0.53, 0.848, 1.3, 0.6652, 37.253)
+visible = false
+shape = SubResource("stair_BoxShape3D_ramp")
+
+[node name="Stairs Ramp Left" type="CollisionShape3D" parent="Stairwell/StairwellCollision" unique_id=1771325231]
+transform = Transform3D(1, 0, 0, 0, 0.848, -0.53, 0, 0.53, 0.848, -1.3, 2.1652, 37.147)
+visible = false
+shape = SubResource("stair_BoxShape3D_ramp")
+
+[node name="Flight Right Slab Shape" type="CollisionShape3D" parent="Stairwell/StairwellCollision" unique_id=810170690]
+transform = Transform3D(1, 0, 0, 0, 0.848, 0.53, 0, -0.53, 0.848, 1.3, 0.573, 37.3325)
+visible = false
+shape = SubResource("stair_BoxShape3D_slab")
+
+[node name="Flight Left Slab Shape" type="CollisionShape3D" parent="Stairwell/StairwellCollision" unique_id=1923520289]
+transform = Transform3D(1, 0, 0, 0, 0.848, -0.53, 0, 0.53, 0.848, -1.3, 2.073, 37.0675)
+visible = false
+shape = SubResource("stair_BoxShape3D_slab")
+
+[node name="Well End Wall" type="CollisionShape3D" parent="Stairwell/StairwellCollision" unique_id=1540519167]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 36)
+visible = false
+shape = SubResource("stair_BoxShape3D_well_end")
+
+[node name="Well Barrier Right" type="CollisionShape3D" parent="Stairwell/StairwellCollision" unique_id=1493714108]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 2.3, 37.2)
+visible = false
+shape = SubResource("stair_BoxShape3D_well_barrier")
+
+[node name="Well Barrier Left" type="CollisionShape3D" parent="Stairwell/StairwellCollision" unique_id=895056315]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 2.3, 37.2)
+visible = false
+shape = SubResource("stair_BoxShape3D_well_barrier")
+
+[node name="Balcony Barrier" type="CollisionShape3D" parent="Stairwell/StairwellCollision" unique_id=2080701408]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, 3.575, 36.02)
+visible = false
+shape = SubResource("stair_BoxShape3D_balcony_barrier")
+
+[node name="Mid Well Barrier" type="CollisionShape3D" parent="Stairwell/StairwellCollision" unique_id=1176088734]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.075, 38.43)
+visible = false
+shape = SubResource("stair_BoxShape3D_mid_barrier")
+
+[node name="Floor" type="MeshInstance3D" parent="Stairwell" unique_id=1813599821]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 36.8)
+material_override = ExtResource("40_floor")
+mesh = SubResource("stair_BoxMesh_1")
+
+[node name="Ceiling" type="MeshInstance3D" parent="Stairwell" unique_id=728921280]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.05, 36.8)
+material_override = ExtResource("36_stucco_ceiling")
+mesh = SubResource("stair_BoxMesh_2")
+
+[node name="Wall Left Lower" type="MeshInstance3D" parent="Stairwell" unique_id=1648135176]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.45, 0.75, 36.8)
+material_override = ExtResource("41_plaster")
+mesh = SubResource("stair_BoxMesh_3")
+
+[node name="Wall Left Upper" type="MeshInstance3D" parent="Stairwell" unique_id=661575938]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.45, 3.75, 36.8)
+material_override = ExtResource("3_344ge")
+mesh = SubResource("stair_BoxMesh_4")
+
+[node name="Wall Right Lower" type="MeshInstance3D" parent="Stairwell" unique_id=2009106070]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.45, 0.75, 36.8)
+material_override = ExtResource("41_plaster")
+mesh = SubResource("stair_BoxMesh_3")
+
+[node name="Wall Right Upper" type="MeshInstance3D" parent="Stairwell" unique_id=894954475]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.45, 3.75, 36.8)
+material_override = ExtResource("3_344ge")
+mesh = SubResource("stair_BoxMesh_4")
+
+[node name="Wall Back Lower" type="MeshInstance3D" parent="Stairwell" unique_id=689173762]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 39.65)
+material_override = ExtResource("41_plaster")
+mesh = SubResource("stair_BoxMesh_5")
+
+[node name="Wall Back Upper" type="MeshInstance3D" parent="Stairwell" unique_id=1037872648]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.75, 39.65)
+material_override = ExtResource("3_344ge")
+mesh = SubResource("stair_BoxMesh_6")
+
+[node name="Wall Front Low" type="MeshInstance3D" parent="Stairwell" unique_id=634809575]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.575, 34)
+material_override = ExtResource("3_344ge")
+mesh = SubResource("stair_BoxMesh_7")
+
+[node name="Wall Front Left" type="MeshInstance3D" parent="Stairwell" unique_id=226997872]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5025, 4.075, 34)
+material_override = ExtResource("3_344ge")
+mesh = SubResource("stair_BoxMesh_8")
+
+[node name="Wall Front Right" type="MeshInstance3D" parent="Stairwell" unique_id=363879255]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5025, 4.075, 34)
+material_override = ExtResource("3_344ge")
+mesh = SubResource("stair_BoxMesh_8")
+
+[node name="Wall Front Top" type="MeshInstance3D" parent="Stairwell" unique_id=916520693]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.625, 34)
+material_override = ExtResource("3_344ge")
+mesh = SubResource("stair_BoxMesh_9")
+
+[node name="Alcove Back" type="MeshInstance3D" parent="Stairwell" unique_id=636080203]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.1, 33.45)
+material_override = SubResource("stair_MatAlcove")
+mesh = SubResource("stair_BoxMesh_10")
+
+[node name="Alcove Left" type="MeshInstance3D" parent="Stairwell" unique_id=211912333]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, 4.1, 33.7)
+material_override = SubResource("stair_MatAlcove")
+mesh = SubResource("stair_BoxMesh_11")
+
+[node name="Alcove Right" type="MeshInstance3D" parent="Stairwell" unique_id=972666528]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65, 4.1, 33.7)
+material_override = SubResource("stair_MatAlcove")
+mesh = SubResource("stair_BoxMesh_11")
+
+[node name="Alcove Ceiling" type="MeshInstance3D" parent="Stairwell" unique_id=1840813470]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.15, 33.7)
+material_override = SubResource("stair_MatAlcove")
+mesh = SubResource("stair_BoxMesh_12")
+
+[node name="Mid Landing" type="MeshInstance3D" parent="Stairwell" unique_id=1363122544]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.74, 39)
+material_override = ExtResource("41_plaster")
+mesh = SubResource("stair_BoxMesh_13")
+
+[node name="Mid Landing Top" type="MeshInstance3D" parent="Stairwell" unique_id=458989110]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.49, 39)
+material_override = ExtResource("40_floor")
+mesh = SubResource("stair_BoxMesh_14")
+
+[node name="Upper Landing" type="MeshInstance3D" parent="Stairwell" unique_id=1572401864]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.9, 35)
+material_override = ExtResource("40_floor")
+mesh = SubResource("stair_BoxMesh_15")
+
+[node name="Upper Landing Underside" type="MeshInstance3D" parent="Stairwell" unique_id=756755584]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.79, 35)
+material_override = ExtResource("3_344ge")
+mesh = SubResource("stair_BoxMesh_16")
+
+[node name="Step R01" type="MeshInstance3D" parent="Stairwell" unique_id=323261147]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, 0.0575, 36.15)
+material_override = ExtResource("41_plaster")
+mesh = SubResource("stair_BoxMesh_17")
+
+[node name="Step R02" type="MeshInstance3D" parent="Stairwell" unique_id=1013304743]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, 0.245, 36.45)
+material_override = ExtResource("41_plaster")
+mesh = SubResource("stair_BoxMesh_17")
+
+[node name="Step R03" type="MeshInstance3D" parent="Stairwell" unique_id=1412605529]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, 0.4325, 36.75)
+material_override = ExtResource("41_plaster")
+mesh = SubResource("stair_BoxMesh_17")
+
+[node name="Step R04" type="MeshInstance3D" parent="Stairwell" unique_id=2061290119]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, 0.62, 37.05)
+material_override = ExtResource("41_plaster")
+mesh = SubResource("stair_BoxMesh_17")
+
+[node name="Step R05" type="MeshInstance3D" parent="Stairwell" unique_id=765738729]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, 0.8075, 37.35)
+material_override = ExtResource("41_plaster")
+mesh = SubResource("stair_BoxMesh_17")
+
+[node name="Step R06" type="MeshInstance3D" parent="Stairwell" unique_id=1509913013]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, 0.995, 37.65)
+material_override = ExtResource("41_plaster")
+mesh = SubResource("stair_BoxMesh_17")
+
+[node name="Step R07" type="MeshInstance3D" parent="Stairwell" unique_id=478228861]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, 1.1825, 37.95)
+material_override = ExtResource("41_plaster")
+mesh = SubResource("stair_BoxMesh_17")
+
+[node name="Step R08" type="MeshInstance3D" parent="Stairwell" unique_id=1431512541]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, 1.37, 38.25)
+material_override = ExtResource("41_plaster")
+mesh = SubResource("stair_BoxMesh_17")
+
+[node name="Step L01" type="MeshInstance3D" parent="Stairwell" unique_id=2074242005]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 1.5575, 38.25)
+material_override = ExtResource("41_plaster")
+mesh = SubResource("stair_BoxMesh_17")
+
+[node name="Step L02" type="MeshInstance3D" parent="Stairwell" unique_id=204676356]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 1.745, 37.95)
+material_override = ExtResource("41_plaster")
+mesh = SubResource("stair_BoxMesh_17")
+
+[node name="Step L03" type="MeshInstance3D" parent="Stairwell" unique_id=1075248585]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 1.9325, 37.65)
+material_override = ExtResource("41_plaster")
+mesh = SubResource("stair_BoxMesh_17")
+
+[node name="Step L04" type="MeshInstance3D" parent="Stairwell" unique_id=846842434]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 2.12, 37.35)
+material_override = ExtResource("41_plaster")
+mesh = SubResource("stair_BoxMesh_17")
+
+[node name="Step L05" type="MeshInstance3D" parent="Stairwell" unique_id=229602244]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 2.3075, 37.05)
+material_override = ExtResource("41_plaster")
+mesh = SubResource("stair_BoxMesh_17")
+
+[node name="Step L06" type="MeshInstance3D" parent="Stairwell" unique_id=191850878]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 2.495, 36.75)
+material_override = ExtResource("41_plaster")
+mesh = SubResource("stair_BoxMesh_17")
+
+[node name="Step L07" type="MeshInstance3D" parent="Stairwell" unique_id=46811584]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 2.6825, 36.45)
+material_override = ExtResource("41_plaster")
+mesh = SubResource("stair_BoxMesh_17")
+
+[node name="Step L08" type="MeshInstance3D" parent="Stairwell" unique_id=517818556]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 2.87, 36.15)
+material_override = ExtResource("41_plaster")
+mesh = SubResource("stair_BoxMesh_17")
+
+[node name="Flight Right Slab" type="MeshInstance3D" parent="Stairwell" unique_id=762208067]
+transform = Transform3D(1, 0, 0, 0, 0.848, 0.53, 0, -0.53, 0.848, 1.3, 0.573, 37.3325)
+material_override = ExtResource("41_plaster")
+mesh = SubResource("stair_BoxMesh_slab")
+
+[node name="Flight Left Slab" type="MeshInstance3D" parent="Stairwell" unique_id=2045168432]
+transform = Transform3D(1, 0, 0, 0, 0.848, -0.53, 0, 0.53, 0.848, -1.3, 2.073, 37.0675)
+material_override = ExtResource("41_plaster")
+mesh = SubResource("stair_BoxMesh_slab")
+
+[node name="Well End Wall" type="MeshInstance3D" parent="Stairwell" unique_id=312914051]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 36)
+material_override = ExtResource("41_plaster")
+mesh = SubResource("stair_BoxMesh_18")
+
+[node name="Post R01" type="MeshInstance3D" parent="Stairwell" unique_id=1352151299]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32, 0.6875, 36.15)
+material_override = SubResource("stair_MatRail")
+cast_shadow = 0
+mesh = SubResource("stair_BoxMesh_19")
+
+[node name="Post R02" type="MeshInstance3D" parent="Stairwell" unique_id=1926195345]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32, 0.875, 36.45)
+material_override = SubResource("stair_MatRail")
+cast_shadow = 0
+mesh = SubResource("stair_BoxMesh_19")
+
+[node name="Post R03" type="MeshInstance3D" parent="Stairwell" unique_id=571509198]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32, 1.0625, 36.75)
+material_override = SubResource("stair_MatRail")
+cast_shadow = 0
+mesh = SubResource("stair_BoxMesh_19")
+
+[node name="Post R04" type="MeshInstance3D" parent="Stairwell" unique_id=1337135924]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32, 1.25, 37.05)
+material_override = SubResource("stair_MatRail")
+cast_shadow = 0
+mesh = SubResource("stair_BoxMesh_19")
+
+[node name="Post R05" type="MeshInstance3D" parent="Stairwell" unique_id=2125329774]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32, 1.4375, 37.35)
+material_override = SubResource("stair_MatRail")
+cast_shadow = 0
+mesh = SubResource("stair_BoxMesh_19")
+
+[node name="Post R06" type="MeshInstance3D" parent="Stairwell" unique_id=602140636]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32, 1.625, 37.65)
+material_override = SubResource("stair_MatRail")
+cast_shadow = 0
+mesh = SubResource("stair_BoxMesh_19")
+
+[node name="Post R07" type="MeshInstance3D" parent="Stairwell" unique_id=1740629924]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32, 1.8125, 37.95)
+material_override = SubResource("stair_MatRail")
+cast_shadow = 0
+mesh = SubResource("stair_BoxMesh_19")
+
+[node name="Post R08" type="MeshInstance3D" parent="Stairwell" unique_id=674809456]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32, 2, 38.25)
+material_override = SubResource("stair_MatRail")
+cast_shadow = 0
+mesh = SubResource("stair_BoxMesh_19")
+
+[node name="Post L01" type="MeshInstance3D" parent="Stairwell" unique_id=1959310162]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.32, 2.1875, 38.25)
+material_override = SubResource("stair_MatRail")
+cast_shadow = 0
+mesh = SubResource("stair_BoxMesh_19")
+
+[node name="Post L02" type="MeshInstance3D" parent="Stairwell" unique_id=1744992105]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.32, 2.375, 37.95)
+material_override = SubResource("stair_MatRail")
+cast_shadow = 0
+mesh = SubResource("stair_BoxMesh_19")
+
+[node name="Post L03" type="MeshInstance3D" parent="Stairwell" unique_id=1256324296]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.32, 2.5625, 37.65)
+material_override = SubResource("stair_MatRail")
+cast_shadow = 0
+mesh = SubResource("stair_BoxMesh_19")
+
+[node name="Post L04" type="MeshInstance3D" parent="Stairwell" unique_id=2052306032]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.32, 2.75, 37.35)
+material_override = SubResource("stair_MatRail")
+cast_shadow = 0
+mesh = SubResource("stair_BoxMesh_19")
+
+[node name="Post L05" type="MeshInstance3D" parent="Stairwell" unique_id=1871244327]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.32, 2.9375, 37.05)
+material_override = SubResource("stair_MatRail")
+cast_shadow = 0
+mesh = SubResource("stair_BoxMesh_19")
+
+[node name="Post L06" type="MeshInstance3D" parent="Stairwell" unique_id=665426977]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.32, 3.125, 36.75)
+material_override = SubResource("stair_MatRail")
+cast_shadow = 0
+mesh = SubResource("stair_BoxMesh_19")
+
+[node name="Post L07" type="MeshInstance3D" parent="Stairwell" unique_id=1786385164]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.32, 3.3125, 36.45)
+material_override = SubResource("stair_MatRail")
+cast_shadow = 0
+mesh = SubResource("stair_BoxMesh_19")
+
+[node name="Post L08" type="MeshInstance3D" parent="Stairwell" unique_id=1469173827]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.32, 3.5, 36.15)
+material_override = SubResource("stair_MatRail")
+cast_shadow = 0
+mesh = SubResource("stair_BoxMesh_19")
+
+[node name="Rail Right Top" type="MeshInstance3D" parent="Stairwell" unique_id=1203176925]
+transform = Transform3D(1, 0, 0, 0, 0.84803, 0.53, 0, -0.52996, 0.848, 0.32, 1.77, 37.2)
+material_override = SubResource("stair_MatRail")
+cast_shadow = 0
+mesh = SubResource("stair_BoxMesh_20")
+
+[node name="Rail Left Top" type="MeshInstance3D" parent="Stairwell" unique_id=488054197]
+transform = Transform3D(-1, 0, 0, 0, 0.84803, 0.53, 0, 0.52996, -0.848, -0.32, 3.27, 37.2)
+material_override = SubResource("stair_MatRail")
+cast_shadow = 0
+mesh = SubResource("stair_BoxMesh_20")
+
+[node name="Balcony Top" type="MeshInstance3D" parent="Stairwell" unique_id=1271129518]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1.05, 4.02, 36)
+material_override = SubResource("stair_MatRail")
+cast_shadow = 0
+mesh = SubResource("stair_BoxMesh_21")
+
+[node name="Balcony Post 1" type="MeshInstance3D" parent="Stairwell" unique_id=519812106]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 3.5, 36)
+material_override = SubResource("stair_MatRail")
+cast_shadow = 0
+mesh = SubResource("stair_BoxMesh_19")
+
+[node name="Balcony Post 2" type="MeshInstance3D" parent="Stairwell" unique_id=1774247250]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.27, 3.5, 36)
+material_override = SubResource("stair_MatRail")
+cast_shadow = 0
+mesh = SubResource("stair_BoxMesh_19")
+
+[node name="Balcony Post 3" type="MeshInstance3D" parent="Stairwell" unique_id=1800449755]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.79, 3.5, 36)
+material_override = SubResource("stair_MatRail")
+cast_shadow = 0
+mesh = SubResource("stair_BoxMesh_19")
+
+[node name="Balcony Post 4" type="MeshInstance3D" parent="Stairwell" unique_id=865336029]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.31, 3.5, 36)
+material_override = SubResource("stair_MatRail")
+cast_shadow = 0
+mesh = SubResource("stair_BoxMesh_19")
+
+[node name="Balcony Post 5" type="MeshInstance3D" parent="Stairwell" unique_id=879718881]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.83, 3.5, 36)
+material_override = SubResource("stair_MatRail")
+cast_shadow = 0
+mesh = SubResource("stair_BoxMesh_19")
+
+[node name="Balcony Post 6" type="MeshInstance3D" parent="Stairwell" unique_id=2020286304]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.35, 3.5, 36)
+material_override = SubResource("stair_MatRail")
+cast_shadow = 0
+mesh = SubResource("stair_BoxMesh_19")
+
+[node name="Mid Well Top" type="MeshInstance3D" parent="Stairwell" unique_id=1208955769]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 2.52, 38.4)
+material_override = SubResource("stair_MatRail")
+cast_shadow = 0
+mesh = SubResource("stair_BoxMesh_22")
+
+[node name="StairLightMid" type="Node3D" parent="Stairwell" unique_id=896166114]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.55, 38.95)
+
+[node name="Panel" type="MeshInstance3D" parent="Stairwell/StairLightMid" unique_id=1567553013]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+material_override = SubResource("stair_MatStairPanel")
+cast_shadow = 0
+mesh = SubResource("stair_BoxMesh_23")
+
+[node name="Rod" type="MeshInstance3D" parent="Stairwell/StairLightMid" unique_id=1715888987]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2675, 0)
+material_override = SubResource("stair_MatDoorMetal")
+mesh = SubResource("stair_BoxMesh_24")
+
+[node name="Light" type="OmniLight3D" parent="Stairwell/StairLightMid" unique_id=686153608]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0)
+light_color = Color(1, 0.96, 0.9, 1)
+light_energy = 1.4
+shadow_enabled = true
+omni_range = 10.0
+
+[node name="StairLightWell" type="Node3D" parent="Stairwell" unique_id=272477758]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 37.2)
+
+[node name="Panel" type="MeshInstance3D" parent="Stairwell/StairLightWell" unique_id=1634195161]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+material_override = SubResource("stair_MatStairPanel")
+cast_shadow = 0
+mesh = SubResource("stair_BoxMesh_23")
+
+[node name="Rod" type="MeshInstance3D" parent="Stairwell/StairLightWell" unique_id=759501765]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4425, 0)
+material_override = SubResource("stair_MatDoorMetal")
+mesh = SubResource("stair_BoxMesh_25")
+
+[node name="Light" type="OmniLight3D" parent="Stairwell/StairLightWell" unique_id=1781695527]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0)
+light_color = Color(1, 0.96, 0.9, 1)
+light_energy = 1.4
+shadow_enabled = true
+omni_range = 10.0
+
+[node name="Stair Back Light" type="Node3D" parent="Stairwell" unique_id=2108300595]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.15, 39.4)
+
+[node name="Panel" type="MeshInstance3D" parent="Stairwell/Stair Back Light" unique_id=1405293755]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.12)
+material_override = SubResource("stair_MatStairPanel")
+cast_shadow = 0
+mesh = SubResource("stair_BoxMesh_26")
+
+[node name="Light" type="OmniLight3D" parent="Stairwell/Stair Back Light" unique_id=122070135]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.12)
+light_color = Color(1, 0.96, 0.9, 1)
+shadow_enabled = true
+omni_range = 8.0
+
+[node name="Stair Entrance Light" type="Node3D" parent="Stairwell" unique_id=101609030]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.45, 34.2)
+
+[node name="Panel" type="MeshInstance3D" parent="Stairwell/Stair Entrance Light" unique_id=1419646255]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.12)
+material_override = SubResource("stair_MatStairPanel")
+cast_shadow = 0
+mesh = SubResource("stair_BoxMesh_26")
+
+[node name="Light" type="OmniLight3D" parent="Stairwell/Stair Entrance Light" unique_id=2085727768]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.12)
+light_color = Color(1, 0.96, 0.9, 1)
+light_energy = 1.1
+shadow_enabled = true
+omni_range = 7.0
+
+[node name="Door" type="Node3D" parent="Stairwell" unique_id=1836957741]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 34)
+
+[node name="Door Assembly" parent="Stairwell/Door" unique_id=919156379 instance=ExtResource("48_door_common")]
 
 [node name="WorldState" type="Node" parent="." unique_id=197509103]
 script = ExtResource("32_world_state")

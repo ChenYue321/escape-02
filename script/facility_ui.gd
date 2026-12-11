@@ -117,6 +117,11 @@ var _observation_room: Node3D
 var _corridor_extra_collisions: Array[CollisionObject3D] = []
 var _corridor_extra_layers: Array[int] = []
 var _corridor_extra_masks: Array[int] = []
+## 楼梯间挂在走廊尽头，是走廊的空间延伸：走廊被 DISABLE 时要跟着一起消失。
+var _stairwell: Node3D
+var _stairwell_collisions: Array[CollisionObject3D] = []
+var _stairwell_layers: Array[int] = []
+var _stairwell_masks: Array[int] = []
 var _storage_collisions: Array[CollisionObject3D] = []
 var _storage_collision_layers: Array[int] = []
 var _storage_collision_masks: Array[int] = []
@@ -1209,6 +1214,24 @@ func _ensure_corridor() -> void:
 		_corridor_extra_collisions.append(body)
 		_corridor_extra_layers.append(body.collision_layer)
 		_corridor_extra_masks.append(body.collision_mask)
+	_stairwell = SceneNodes.find(scene, SceneNodes.STAIRWELL, false) as Node3D
+	_stairwell_collisions.clear()
+	_stairwell_layers.clear()
+	_stairwell_masks.clear()
+	if _stairwell != null:
+		for node in _stairwell.find_children("*", "CollisionObject3D", true, false):
+			var stair_body := node as CollisionObject3D
+			if stair_body == null:
+				continue
+			# 交互命中盒（门把手，layer=2）不跟着清零：楼梯间整体隐藏后本来也点不到，
+			# 清零反而会把它叠回去时的原始层记成 1。
+			if stair_body.collision_layer != 0 and (stair_body.collision_layer & 1) == 0:
+				continue
+			_stairwell_collisions.append(stair_body)
+			# 若解析时楼梯间已经处于 DISABLE 状态（层被清零），按默认 1/1 记住，
+			# 否则恢复时会把 0 当成“原始值”，一关就再也开不回来。
+			_stairwell_layers.append(stair_body.collision_layer if stair_body.collision_layer != 0 else 1)
+			_stairwell_masks.append(stair_body.collision_mask if stair_body.collision_mask != 0 else 1)
 	_storage_room = SceneNodes.find(scene, SceneNodes.STORAGE_ROOM, false) as Node3D
 	if _storage_room != null:
 		_storage_collisions.clear()
@@ -1272,6 +1295,12 @@ func _apply_corridor_state(enabled: bool) -> void:
 		var body := _corridor_extra_collisions[i]
 		body.collision_layer = _corridor_extra_layers[i] if enabled else 0
 		body.collision_mask = _corridor_extra_masks[i] if enabled else 0
+	if _stairwell != null:
+		_stairwell.visible = enabled
+		for i in range(_stairwell_collisions.size()):
+			var stair_body := _stairwell_collisions[i]
+			stair_body.collision_layer = _stairwell_layers[i] if enabled else 0
+			stair_body.collision_mask = _stairwell_masks[i] if enabled else 0
 	if _hanging_sign != null and _hanging_sign.has_method("set_corridor_visible"):
 		_hanging_sign.call("set_corridor_visible", enabled)
 
