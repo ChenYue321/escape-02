@@ -80,7 +80,7 @@
   - 所有设置即时生效并写进 `user://settings.cfg`；相机 FOV / 曝光 / 反转 Y / 蹲下方式在进入游戏时由 `player.gd` 读取，字幕底衬和 `CROSSHAIR` 样式由 `hud.gd` 读取
   - 相机取景由 `menu.gd` 的导出参数控制：`camera_position` / `camera_target` / `camera_fov`
 - **暂停菜单**：游戏里按 `Esc` 打开 `PauseMenu`（`CanvasLayer`，layer 100），`RESUME / SETTING / EXIT`，背后压一层半透明灰罩；`SETTING` 直接复用主菜单的设置页（`settings_only` 模式，不建 3D 背景）。推镜过场期间暂停被临时禁用，进入屏幕内容后恢复可用
-- **initial_room.exe**：`EXECUTABLES` 列表和 `ENVIRONMENT` 文件夹里都一开始就有一行 `initial_room.exe`（主列表里排第一）。它没有 `DISABLE/ENABLE` 框、没有 SYNC 下拉三角，文字起始位置和同样没有三角的 `corridor_1.exe` 对齐（x=10）；悬停时整行反色高亮，但整行不可交互。文件夹里固定显示 `[OPERATING]`，并计入 `n OBJECTS`。旧存档读回时也会自动补上。
+- **initial_room.exe**：`EXECUTABLES` 列表和 `ENVIRONMENT` 文件夹里都一开始就有一行 `initial_room.exe`（主列表里排第一）。它没有 `DISABLE/ENABLE` 框、没有 SYNC 下拉三角，文字起始位置和同样没有三角的 `corridor_1.exe` 对齐（x=10）；悬停时整行反色高亮，但整行不可交互。文件夹里固定显示 `[OPERATING]`，鼠标悬停时和别的文件行一样整行反色高亮（伪装成可双击启动的样子），但双击不会有任何效果，并计入 `n OBJECTS`。旧存档读回时也会自动补上。
 - **单存档**：暂停菜单的 `EXIT` 把玩家位姿、两盏房间灯、Storage Room / Observation Room 顶灯、四扇门、Corridor/Storage Room / Observation Room 的运行状态、执行文件/记录/计数、扫描仪是否已拾取、扫描仪去过哪些房间、Part b 的失重分解进度写进 `user://save.cfg`，然后回标题页；标题页检测到存档才生成 `CONTINUE`，按下读回。游戏里直接关窗口（`Cmd+Q` / 红叉）也会先落一份档。没有多存档槽，`START` 会清掉旧档
   - 读档时先恢复 Corridor/Storage Room / Observation Room 的可见性和碰撞，再把玩家放回保存位置，所以站在 corridor 或 Storage Room 里存档，Continue 后不会消失/掉落
   - 旧存档没有环境段时按玩家 x/z 推断区域；如果存档是在掉落途中写的（y 为负），会把玩家放回该区域地面，区域外回默认出生点，避免重复掉落

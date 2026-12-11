@@ -60,6 +60,7 @@ const FOLDER_CLOSE_FADE := 0.35
 @onready var _observation_file_hover: ColorRect = $FolderContent/ObservationFileHover
 @onready var _observation_file_name: Label = $FolderContent/ObservationFileName
 @onready var _observation_file_status: Label = $FolderContent/ObservationFileStatus
+@onready var _initial_file_hover: ColorRect = $FolderContent/InitialFileHover
 @onready var _initial_file_name: Label = $FolderContent/InitialFileName
 @onready var _initial_file_status: Label = $FolderContent/InitialFileStatus
 @onready var _initial_main_hover: ColorRect = $Content/InitialMainFileHover
@@ -78,6 +79,7 @@ const FOLDER_CLOSE_FADE := 0.35
 var _last_second: int = -1
 var _opened: bool = false
 var _file_hovered: bool = false
+var _initial_file_hovered: bool = false
 var _main_hovered: bool = false
 var _main_row_visible: bool = false
 var _initial_main_row_visible: bool = false
@@ -204,6 +206,7 @@ func set_pointer(uv) -> void:
 	if uv == null:
 		_clear_bordered_button_hover()
 		_clear_hover()
+		_set_initial_file_hover(false)
 		_set_file_hover(false)
 		_set_storage_file_hover(false)
 		_set_observation_file_hover(false)
@@ -221,6 +224,8 @@ func set_pointer(uv) -> void:
 		_set_initial_main_hover(false)
 		_set_storage_main_hover(false)
 		_set_observation_main_hover(false)
+		var over_initial_file := _folder_content.visible \
+			and _initial_file_hover.get_global_rect().has_point(pos)
 		var over_file := _folder_content.visible and _file_hover.get_global_rect().has_point(pos)
 		var over_storage := _folder_content.visible and _storage_file_name.visible \
 			and not _storage_file_error() \
@@ -228,11 +233,13 @@ func set_pointer(uv) -> void:
 		var over_observation := _folder_content.visible and _observation_file_name.visible \
 			and not _observation_file_error() \
 			and _observation_file_hover.get_global_rect().has_point(pos)
+		_set_initial_file_hover(over_initial_file)
 		_set_file_hover(over_file)
 		_set_storage_file_hover(over_storage)
 		_set_observation_file_hover(over_observation)
 		return
 
+	_set_initial_file_hover(false)
 	_set_file_hover(false)
 	_set_storage_file_hover(false)
 	_set_observation_file_hover(false)
@@ -588,6 +595,7 @@ func _open_folder(folder_name: String) -> void:
 	_opened = true
 	_clear_hover()
 	_set_file_hover(false)
+	_set_initial_file_hover(false)
 	_set_storage_file_hover(false)
 	_set_observation_file_hover(false)
 	_set_main_hover(false)
@@ -634,6 +642,7 @@ func _reset_page() -> void:
 	_opened = false
 	_clear_hover()
 	_set_file_hover(false)
+	_set_initial_file_hover(false)
 	_set_storage_file_hover(false)
 	_set_observation_file_hover(false)
 	_set_main_hover(false)
@@ -660,6 +669,7 @@ func _close_folder() -> void:
 		return
 	_opened = false
 	_set_file_hover(false)
+	_set_initial_file_hover(false)
 	_set_storage_file_hover(false)
 	_set_observation_file_hover(false)
 	_set_main_hover(false)
@@ -691,6 +701,17 @@ func _close_folder() -> void:
 func _clear_hover() -> void:
 	for card in _cards:
 		card.call("set_hovered", false)
+
+
+## initial_room.exe 的文件夹行：hover 和别的文件行一样反色高亮，但双击不会启动任何东西
+func _set_initial_file_hover(hovered: bool) -> void:
+	if _initial_file_hovered == hovered:
+		return
+	_initial_file_hovered = hovered
+	_initial_file_hover.visible = hovered
+	var color := FILE_HOVER_COLOR if hovered else FILE_NORMAL_COLOR
+	_initial_file_name.add_theme_color_override("font_color", color)
+	_initial_file_status.add_theme_color_override("font_color", color)
 
 
 func _set_file_hover(hovered: bool) -> void:
