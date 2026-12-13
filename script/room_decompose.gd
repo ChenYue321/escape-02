@@ -265,7 +265,9 @@ func _local_aabb(node: Node3D) -> AABB:
 
 func _inside(pos: Vector3) -> bool:
 	if _room != null and _room.has_method("contains_point"):
-		return bool(_room.call("contains_point", pos))
+		# 只看水平投影：地板漂走后玩家会掉到房间高度以下，但仍要算在屋里，
+		# 否则分解会提前停下。
+		return bool(_room.call("contains_point", pos, true))
 	return false
 
 
