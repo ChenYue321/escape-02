@@ -16,10 +16,14 @@ const EXE_STATUS_MENU_SCENE := "res://Scenes/ui/exe_status_menu.tscn"
 const HOVER_BUTTON_GROUP := "bordered_hover_buttons"
 ## 初始房间的 exe：一开始就在列表里，只读、没有 DISABLE / SYNC 等操作
 const INITIAL_ROOM_EXE := "initial_room.exe"
+## 楼梯间在走廊尽头，和 storage / observation 一样是一条独立 exe 行
+const STAIRWELL_EXE := "stairwell.exe"
 ## STATUS 下拉展开时，下方 exe 行需要让出的高度
 const STATUS_MENU_EXTRA := 52.0
 ## 主页面每一行 exe 占的高度；下拉展开后整块（行 + 下拉）也按这个基准排
-const MAIN_ROW_PITCH := 64.0
+## 主列表每行占的高度：476~764 之间要塞下 5 个 exe（initial/corridor/storage/observation/
+## stairwell），再高就会把最后一行切一半，再低行与行之间就贴住了。
+const MAIN_ROW_PITCH := 58.0
 
 ## 打开/返回时，卡片内容和标题副标题用完全相同的时长，保证同时结束
 const FOLDER_OPEN_FADE := 0.5
@@ -73,6 +77,15 @@ const FOLDER_CLOSE_FADE := 0.35
 @onready var _observation_main_action_box: Panel = $Content/ObservationMainActionBox
 @onready var _observation_main_action_label: Label = $Content/ObservationMainActionBox/Label
 @onready var _observation_main_sub_divider: ColorRect = $Content/ObservationMainSubDivider
+@onready var _stairwell_file_hover: ColorRect = $FolderContent/StairwellFileHover
+@onready var _stairwell_file_name: Label = $FolderContent/StairwellFileName
+@onready var _stairwell_file_status: Label = $FolderContent/StairwellFileStatus
+@onready var _stairwell_main_hover: ColorRect = $Content/StairwellMainFileHover
+@onready var _stairwell_main_file_name: Label = $Content/StairwellMainFileName
+@onready var _stairwell_main_action_box: Panel = $Content/StairwellMainActionBox
+@onready var _stairwell_main_action_label: Label = $Content/StairwellMainActionBox/Label
+@onready var _stairwell_main_sub_divider: ColorRect = $Content/StairwellMainSubDivider
+@onready var _sub_sub_divider_third: ColorRect = $FolderContent/SubSubDividerThird
 @onready var _executables_scroll: ScrollContainer = $Content/ExecutablesScroll
 @onready var _executables_list: Control = $Content/ExecutablesScroll/ExecutablesList
 
@@ -90,17 +103,24 @@ var _storage_main_row_visible: bool = false
 var _observation_file_hovered: bool = false
 var _observation_main_hovered: bool = false
 var _observation_main_row_visible: bool = false
+var _stairwell_file_hovered: bool = false
+var _stairwell_main_hovered: bool = false
+var _stairwell_main_row_visible: bool = false
 var _file_loading: bool = false
 var _storage_loading: bool = false
 var _main_action_loading: bool = false
 var _storage_action_loading: bool = false
 var _observation_loading: bool = false
 var _observation_action_loading: bool = false
+var _stairwell_loading: bool = false
+var _stairwell_action_loading: bool = false
 var _corridor_operating: bool = false
 var _storage_operating: bool = false
 var _storage_row_revealed: bool = false
 var _observation_operating: bool = false
 var _observation_row_revealed: bool = false
+var _stairwell_operating: bool = false
+var _stairwell_row_revealed: bool = false
 var _object_count: int = 0
 var _records: Array[String] = []
 var _started_executables: Dictionary = {}
@@ -110,6 +130,7 @@ var _exe_status_menus: Dictionary = {}
 var _exe_enable_handlers: Dictionary = {}
 var _storage_status_menu: Control
 var _observation_status_menu: Control
+var _stairwell_status_menu: Control
 var _corridor: Node3D
 var _corridor_collision: CollisionObject3D
 var _storage_room: Node3D
@@ -122,6 +143,13 @@ var _stairwell: Node3D
 var _stairwell_collisions: Array[CollisionObject3D] = []
 var _stairwell_layers: Array[int] = []
 var _stairwell_masks: Array[int] = []
+## 楼梯间 DISABLE 时挡在走廊尽头的那面墙（走廊开通、楼梯间未启用时才出现）
+var _stairwell_seal: Node3D
+var _stairwell_seal_body: CollisionObject3D
+var _stairwell_seal_layer: int = 1
+var _stairwell_seal_mask: int = 1
+var _stairwell_lights: Array[Light3D] = []
+var _stairwell_light_visible: Array[bool] = []
 var _storage_collisions: Array[CollisionObject3D] = []
 var _storage_collision_layers: Array[int] = []
 var _storage_collision_masks: Array[int] = []
@@ -185,6 +213,7 @@ func appear() -> void:
 	_apply_corridor_state(_corridor_operating)
 	_apply_storage_room_state(_storage_operating)
 	_apply_observation_room_state(_observation_operating)
+	_apply_stairwell_state(_stairwell_operating)
 	_reset_page()
 	_refresh_file_rows()
 	_refresh_main_rows()
@@ -215,10 +244,12 @@ func set_pointer(uv) -> void:
 		_set_file_hover(false)
 		_set_storage_file_hover(false)
 		_set_observation_file_hover(false)
+		_set_stairwell_file_hover(false)
 		_set_main_hover(false)
 		_set_initial_main_hover(false)
 		_set_storage_main_hover(false)
 		_set_observation_main_hover(false)
+		_set_stairwell_main_hover(false)
 		return
 
 	var pos := Vector2(float(uv.x), float(uv.y)) * size
@@ -229,6 +260,7 @@ func set_pointer(uv) -> void:
 		_set_initial_main_hover(false)
 		_set_storage_main_hover(false)
 		_set_observation_main_hover(false)
+		_set_stairwell_main_hover(false)
 		var over_initial_file := _folder_content.visible \
 			and _initial_file_hover.get_global_rect().has_point(pos)
 		var over_file := _folder_content.visible and _file_hover.get_global_rect().has_point(pos)
@@ -238,16 +270,21 @@ func set_pointer(uv) -> void:
 		var over_observation := _folder_content.visible and _observation_file_name.visible \
 			and not _observation_file_error() \
 			and _observation_file_hover.get_global_rect().has_point(pos)
+		var over_stairwell := _folder_content.visible and _stairwell_file_name.visible \
+			and not _stairwell_file_error() \
+			and _stairwell_file_hover.get_global_rect().has_point(pos)
 		_set_initial_file_hover(over_initial_file)
 		_set_file_hover(over_file)
 		_set_storage_file_hover(over_storage)
 		_set_observation_file_hover(over_observation)
+		_set_stairwell_file_hover(over_stairwell)
 		return
 
 	_set_initial_file_hover(false)
 	_set_file_hover(false)
 	_set_storage_file_hover(false)
 	_set_observation_file_hover(false)
+	_set_stairwell_file_hover(false)
 	var list_rect := _executables_scroll.get_global_rect()
 	var over_initial_main := _initial_main_row_visible and list_rect.has_point(pos) \
 		and _initial_main_hover.get_global_rect().has_point(pos)
@@ -257,13 +294,17 @@ func set_pointer(uv) -> void:
 		and list_rect.has_point(pos) and _storage_main_hover.get_global_rect().has_point(pos)
 	var over_observation_main := _observation_main_row_visible and not _observation_action_error() \
 		and list_rect.has_point(pos) and _observation_main_hover.get_global_rect().has_point(pos)
+	var over_stairwell_main := _stairwell_main_row_visible and not _stairwell_action_error() \
+		and list_rect.has_point(pos) and _stairwell_main_hover.get_global_rect().has_point(pos)
 	_set_initial_main_hover(over_initial_main)
 	_set_main_hover(over_main)
 	_set_storage_main_hover(over_storage_main)
 	_set_observation_main_hover(over_observation_main)
+	_set_stairwell_main_hover(over_stairwell_main)
 	for card in _cards:
 		card.call("set_hovered", not over_initial_main and not over_main \
 			and not over_storage_main and not over_observation_main \
+			and not over_stairwell_main \
 			and card.get_global_rect().has_point(pos))
 	_update_bordered_button_hover(pos)
 
@@ -303,6 +344,9 @@ func handle_click(uv: Vector2, double_click: bool) -> void:
 		elif double_click and _folder_content.visible and _observation_file_name.visible \
 			and _observation_file_hover.get_global_rect().has_point(pos):
 			_start_environment_operation("observation_room.exe")
+		elif double_click and _folder_content.visible and _stairwell_file_name.visible \
+			and _stairwell_file_hover.get_global_rect().has_point(pos):
+			_start_environment_operation(STAIRWELL_EXE)
 		return
 
 	if _executables_scroll != null:
@@ -337,6 +381,10 @@ func handle_click(uv: Vector2, double_click: bool) -> void:
 	if _observation_main_row_visible and list_rect.has_point(pos) \
 			and _observation_main_action_box.get_global_rect().has_point(pos):
 		_start_observation_main_action()
+		return
+	if _stairwell_main_row_visible and list_rect.has_point(pos) \
+			and _stairwell_main_action_box.get_global_rect().has_point(pos):
+		_start_stairwell_main_action()
 		return
 
 	if not double_click:
@@ -378,6 +426,8 @@ func capture_save() -> Dictionary:
 		"storage_row_revealed": _storage_row_revealed,
 		"observation_operating": _observation_operating,
 		"observation_row_revealed": _observation_row_revealed,
+		"stairwell_operating": _stairwell_operating,
+		"stairwell_row_revealed": _stairwell_row_revealed,
 		"started_executables": _started_executables.keys(),
 		"executable_order": _executable_order.duplicate(),
 		"object_count": _object_count,
@@ -412,6 +462,11 @@ func apply_save(data: Dictionary) -> void:
 		"observation_row_revealed",
 		_corridor_operating or _observation_operating or _started_executables.has("observation_room.exe")
 	))
+	_stairwell_operating = bool(data.get("stairwell_operating", false)) and _corridor_operating
+	_stairwell_row_revealed = bool(data.get(
+		"stairwell_row_revealed",
+		_corridor_operating or _stairwell_operating or _started_executables.has(STAIRWELL_EXE)
+	))
 	_object_count = int(data.get("object_count", _started_executables.size()))
 	_ensure_initial_room()
 	_records.clear()
@@ -424,6 +479,7 @@ func apply_save(data: Dictionary) -> void:
 	_apply_corridor_state(_corridor_operating)
 	_apply_storage_room_state(_storage_operating)
 	_apply_observation_room_state(_observation_operating)
+	_apply_stairwell_state(_stairwell_operating)
 	_refresh_file_rows()
 	_refresh_main_rows()
 	_sync_main_actions()
@@ -475,6 +531,8 @@ func _setup_executables_scroll() -> void:
 		_storage_main_sub_divider,
 		_observation_main_hover, _observation_main_file_name,
 		_observation_main_action_box, _observation_main_sub_divider,
+		_stairwell_main_hover, _stairwell_main_file_name,
+		_stairwell_main_action_box, _stairwell_main_sub_divider,
 	]
 	for node in rows:
 		if node != null and node.get_parent() != _executables_list:
@@ -517,6 +575,12 @@ func _setup_exe_status_menus() -> void:
 		])
 	if _observation_status_menu != null:
 		_observation_status_menu.visible = false
+	_exe_enable_handlers[STAIRWELL_EXE] = Callable(self, "_set_stairwell_enabled")
+	_stairwell_status_menu = _create_exe_status_menu(
+		STAIRWELL_EXE, Vector2(70.0, 668.0), Vector2(1012.0, 110.0)
+	)
+	if _stairwell_status_menu != null:
+		_stairwell_status_menu.visible = false
 
 
 func _create_exe_status_menu(exe_name: String, pos: Vector2, menu_size: Vector2) -> Control:
@@ -569,6 +633,8 @@ func is_syncing() -> bool:
 func _sync_room_for(exe_name: String, target: String) -> Node3D:
 	if exe_name == "storage_room.exe":
 		return _storage_room
+	if exe_name == STAIRWELL_EXE:
+		return _stairwell
 	if exe_name == "observation_room.exe":
 		var scene := get_tree().current_scene
 		if scene == null:
@@ -596,6 +662,14 @@ func _set_observation_enabled(enabled: bool) -> void:
 	_sync_main_actions()
 
 
+func _set_stairwell_enabled(enabled: bool) -> void:
+	_stairwell_operating = enabled and _corridor_operating
+	_apply_stairwell_state(_stairwell_operating)
+	_refresh_file_rows()
+	_refresh_main_rows()
+	_sync_main_actions()
+
+
 func _open_folder(folder_name: String) -> void:
 	_opened = true
 	_clear_hover()
@@ -603,10 +677,12 @@ func _open_folder(folder_name: String) -> void:
 	_set_initial_file_hover(false)
 	_set_storage_file_hover(false)
 	_set_observation_file_hover(false)
+	_set_stairwell_file_hover(false)
 	_set_main_hover(false)
 	_set_initial_main_hover(false)
 	_set_storage_main_hover(false)
 	_set_observation_main_hover(false)
+	_set_stairwell_main_hover(false)
 	_subtitle.text = folder_name
 	_subtitle.visible = true
 	_subtitle.modulate.a = 0.0
@@ -627,6 +703,7 @@ func _open_folder(folder_name: String) -> void:
 		_file_status.visible = false
 		_storage_file_status.visible = false
 		_observation_file_status.visible = false
+		_stairwell_file_status.visible = false
 
 	var t := create_tween()
 	t.tween_property(_content, "modulate:a", 0.0, FOLDER_OPEN_FADE) \
@@ -650,10 +727,12 @@ func _reset_page() -> void:
 	_set_initial_file_hover(false)
 	_set_storage_file_hover(false)
 	_set_observation_file_hover(false)
+	_set_stairwell_file_hover(false)
 	_set_main_hover(false)
 	_set_initial_main_hover(false)
 	_set_storage_main_hover(false)
 	_set_observation_main_hover(false)
+	_set_stairwell_main_hover(false)
 	_content.modulate.a = 1.0
 	_subtitle.visible = false
 	_subtitle.text = ""
@@ -677,10 +756,12 @@ func _close_folder() -> void:
 	_set_initial_file_hover(false)
 	_set_storage_file_hover(false)
 	_set_observation_file_hover(false)
+	_set_stairwell_file_hover(false)
 	_set_main_hover(false)
 	_set_initial_main_hover(false)
 	_set_storage_main_hover(false)
 	_set_observation_main_hover(false)
+	_set_stairwell_main_hover(false)
 	var t := create_tween()
 	t.tween_property(_content, "modulate:a", 1.0, FOLDER_CLOSE_FADE) \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
@@ -881,6 +962,61 @@ func _set_observation_main_hover(hovered: bool) -> void:
 		_observation_status_menu.call("set_triangle_color", color)
 
 
+func _set_stairwell_file_hover(hovered: bool) -> void:
+	if _stairwell_file_error():
+		_stairwell_file_hovered = false
+		_stairwell_file_hover.visible = false
+		_stairwell_file_name.add_theme_color_override("font_color", FILE_NORMAL_COLOR)
+		_stairwell_file_status.add_theme_color_override("font_color", ERROR_RED)
+		return
+	if _stairwell_file_hovered == hovered:
+		return
+	_stairwell_file_hovered = hovered
+	_stairwell_file_hover.visible = hovered
+	var color := FILE_HOVER_COLOR if hovered else FILE_NORMAL_COLOR
+	_stairwell_file_name.add_theme_color_override("font_color", color)
+	_stairwell_file_status.add_theme_color_override("font_color", color)
+
+
+func _set_stairwell_main_row_visible(visible_now: bool) -> void:
+	_stairwell_main_row_visible = visible_now
+	_stairwell_main_hover.visible = false
+	_stairwell_main_hovered = false
+	_stairwell_main_file_name.visible = visible_now
+	_stairwell_main_sub_divider.visible = visible_now
+	_stairwell_main_action_box.visible = visible_now
+	_stairwell_main_file_name.add_theme_color_override("font_color", FILE_NORMAL_COLOR)
+	_stairwell_main_action_label.add_theme_color_override("font_color", FILE_NORMAL_COLOR)
+	_stairwell_main_action_box.add_theme_stylebox_override("panel", _action_normal)
+	if _stairwell_status_menu != null:
+		_stairwell_status_menu.visible = visible_now
+		_stairwell_status_menu.call("set_triangle_color", FILE_NORMAL_COLOR)
+		if not visible_now:
+			_stairwell_status_menu.call("set_expanded", false)
+
+
+func _set_stairwell_main_hover(hovered: bool) -> void:
+	if _stairwell_action_error():
+		_stairwell_main_hovered = false
+		_stairwell_main_hover.visible = false
+		_stairwell_main_file_name.add_theme_color_override("font_color", FILE_NORMAL_COLOR)
+		_stairwell_main_action_label.add_theme_color_override("font_color", ERROR_RED)
+		_stairwell_main_action_box.add_theme_stylebox_override("panel", _action_error)
+		if _stairwell_status_menu != null:
+			_stairwell_status_menu.call("set_triangle_color", FILE_NORMAL_COLOR)
+		return
+	if _stairwell_main_hovered == hovered:
+		return
+	_stairwell_main_hovered = hovered
+	_stairwell_main_hover.visible = _stairwell_main_row_visible and hovered
+	var color := FILE_HOVER_COLOR if hovered else FILE_NORMAL_COLOR
+	_stairwell_main_file_name.add_theme_color_override("font_color", color)
+	_stairwell_main_action_label.add_theme_color_override("font_color", color)
+	_stairwell_main_action_box.add_theme_stylebox_override("panel", _action_hover if hovered else _action_normal)
+	if _stairwell_status_menu != null:
+		_stairwell_status_menu.call("set_triangle_color", color)
+
+
 ## initial_room.exe 永远存在：一开始就登记为已启动并排到最前，计数也算它一个
 func _ensure_initial_room() -> void:
 	_started_executables[INITIAL_ROOM_EXE] = true
@@ -916,6 +1052,7 @@ func _refresh_main_rows() -> void:
 	_set_main_row_visible(wanted.has("corridor_1.exe"))
 	_set_storage_main_row_visible(wanted.has("storage_room.exe"))
 	_set_observation_main_row_visible(wanted.has("observation_room.exe"))
+	_set_stairwell_main_row_visible(wanted.has(STAIRWELL_EXE))
 	_layout_main_rows(wanted)
 
 
@@ -969,11 +1106,17 @@ func _layout_main_rows(wanted: Array[String]) -> void:
 					_observation_main_action_box, _observation_main_sub_divider, offset, 34.0)
 				if _observation_status_menu != null:
 					_observation_status_menu.position = Vector2(0.0, offset)
+			STAIRWELL_EXE:
+				_position_main_row(_stairwell_main_hover, _stairwell_main_file_name,
+					_stairwell_main_action_box, _stairwell_main_sub_divider, offset, 34.0)
+				if _stairwell_status_menu != null:
+					_stairwell_status_menu.position = Vector2(0.0, offset)
 		offset += MAIN_ROW_PITCH
 		var menu: Control = null
 		match exe_name:
 			"storage_room.exe": menu = _storage_status_menu
 			"observation_room.exe": menu = _observation_status_menu
+			STAIRWELL_EXE: menu = _stairwell_status_menu
 		if menu != null and menu.visible and bool(menu.call("is_expanded")):
 			offset += float(menu.call("dropdown_height"))
 
@@ -1007,6 +1150,14 @@ func _observation_action_error() -> bool:
 	return _started_executables.has("observation_room.exe") and not _corridor_operating
 
 
+func _stairwell_file_error() -> bool:
+	return _stairwell_row_revealed and not _corridor_operating
+
+
+func _stairwell_action_error() -> bool:
+	return _started_executables.has(STAIRWELL_EXE) and not _corridor_operating
+
+
 func _sync_main_actions() -> void:
 	if not _main_action_loading:
 		_main_action_label.text = "DISABLE" if _corridor_operating else "ENABLE"
@@ -1030,6 +1181,16 @@ func _sync_main_actions() -> void:
 		_observation_main_action_label.text = "DISABLE" if _observation_operating else "ENABLE"
 		_observation_main_action_label.add_theme_color_override("font_color", FILE_NORMAL_COLOR)
 		_observation_main_action_box.add_theme_stylebox_override("panel", _action_normal)
+	if _stairwell_action_loading:
+		return
+	if _stairwell_action_error():
+		_stairwell_main_action_label.text = "[ERROR]"
+		_stairwell_main_action_label.add_theme_color_override("font_color", ERROR_RED)
+		_stairwell_main_action_box.add_theme_stylebox_override("panel", _action_error)
+	else:
+		_stairwell_main_action_label.text = "DISABLE" if _stairwell_operating else "ENABLE"
+		_stairwell_main_action_label.add_theme_color_override("font_color", FILE_NORMAL_COLOR)
+		_stairwell_main_action_box.add_theme_stylebox_override("panel", _action_normal)
 
 
 func _start_environment_operation(exe_name: String) -> void:
@@ -1077,6 +1238,27 @@ func _start_environment_operation(exe_name: String) -> void:
 		_sync_main_actions()
 		return
 
+	if exe_name == STAIRWELL_EXE:
+		if not _corridor_operating or _stairwell_loading:
+			return
+		_stairwell_loading = true
+		_append_record(exe_name, "started for the first time")
+		_stairwell_file_status.visible = true
+		_stairwell_file_status.text = "[.]"
+		await _animate_dots(_stairwell_file_status, "[OPERATING]")
+		_stairwell_loading = false
+		_stairwell_operating = true
+		_apply_stairwell_state(true)
+		_remember_executable(exe_name)
+		if _player != null and _player.has_method("mark_executable_executed"):
+			_player.call("mark_executable_executed", exe_name)
+		_object_count += 1
+		_update_object_count()
+		_refresh_file_rows()
+		_refresh_main_rows()
+		_sync_main_actions()
+		return
+
 	if exe_name != "corridor_1.exe" or _file_loading:
 		return
 	_file_loading = true
@@ -1088,9 +1270,11 @@ func _start_environment_operation(exe_name: String) -> void:
 	_corridor_operating = true
 	_storage_row_revealed = true
 	_observation_row_revealed = true
+	_stairwell_row_revealed = true
 	_apply_corridor_state(true)
 	_apply_storage_room_state(_storage_operating)
 	_apply_observation_room_state(_observation_operating)
+	_apply_stairwell_state(_stairwell_operating)
 	_remember_executable(exe_name)
 	if _player != null and _player.has_method("mark_executable_executed"):
 		_player.call("mark_executable_executed", exe_name)
@@ -1102,7 +1286,7 @@ func _start_environment_operation(exe_name: String) -> void:
 
 
 func _start_main_action(storage: bool) -> void:
-	if _file_loading or _storage_loading or _observation_loading:
+	if _file_loading or _storage_loading or _observation_loading or _stairwell_loading:
 		return
 	if storage:
 		if _storage_action_loading or not _storage_main_row_visible or _storage_action_error():
@@ -1136,14 +1320,17 @@ func _start_main_action(storage: bool) -> void:
 		_corridor_operating = false
 		_storage_operating = false
 		_observation_operating = false
+		_stairwell_operating = false
 		_apply_corridor_state(false)
 		_apply_storage_room_state(false)
 		_apply_observation_room_state(false)
+		_apply_stairwell_state(false)
 	else:
 		_corridor_operating = true
 		_apply_corridor_state(true)
 		_apply_storage_room_state(false)
 		_apply_observation_room_state(false)
+		_apply_stairwell_state(_stairwell_operating)
 	_append_record(exe_name, event_text)
 	_main_action_loading = true
 	await _animate_dots(_main_action_label, next_text)
@@ -1179,6 +1366,32 @@ func _start_observation_main_action() -> void:
 	_sync_main_actions()
 
 
+func _start_stairwell_main_action() -> void:
+	if _file_loading or _storage_loading or _observation_loading or _stairwell_loading:
+		return
+	if _stairwell_action_loading or not _stairwell_main_row_visible or _stairwell_action_error():
+		return
+	var exe_name := _stairwell_main_file_name.text
+	var current_text := _stairwell_main_action_label.text
+	var event_text := "Disabled" if current_text == "DISABLE" else "Enabled"
+	var next_text := "ENABLE" if current_text == "DISABLE" else "DISABLE"
+	if current_text == "DISABLE":
+		_stairwell_operating = false
+		_apply_stairwell_state(false)
+	else:
+		if not _corridor_operating:
+			return
+		_stairwell_operating = true
+		_apply_stairwell_state(true)
+	_append_record(exe_name, event_text)
+	_stairwell_action_loading = true
+	await _animate_dots(_stairwell_main_action_label, next_text)
+	_stairwell_action_loading = false
+	_refresh_file_rows()
+	_refresh_main_rows()
+	_sync_main_actions()
+
+
 func _ensure_corridor() -> void:
 	if _corridor != null:
 		return
@@ -1203,13 +1416,24 @@ func _ensure_corridor() -> void:
 	if _observation_door_body != null:
 		_observation_door_layer = _observation_door_body.collision_layer
 		_observation_door_mask = _observation_door_body.collision_mask
+	_stairwell_seal = _corridor.find_child("Stairwell Seal", true, false) as Node3D
+	_stairwell_seal_body = null
+	if _stairwell_seal != null:
+		_stairwell_seal_body = _stairwell_seal.get_node_or_null("Collision") as CollisionObject3D
+	if _stairwell_seal_body != null:
+		_stairwell_seal_layer = _stairwell_seal_body.collision_layer
+		_stairwell_seal_mask = _stairwell_seal_body.collision_mask
+		if _stairwell_seal_layer == 0:
+			_stairwell_seal_layer = 1
+		if _stairwell_seal_mask == 0:
+			_stairwell_seal_mask = 1
 	_corridor_extra_collisions.clear()
 	_corridor_extra_layers.clear()
 	_corridor_extra_masks.clear()
 	for node in _corridor.find_children("*", "CollisionObject3D", true, false):
 		var body := node as CollisionObject3D
 		if body == null or body == _corridor_collision or body == _storage_door_body \
-				or body == _observation_door_body:
+				or body == _observation_door_body or body == _stairwell_seal_body:
 			continue
 		_corridor_extra_collisions.append(body)
 		_corridor_extra_layers.append(body.collision_layer)
@@ -1218,7 +1442,15 @@ func _ensure_corridor() -> void:
 	_stairwell_collisions.clear()
 	_stairwell_layers.clear()
 	_stairwell_masks.clear()
+	_stairwell_lights.clear()
+	_stairwell_light_visible.clear()
 	if _stairwell != null:
+		for node in _stairwell.find_children("*", "Light3D", true, false):
+			var stair_light := node as Light3D
+			if stair_light == null:
+				continue
+			_stairwell_lights.append(stair_light)
+			_stairwell_light_visible.append(stair_light.visible)
 		for node in _stairwell.find_children("*", "CollisionObject3D", true, false):
 			var stair_body := node as CollisionObject3D
 			if stair_body == null:
@@ -1295,14 +1527,36 @@ func _apply_corridor_state(enabled: bool) -> void:
 		var body := _corridor_extra_collisions[i]
 		body.collision_layer = _corridor_extra_layers[i] if enabled else 0
 		body.collision_mask = _corridor_extra_masks[i] if enabled else 0
+	# 楼梯间挂在走廊尽头：走廊关了它必须一起消失，但走廊开、楼梯间单独关时
+	# 由 _apply_stairwell_state 决定，这里只跟着走廊的开关走一遍。
 	if _stairwell != null:
-		_stairwell.visible = enabled
-		for i in range(_stairwell_collisions.size()):
-			var stair_body := _stairwell_collisions[i]
-			stair_body.collision_layer = _stairwell_layers[i] if enabled else 0
-			stair_body.collision_mask = _stairwell_masks[i] if enabled else 0
+		_apply_stairwell_state(_stairwell_operating)
 	if _hanging_sign != null and _hanging_sign.has_method("set_corridor_visible"):
 		_hanging_sign.call("set_corridor_visible", enabled)
+
+
+## 楼梯间：走廊开通且自身启用时才显示；没启用时用 Stairwell Seal 把走廊尽头封上，
+## 否则玩家会从走廊直接踏进虚空。
+func _apply_stairwell_state(enabled: bool) -> void:
+	if _stairwell == null:
+		return
+	var on := enabled and _corridor_operating
+	if not on and _stairwell.visible:
+		for i in range(_stairwell_lights.size()):
+			_stairwell_light_visible[i] = _stairwell_lights[i].visible
+	_stairwell.visible = on
+	for i in range(_stairwell_lights.size()):
+		_stairwell_lights[i].visible = _stairwell_light_visible[i] if on else false
+	for i in range(_stairwell_collisions.size()):
+		var body := _stairwell_collisions[i]
+		body.collision_layer = _stairwell_layers[i] if on else 0
+		body.collision_mask = _stairwell_masks[i] if on else 0
+	var seal_on := _corridor_operating and not on
+	if _stairwell_seal != null:
+		_stairwell_seal.visible = seal_on
+	if _stairwell_seal_body != null:
+		_stairwell_seal_body.collision_layer = _stairwell_seal_layer if seal_on else 0
+		_stairwell_seal_body.collision_mask = _stairwell_seal_mask if seal_on else 0
 
 
 func _apply_storage_room_state(enabled: bool) -> void:
@@ -1386,6 +1640,7 @@ func _refresh_file_rows() -> void:
 		_observation_file_status.text = "[ERROR]"
 		_observation_file_status.add_theme_color_override("font_color", ERROR_RED)
 		_set_observation_file_hover(false)
+		_set_stairwell_file_hover(false)
 	elif show_observation:
 		_observation_file_status.visible = _observation_operating or _observation_loading
 		if _observation_file_status.visible:
@@ -1398,11 +1653,35 @@ func _refresh_file_rows() -> void:
 		_observation_file_status.visible = false
 		_observation_file_status.text = ""
 
+	if _corridor_operating:
+		_stairwell_row_revealed = true
+	var show_stairwell := _stairwell_row_revealed
+	_stairwell_file_name.visible = show_stairwell
+	_sub_sub_divider_third.visible = show_stairwell
+	if show_stairwell and not _corridor_operating:
+		_stairwell_file_status.visible = true
+		_stairwell_file_status.text = "[ERROR]"
+		_stairwell_file_status.add_theme_color_override("font_color", ERROR_RED)
+		_set_stairwell_file_hover(false)
+	elif show_stairwell:
+		_stairwell_file_status.visible = _stairwell_operating or _stairwell_loading
+		if _stairwell_file_status.visible:
+			if _stairwell_operating and not _stairwell_loading:
+				_stairwell_file_status.text = "[OPERATING]"
+			_stairwell_file_status.add_theme_color_override("font_color", FILE_NORMAL_COLOR)
+		elif not _stairwell_loading:
+			_stairwell_file_status.text = ""
+	else:
+		_stairwell_file_status.visible = false
+		_stairwell_file_status.text = ""
+
 	var divider_y := 260.0
 	if show_storage:
 		divider_y = 314.0
 	if show_observation:
 		divider_y = 368.0
+	if show_stairwell:
+		divider_y = 422.0
 	_sub_divider.offset_top = divider_y
 	_sub_divider.offset_bottom = divider_y + 2.0
 

@@ -278,7 +278,7 @@ layout_mode = 0
 offset_left = 52.0
 offset_top = 476.0
 offset_right = 1106.0
-offset_bottom = 752.0
+offset_bottom = 766.0
 mouse_filter = 2
 horizontal_scroll_mode = 0
 vertical_scroll_mode = 1
@@ -484,6 +484,60 @@ offset_bottom = 660.0
 mouse_filter = 2
 color = Color(0.271, 0.659, 0.353, 0.22)
 
+[node name="StairwellMainFileHover" type="ColorRect" parent="FacilityUI/Content"]
+visible = false
+layout_mode = 0
+offset_left = 70.0
+offset_top = 668.0
+offset_right = 1082.0
+offset_bottom = 710.0
+mouse_filter = 2
+color = Color(0.271, 0.659, 0.353, 1)
+
+[node name="StairwellMainFileName" type="Label" parent="FacilityUI/Content"]
+visible = false
+layout_mode = 0
+offset_left = 104.0
+offset_top = 672.0
+offset_right = 800.0
+offset_bottom = 708.0
+theme_override_colors/font_color = Color(0.514, 0.851, 0.584, 1)
+theme_override_font_sizes/font_size = 32
+text = "stairwell.exe"
+vertical_alignment = 1
+
+[node name="StairwellMainActionBox" type="Panel" parent="FacilityUI/Content"]
+visible = false
+layout_mode = 0
+offset_left = 930.0
+offset_top = 674.0
+offset_right = 1060.0
+offset_bottom = 704.0
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="FacilityUI/Content/StairwellMainActionBox"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.514, 0.851, 0.584, 1)
+theme_override_font_sizes/font_size = 22
+text = "DISABLE"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="StairwellMainSubDivider" type="ColorRect" parent="FacilityUI/Content"]
+visible = false
+layout_mode = 0
+offset_left = 80.0
+offset_top = 722.0
+offset_right = 1072.0
+offset_bottom = 724.0
+mouse_filter = 2
+color = Color(0.271, 0.659, 0.353, 0.22)
+
 [node name="FolderContent" type="Control" parent="FacilityUI"]
 visible = false
 layout_mode = 1
@@ -526,6 +580,15 @@ theme_override_font_sizes/font_size = 26
 horizontal_alignment = 2
 vertical_alignment = 1
 text = "[OPERATING]"
+
+[node name="InitialSubDivider" type="ColorRect" parent="FacilityUI/FolderContent"]
+layout_mode = 0
+offset_left = 104.0
+offset_top = 206.0
+offset_right = 1048.0
+offset_bottom = 208.0
+mouse_filter = 2
+color = Color(0.271, 0.659, 0.353, 0.12)
 
 [node name="FileHover" type="ColorRect" parent="FacilityUI/FolderContent"]
 visible = false
@@ -645,6 +708,50 @@ offset_left = 104.0
 offset_top = 314.0
 offset_right = 1048.0
 offset_bottom = 316.0
+mouse_filter = 2
+color = Color(0.271, 0.659, 0.353, 0.12)
+
+[node name="StairwellFileHover" type="ColorRect" parent="FacilityUI/FolderContent"]
+visible = false
+layout_mode = 0
+offset_left = 70.0
+offset_top = 374.0
+offset_right = 1082.0
+offset_bottom = 416.0
+mouse_filter = 2
+color = Color(0.271, 0.659, 0.353, 1)
+
+[node name="StairwellFileName" type="Label" parent="FacilityUI/FolderContent"]
+visible = false
+layout_mode = 0
+offset_left = 80.0
+offset_top = 378.0
+offset_right = 800.0
+offset_bottom = 414.0
+theme_override_colors/font_color = Color(0.514, 0.851, 0.584, 1)
+theme_override_font_sizes/font_size = 32
+text = "stairwell.exe"
+vertical_alignment = 1
+
+[node name="StairwellFileStatus" type="Label" parent="FacilityUI/FolderContent"]
+visible = false
+layout_mode = 0
+offset_left = 800.0
+offset_top = 378.0
+offset_right = 1072.0
+offset_bottom = 414.0
+theme_override_colors/font_color = Color(0.514, 0.851, 0.584, 1)
+theme_override_font_sizes/font_size = 26
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="SubSubDividerThird" type="ColorRect" parent="FacilityUI/FolderContent"]
+visible = false
+layout_mode = 0
+offset_left = 104.0
+offset_top = 368.0
+offset_right = 1048.0
+offset_bottom = 370.0
 mouse_filter = 2
 color = Color(0.271, 0.659, 0.353, 0.12)
 

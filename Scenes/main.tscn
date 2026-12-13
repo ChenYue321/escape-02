@@ -250,6 +250,24 @@ size = Vector3(0.1, 1.5, 1.1)
 [sub_resource type="BoxShape3D" id="BoxShape3D_storage_door_block_upper"]
 size = Vector3(0.1, 0.6, 1.1)
 
+[sub_resource type="BoxMesh" id="BoxMesh_stair_well_seal_lower"]
+size = Vector3(4.8, 1.5, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_stair_well_seal_upper"]
+size = Vector3(4.8, 0.65, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_stair_well_seal_header"]
+size = Vector3(4.8, 0.85, 0.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_stair_well_seal_lower"]
+size = Vector3(4.8, 1.5, 0.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_stair_well_seal_upper"]
+size = Vector3(4.8, 0.65, 0.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_stair_well_seal_header"]
+size = Vector3(4.8, 0.85, 0.1)
+
 [sub_resource type="StandardMaterial3D" id="MatNoticeScreen"]
 shading_mode = 2
 albedo_color = Color(0.0275, 0.0627, 0.0353, 1)
@@ -980,6 +998,10 @@ size = Vector3(1.895, 2.15, 0.1)
 [sub_resource type="BoxMesh" id="stair_BoxMesh_9"]
 size = Vector3(4.9, 0.95, 0.1)
 
+[sub_resource type="StandardMaterial3D" id="stair_MatAlcove"]
+albedo_color = Color(0.045, 0.047, 0.05, 1)
+roughness = 0.92
+
 [sub_resource type="BoxMesh" id="stair_BoxMesh_10"]
 size = Vector3(1.4, 2.2, 0.1)
 
@@ -1007,9 +1029,6 @@ size = Vector3(2.1, 0.26, 0.302)
 [sub_resource type="BoxMesh" id="stair_BoxMesh_slab"]
 size = Vector3(2.1, 0.33, 2.83019)
 
-[sub_resource type="BoxMesh" id="stair_BoxMesh_18"]
-size = Vector3(0.5, 1.1, 0.1)
-
 [sub_resource type="StandardMaterial3D" id="stair_MatRail"]
 albedo_color = Color(0.74, 0.75, 0.76, 1)
 metallic = 0.18
@@ -1021,11 +1040,14 @@ size = Vector3(0.032, 1, 0.032)
 [sub_resource type="BoxMesh" id="stair_BoxMesh_20"]
 size = Vector3(0.042, 0.042, 2.83019)
 
+[sub_resource type="BoxMesh" id="BoxMesh_ptfg5"]
+size = Vector3(0.042, 0.042, 2.7)
+
 [sub_resource type="BoxMesh" id="stair_BoxMesh_21"]
-size = Vector3(0.042, 0.042, 2.6)
+size = Vector3(0.042, 0.042, 2.7)
 
 [sub_resource type="BoxMesh" id="stair_BoxMesh_22"]
-size = Vector3(0.042, 0.042, 0.5)
+size = Vector3(0.042, 0.042, 0.7)
 
 [sub_resource type="StandardMaterial3D" id="stair_MatStairPanel"]
 albedo_color = Color(0.92, 0.92, 0.9, 1)
@@ -1042,18 +1064,11 @@ albedo_color = Color(0.3, 0.31, 0.32, 1)
 metallic = 0.12
 roughness = 0.62
 
-[sub_resource type="BoxMesh" id="stair_BoxMesh_24"]
-size = Vector3(0.05, 2.405, 0.05)
-
 [sub_resource type="BoxMesh" id="stair_BoxMesh_25"]
 size = Vector3(0.05, 0.755, 0.05)
 
 [sub_resource type="BoxMesh" id="stair_BoxMesh_26"]
 size = Vector3(0.5, 0.16, 0.08)
-
-[sub_resource type="StandardMaterial3D" id="stair_MatAlcove"]
-albedo_color = Color(0.045, 0.047, 0.05, 1)
-roughness = 0.92
 
 [node name="Main" type="Node3D" unique_id=2012244315]
 
@@ -1657,6 +1672,38 @@ shape = SubResource("BoxShape3D_storage_door_block_lower")
 [node name="Upper" type="CollisionShape3D" parent="Corridor 1/Observation Door Block/Collision" unique_id=1708033276]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.45, 1.8, 14)
 shape = SubResource("BoxShape3D_storage_door_block_upper")
+
+[node name="Stairwell Seal" type="Node3D" parent="Corridor 1" unique_id=1610394147]
+visible = false
+
+[node name="Lower" type="MeshInstance3D" parent="Corridor 1/Stairwell Seal" unique_id=1610394148]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 34)
+material_override = ExtResource("41_plaster")
+mesh = SubResource("BoxMesh_stair_well_seal_lower")
+
+[node name="Upper" type="MeshInstance3D" parent="Corridor 1/Stairwell Seal" unique_id=1610394149]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.825, 34)
+material_override = ExtResource("3_344ge")
+mesh = SubResource("BoxMesh_stair_well_seal_upper")
+
+[node name="Header" type="MeshInstance3D" parent="Corridor 1/Stairwell Seal" unique_id=1610394153]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.575, 34)
+material_override = ExtResource("3_344ge")
+mesh = SubResource("BoxMesh_stair_well_seal_header")
+
+[node name="Collision" type="StaticBody3D" parent="Corridor 1/Stairwell Seal" unique_id=1610394150]
+
+[node name="Lower" type="CollisionShape3D" parent="Corridor 1/Stairwell Seal/Collision" unique_id=1610394151]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 34)
+shape = SubResource("BoxShape3D_stair_well_seal_lower")
+
+[node name="Upper" type="CollisionShape3D" parent="Corridor 1/Stairwell Seal/Collision" unique_id=1610394152]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.825, 34)
+shape = SubResource("BoxShape3D_stair_well_seal_upper")
+
+[node name="Header" type="CollisionShape3D" parent="Corridor 1/Stairwell Seal/Collision" unique_id=1610394154]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.575, 34)
+shape = SubResource("BoxShape3D_stair_well_seal_header")
 
 [node name="Notice Screen 1" type="Node3D" parent="Corridor 1" unique_id=148930587]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.37, 1.5083901, 5.63)
@@ -3563,6 +3610,8 @@ metadata/original_transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.8, 1.1, 2
 [node name="Stairwell" type="Node3D" parent="." unique_id=943448846]
 script = ExtResource("room_info_script")
 location = "STAIRWELL"
+bounds_min = Vector3(-2.4, 0, 34)
+bounds_max = Vector3(2.4, 6, 39.6)
 
 [node name="StairwellCollision" type="StaticBody3D" parent="Stairwell" unique_id=1764954885]
 
@@ -3876,11 +3925,6 @@ transform = Transform3D(1, 0, 0, 0, 0.848, -0.53, 0, 0.53, 0.848, -1.3, 2.073, 3
 material_override = ExtResource("41_plaster")
 mesh = SubResource("stair_BoxMesh_slab")
 
-[node name="Well End Wall" type="MeshInstance3D" parent="Stairwell" unique_id=312914051]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 36)
-material_override = ExtResource("41_plaster")
-mesh = SubResource("stair_BoxMesh_18")
-
 [node name="Post R01" type="MeshInstance3D" parent="Stairwell" unique_id=1352151299]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32, 0.6875, 36.15)
 material_override = SubResource("stair_MatRail")
@@ -3978,85 +4022,64 @@ cast_shadow = 0
 mesh = SubResource("stair_BoxMesh_19")
 
 [node name="Rail Right Top" type="MeshInstance3D" parent="Stairwell" unique_id=1203176925]
-transform = Transform3D(1, 0, 0, 0, 0.84803, 0.53, 0, -0.52996, 0.848, 0.32, 1.77, 37.2)
+transform = Transform3D(1, 0, 0, 0, 0.84803, 0.53, 0, -0.52996, 0.848, 0.32, 1.8313446, 37.2)
 material_override = SubResource("stair_MatRail")
 cast_shadow = 0
 mesh = SubResource("stair_BoxMesh_20")
 
 [node name="Rail Left Top" type="MeshInstance3D" parent="Stairwell" unique_id=488054197]
-transform = Transform3D(-1, 0, 0, 0, 0.84803, 0.53, 0, 0.52996, -0.848, -0.32, 3.27, 37.2)
+transform = Transform3D(-1, 0, 0, 0, 0.84803, 0.53, 0, 0.52996, -0.848, -0.32, 3.2961717, 37.25628)
 material_override = SubResource("stair_MatRail")
 cast_shadow = 0
-mesh = SubResource("stair_BoxMesh_20")
+mesh = SubResource("BoxMesh_ptfg5")
 
 [node name="Balcony Top" type="MeshInstance3D" parent="Stairwell" unique_id=1271129518]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1.05, 4.02, 36)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1.0186142, 4.02, 35.97657)
 material_override = SubResource("stair_MatRail")
 cast_shadow = 0
 mesh = SubResource("stair_BoxMesh_21")
 
 [node name="Balcony Post 1" type="MeshInstance3D" parent="Stairwell" unique_id=519812106]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 3.5, 36)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 3.5, 35.97657)
 material_override = SubResource("stair_MatRail")
 cast_shadow = 0
 mesh = SubResource("stair_BoxMesh_19")
 
 [node name="Balcony Post 2" type="MeshInstance3D" parent="Stairwell" unique_id=1774247250]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.27, 3.5, 36)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.27, 3.5, 35.97657)
 material_override = SubResource("stair_MatRail")
 cast_shadow = 0
 mesh = SubResource("stair_BoxMesh_19")
 
 [node name="Balcony Post 3" type="MeshInstance3D" parent="Stairwell" unique_id=1800449755]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.79, 3.5, 36)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.79, 3.5, 35.97657)
 material_override = SubResource("stair_MatRail")
 cast_shadow = 0
 mesh = SubResource("stair_BoxMesh_19")
 
 [node name="Balcony Post 4" type="MeshInstance3D" parent="Stairwell" unique_id=865336029]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.31, 3.5, 36)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.31, 3.5, 35.97657)
 material_override = SubResource("stair_MatRail")
 cast_shadow = 0
 mesh = SubResource("stair_BoxMesh_19")
 
 [node name="Balcony Post 5" type="MeshInstance3D" parent="Stairwell" unique_id=879718881]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.83, 3.5, 36)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.83, 3.5, 35.97657)
 material_override = SubResource("stair_MatRail")
 cast_shadow = 0
 mesh = SubResource("stair_BoxMesh_19")
 
 [node name="Balcony Post 6" type="MeshInstance3D" parent="Stairwell" unique_id=2020286304]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.35, 3.5, 36)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.35, 3.5, 35.97657)
 material_override = SubResource("stair_MatRail")
 cast_shadow = 0
 mesh = SubResource("stair_BoxMesh_19")
 
 [node name="Mid Well Top" type="MeshInstance3D" parent="Stairwell" unique_id=1208955769]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 2.52, 38.4)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 2.5813446, 38.4)
 material_override = SubResource("stair_MatRail")
 cast_shadow = 0
 mesh = SubResource("stair_BoxMesh_22")
-
-[node name="StairLightMid" type="Node3D" parent="Stairwell" unique_id=896166114]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.55, 38.95)
-
-[node name="Panel" type="MeshInstance3D" parent="Stairwell/StairLightMid" unique_id=1567553013]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
-material_override = SubResource("stair_MatStairPanel")
-cast_shadow = 0
-mesh = SubResource("stair_BoxMesh_23")
-
-[node name="Rod" type="MeshInstance3D" parent="Stairwell/StairLightMid" unique_id=1715888987]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2675, 0)
-material_override = SubResource("stair_MatDoorMetal")
-mesh = SubResource("stair_BoxMesh_24")
-
-[node name="Light" type="OmniLight3D" parent="Stairwell/StairLightMid" unique_id=686153608]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0)
-light_color = Color(1, 0.96, 0.9, 1)
-light_energy = 1.4
-shadow_enabled = true
-omni_range = 10.0
 
 [node name="StairLightWell" type="Node3D" parent="Stairwell" unique_id=272477758]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 37.2)
