@@ -48,6 +48,10 @@
 [ext_resource type="Script" uid="uid://3006ru6kei8r" path="res://script/scanner_pickup.gd" id="scanner_pickup_script"]
 [ext_resource type="PackedScene" path="res://Scenes/props/scanner.tscn" id="scanner_scene"]
 [ext_resource type="Script" uid="uid://cwwr5eximi7w6" path="res://script/soft_strap.gd" id="soft_strap_script"]
+[ext_resource type="PackedScene" path="res://Scenes/props/usb_drive.tscn" id="usb_drive_scene"]
+[ext_resource type="Script" uid="uid://bh6v0rrgqjhfc" path="res://script/usb_drive.gd" id="usb_drive_script"]
+[ext_resource type="Script" uid="uid://b2vwmdae2kwi7" path="res://script/usb_pickup.gd" id="usb_pickup_script"]
+[ext_resource type="Script" uid="uid://wrgt5xxgg4jm" path="res://script/usb_port.gd" id="usb_port_script"]
 [ext_resource type="FontFile" uid="uid://bl2dh2t12qplq" path="res://fonts/VT323-Regular.ttf" id="vt323_font"]
 [ext_resource type="Script" uid="uid://j4m0fxmsaweb" path="res://script/weightless_drift.gd" id="weightless_script"]
 
@@ -182,6 +186,12 @@ size = Vector3(0.36, 0.33, 0.32)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_computer_keyboard"]
 size = Vector3(0.44, 0.03, 0.16)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_usb_port"]
+size = Vector3(0.06, 0.05, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_usb_pickup"]
+size = Vector3(0.076, 0.014, 0.022)
 
 [sub_resource type="BoxMesh" id="BoxMesh_stool_seat"]
 size = Vector3(0.36, 0.05, 0.36)
@@ -640,12 +650,12 @@ _data = {
 }
 point_count = 5
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dmskm"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gsvbx"]
 cull_mode = 2
 albedo_color = Color(0.08, 0.082, 0.09, 1)
 roughness = 0.72
 
-[sub_resource type="ArrayMesh" id="ArrayMesh_xdkp6"]
+[sub_resource type="ArrayMesh" id="ArrayMesh_bv80c"]
 _surfaces = [{
 "aabb": AABB(-0.2541039, -0.005275194, -0.45422745, 0.28765982, 0.37348476, 0.46988782),
 "format": 34359742471,
@@ -664,12 +674,12 @@ _data = {
 }
 point_count = 5
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_54nrm"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ptfg5"]
 cull_mode = 2
 albedo_color = Color(0.08, 0.082, 0.09, 1)
 roughness = 0.72
 
-[sub_resource type="ArrayMesh" id="ArrayMesh_55jeb"]
+[sub_resource type="ArrayMesh" id="ArrayMesh_2daye"]
 _surfaces = [{
 "aabb": AABB(-0.10792288, -0.035653673, -0.33466393, 0.19456801, 0.5188146, 0.34065568),
 "format": 34359742471,
@@ -688,12 +698,12 @@ _data = {
 }
 point_count = 5
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gsvbx"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1semv"]
 cull_mode = 2
 albedo_color = Color(0.08, 0.082, 0.09, 1)
 roughness = 0.72
 
-[sub_resource type="ArrayMesh" id="ArrayMesh_bv80c"]
+[sub_resource type="ArrayMesh" id="ArrayMesh_2060n"]
 _surfaces = [{
 "aabb": AABB(-0.028539669, -0.039467227, -0.46472707, 0.389305, 0.49546722, 0.48762232),
 "format": 34359742471,
@@ -1405,7 +1415,30 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.04, 0.35)
 visible = false
 shape = SubResource("BoxShape3D_computer_keyboard")
 
+[node name="USBPort" type="StaticBody3D" parent="Initial Room/Desk/Computer" unique_id=442991517]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.245, 0.045, 0.115)
+collision_layer = 0
+collision_mask = 0
+script = ExtResource("usb_port_script")
+usb_path = NodePath("../../USB Drive")
+
+[node name="Shape" type="CollisionShape3D" parent="Initial Room/Desk/Computer/USBPort" unique_id=1575575693]
+shape = SubResource("BoxShape3D_usb_port")
+
 [node name="Model" parent="Initial Room/Desk/Computer" unique_id=31801015 instance=ExtResource("computer_scene")]
+
+[node name="USB Drive" parent="Initial Room/Desk" unique_id=890599312 instance=ExtResource("usb_drive_scene")]
+transform = Transform3D(0.970296, 0, 0.241922, 0, 1, 0, -0.241922, 0, 0.970296, -0.5, 0.0562, 0.3)
+script = ExtResource("usb_drive_script")
+
+[node name="Pickup" type="StaticBody3D" parent="Initial Room/Desk/USB Drive" unique_id=2115470714]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("usb_pickup_script")
+
+[node name="Shape" type="CollisionShape3D" parent="Initial Room/Desk/USB Drive/Pickup" unique_id=1335149915]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.037, 0, 0)
+shape = SubResource("BoxShape3D_usb_pickup")
 
 [node name="Lamp" parent="Initial Room/Desk" unique_id=1796434089 instance=ExtResource("47_desk_lamp")]
 transform = Transform3D(0.3890401, 0, -0.9212208, 0, 1, 0, 0.9212208, 0, 0.3890401, 0.58769476, 0.029999971, 0.22208929)
@@ -2924,8 +2957,8 @@ length_scale = 1.8
 bend_heading = 30.0
 
 [node name="StrapMesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Operating Table/Strap 1" unique_id=1063024577]
-material_override = SubResource("StandardMaterial3D_dmskm")
-mesh = SubResource("ArrayMesh_xdkp6")
+material_override = SubResource("StandardMaterial3D_gsvbx")
+mesh = SubResource("ArrayMesh_bv80c")
 
 [node name="Strap 2" type="Path3D" parent="Observation Room/Observation Room Part b/Operating Table" unique_id=2147483134]
 transform = Transform3D(0.9902681, 0, 0.1391731, 0, 1, 0, -0.1391731, 0, 0.9902681, 0, 0.94, -0.281)
@@ -2936,8 +2969,8 @@ length_scale = 1.8
 phase = 2.1
 
 [node name="StrapMesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Operating Table/Strap 2" unique_id=692743375]
-material_override = SubResource("StandardMaterial3D_54nrm")
-mesh = SubResource("ArrayMesh_55jeb")
+material_override = SubResource("StandardMaterial3D_ptfg5")
+mesh = SubResource("ArrayMesh_2daye")
 
 [node name="Strap 3" type="Path3D" parent="Observation Room/Observation Room Part b/Operating Table" unique_id=2147483135]
 transform = Transform3D(0.9945219, 0, -0.1045285, 0, 1, 0, 0.1045285, 0, 0.9945219, 0.55, 0.94, -0.281)
@@ -2948,8 +2981,8 @@ bend_heading = -30.0
 phase = 4.2
 
 [node name="StrapMesh" type="MeshInstance3D" parent="Observation Room/Observation Room Part b/Operating Table/Strap 3" unique_id=606513129]
-material_override = SubResource("StandardMaterial3D_gsvbx")
-mesh = SubResource("ArrayMesh_bv80c")
+material_override = SubResource("StandardMaterial3D_1semv")
+mesh = SubResource("ArrayMesh_2060n")
 
 [node name="Surgical Lamp" type="Node3D" parent="Observation Room/Observation Room Part b" unique_id=2147483136]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.25, 3.39, 20.6)

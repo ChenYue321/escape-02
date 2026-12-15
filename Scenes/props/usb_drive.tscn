@@ -1,0 +1,155 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="MatUSBPlug"]
+albedo_color = Color(0.68, 0.69, 0.7, 1)
+metallic = 0.45
+roughness = 0.34
+
+[sub_resource type="StandardMaterial3D" id="MatUSBShell"]
+albedo_color = Color(0.15, 0.2, 0.29, 1)
+roughness = 0.28
+metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="MatUSBTrim"]
+albedo_color = Color(0.52, 0.54, 0.57, 1)
+metallic = 0.35
+roughness = 0.34
+
+[sub_resource type="StandardMaterial3D" id="MatUSBLabel"]
+albedo_color = Color(0.78, 0.75, 0.68, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="MatUSBStripe"]
+albedo_color = Color(0.1, 0.26, 0.58, 1)
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="MatUSBDark"]
+albedo_color = Color(0.03, 0.03, 0.035, 1)
+roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="MatUSBLED"]
+albedo_color = Color(0.95, 0.5, 0.12, 1)
+emission_enabled = true
+emission = Color(1, 0.55, 0.12, 1)
+emission_energy_multiplier = 2.0
+
+[sub_resource type="BoxMesh" id="MeshPlug"]
+size = Vector3(0.019, 0.009, 0.014)
+
+[sub_resource type="BoxMesh" id="MeshPlugHole"]
+size = Vector3(0.0028, 0.0004, 0.0026)
+
+[sub_resource type="BoxMesh" id="MeshCollar"]
+size = Vector3(0.0045, 0.0124, 0.02)
+
+[sub_resource type="BoxMesh" id="MeshShell"]
+size = Vector3(0.0385, 0.012, 0.0196)
+
+[sub_resource type="BoxMesh" id="MeshTail"]
+size = Vector3(0.0035, 0.0124, 0.02)
+
+[sub_resource type="TorusMesh" id="MeshRing"]
+inner_radius = 0.0018
+outer_radius = 0.0042
+rings = 16
+ring_segments = 12
+
+[sub_resource type="BoxMesh" id="MeshLabel"]
+size = Vector3(0.02, 0.0006, 0.013)
+
+[sub_resource type="BoxMesh" id="MeshLabelStripe"]
+size = Vector3(0.0198, 0.0005, 0.003)
+
+[sub_resource type="BoxMesh" id="MeshLabelLine"]
+size = Vector3(0.013, 0.0004, 0.0007)
+
+[sub_resource type="BoxMesh" id="MeshLabelLineShort"]
+size = Vector3(0.009, 0.0004, 0.0007)
+
+[sub_resource type="BoxMesh" id="MeshLED"]
+size = Vector3(0.0024, 0.0006, 0.0024)
+
+[sub_resource type="BoxMesh" id="MeshGrip"]
+size = Vector3(0.026, 0.0007, 0.0006)
+
+[node name="USBDrive" type="Node3D"]
+
+[node name="Plug Metal" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0095, 0, 0)
+material_override = SubResource("MatUSBPlug")
+mesh = SubResource("MeshPlug")
+
+[node name="Plug Hole L" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0095, 0.0045, 0.0034)
+material_override = SubResource("MatUSBDark")
+mesh = SubResource("MeshPlugHole")
+
+[node name="Plug Hole R" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0095, 0.0045, -0.0034)
+material_override = SubResource("MatUSBDark")
+mesh = SubResource("MeshPlugHole")
+
+[node name="Collar" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.02125, 0, 0)
+material_override = SubResource("MatUSBTrim")
+mesh = SubResource("MeshCollar")
+
+[node name="Shell" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.04275, 0, 0)
+material_override = SubResource("MatUSBShell")
+mesh = SubResource("MeshShell")
+
+[node name="Tail Cap" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06375, 0, 0)
+material_override = SubResource("MatUSBTrim")
+mesh = SubResource("MeshTail")
+
+[node name="Key Ring" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.0689, 0, 0)
+material_override = SubResource("MatUSBPlug")
+mesh = SubResource("MeshRing")
+
+[node name="Label" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0365, 0.0063, 0)
+material_override = SubResource("MatUSBLabel")
+mesh = SubResource("MeshLabel")
+
+[node name="Label Stripe" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0365, 0.00665, 0.0045)
+material_override = SubResource("MatUSBStripe")
+mesh = SubResource("MeshLabelStripe")
+
+[node name="Label Line 1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0365, 0.0067, -0.0012)
+material_override = SubResource("MatUSBDark")
+mesh = SubResource("MeshLabelLine")
+
+[node name="Label Line 2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0345, 0.0067, -0.0032)
+material_override = SubResource("MatUSBDark")
+mesh = SubResource("MeshLabelLineShort")
+
+[node name="LED" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.056, 0.0061, -0.006)
+material_override = SubResource("MatUSBLED")
+mesh = SubResource("MeshLED")
+
+[node name="Grip Top Front" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.043, 0.0025, 0.0099)
+material_override = SubResource("MatUSBDark")
+mesh = SubResource("MeshGrip")
+
+[node name="Grip Top Rear" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.043, -0.0025, 0.0099)
+material_override = SubResource("MatUSBDark")
+mesh = SubResource("MeshGrip")
+
+[node name="Grip Bottom Front" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.043, 0.0025, -0.0099)
+material_override = SubResource("MatUSBDark")
+mesh = SubResource("MeshGrip")
+
+[node name="Grip Bottom Rear" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.043, -0.0025, -0.0099)
+material_override = SubResource("MatUSBDark")
+mesh = SubResource("MeshGrip")
