@@ -130,7 +130,6 @@ var _exe_status_menus: Dictionary = {}
 var _exe_enable_handlers: Dictionary = {}
 var _storage_status_menu: Control
 var _observation_status_menu: Control
-var _stairwell_status_menu: Control
 var _corridor: Node3D
 var _corridor_collision: CollisionObject3D
 var _storage_room: Node3D
@@ -575,12 +574,7 @@ func _setup_exe_status_menus() -> void:
 		])
 	if _observation_status_menu != null:
 		_observation_status_menu.visible = false
-	_exe_enable_handlers[STAIRWELL_EXE] = Callable(self, "_set_stairwell_enabled")
-	_stairwell_status_menu = _create_exe_status_menu(
-		STAIRWELL_EXE, Vector2(70.0, 668.0), Vector2(1012.0, 110.0)
-	)
-	if _stairwell_status_menu != null:
-		_stairwell_status_menu.visible = false
+	# stairwell.exe 和 corridor_1.exe 一样：没有左侧三角、没有下拉、没有 SYNC
 
 
 func _create_exe_status_menu(exe_name: String, pos: Vector2, menu_size: Vector2) -> Control:
@@ -988,11 +982,6 @@ func _set_stairwell_main_row_visible(visible_now: bool) -> void:
 	_stairwell_main_file_name.add_theme_color_override("font_color", FILE_NORMAL_COLOR)
 	_stairwell_main_action_label.add_theme_color_override("font_color", FILE_NORMAL_COLOR)
 	_stairwell_main_action_box.add_theme_stylebox_override("panel", _action_normal)
-	if _stairwell_status_menu != null:
-		_stairwell_status_menu.visible = visible_now
-		_stairwell_status_menu.call("set_triangle_color", FILE_NORMAL_COLOR)
-		if not visible_now:
-			_stairwell_status_menu.call("set_expanded", false)
 
 
 func _set_stairwell_main_hover(hovered: bool) -> void:
@@ -1002,8 +991,6 @@ func _set_stairwell_main_hover(hovered: bool) -> void:
 		_stairwell_main_file_name.add_theme_color_override("font_color", FILE_NORMAL_COLOR)
 		_stairwell_main_action_label.add_theme_color_override("font_color", ERROR_RED)
 		_stairwell_main_action_box.add_theme_stylebox_override("panel", _action_error)
-		if _stairwell_status_menu != null:
-			_stairwell_status_menu.call("set_triangle_color", FILE_NORMAL_COLOR)
 		return
 	if _stairwell_main_hovered == hovered:
 		return
@@ -1013,8 +1000,6 @@ func _set_stairwell_main_hover(hovered: bool) -> void:
 	_stairwell_main_file_name.add_theme_color_override("font_color", color)
 	_stairwell_main_action_label.add_theme_color_override("font_color", color)
 	_stairwell_main_action_box.add_theme_stylebox_override("panel", _action_hover if hovered else _action_normal)
-	if _stairwell_status_menu != null:
-		_stairwell_status_menu.call("set_triangle_color", color)
 
 
 ## initial_room.exe 永远存在：一开始就登记为已启动并排到最前，计数也算它一个
@@ -1109,14 +1094,11 @@ func _layout_main_rows(wanted: Array[String]) -> void:
 			STAIRWELL_EXE:
 				_position_main_row(_stairwell_main_hover, _stairwell_main_file_name,
 					_stairwell_main_action_box, _stairwell_main_sub_divider, offset, 34.0)
-				if _stairwell_status_menu != null:
-					_stairwell_status_menu.position = Vector2(0.0, offset)
 		offset += MAIN_ROW_PITCH
 		var menu: Control = null
 		match exe_name:
 			"storage_room.exe": menu = _storage_status_menu
 			"observation_room.exe": menu = _observation_status_menu
-			STAIRWELL_EXE: menu = _stairwell_status_menu
 		if menu != null and menu.visible and bool(menu.call("is_expanded")):
 			offset += float(menu.call("dropdown_height"))
 
