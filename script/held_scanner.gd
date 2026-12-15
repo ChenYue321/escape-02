@@ -145,8 +145,11 @@ func _process(delta: float) -> void:
 	var room := _last_room
 	var critical := room != null and str(room.get("status")).to_upper() == "CRITICAL"
 	_critical_time = _critical_time + delta if critical else 0.0
+	# 房间里已经裂开过（例如 Part b 墙面散开后离开又回来）：不再等 5 秒，
+	# 直接开始加速 + 逐渐变红（颜色/转速仍由 scanner_display 的 ramp 平滑过去）。
+	var critical_now := _critical_time >= CRITICAL_DELAY or (critical and _room_has_fractured(room))
 	if _scanner != null and _scanner.has_method("set_critical"):
-		_scanner.call("set_critical", _critical_time >= CRITICAL_DELAY)
+		_scanner.call("set_critical", critical_now)
 
 	_time += delta
 
@@ -183,6 +186,19 @@ func _process(delta: float) -> void:
 		sin(_time * 0.95) * 0.012,
 		sin(_time * 0.7) * 0.006
 	)
+
+
+## 房间里的失重分解（墙面等裂开/散开）是否已经开始。
+## 约定：分解节点叫 Room Decompose，并提供 has_fractured()；其他 CRITICAL 房间可复用。
+func _room_has_fractured(room: Node3D) -> bool:
+	if room == null or not is_instance_valid(room):
+		return false
+	var decompose := room.get_node_or_null("Room Decompose")
+	if decompose == null:
+		decompose = room.find_child("Room Decompose", true, false)
+	if decompose == null or not decompose.has_method("has_fractured"):
+		return false
+	return bool(decompose.call("has_fractured"))
 
 
 ## 这台扫描仪是否带着去过某个房间（按 room_info.location 比对）

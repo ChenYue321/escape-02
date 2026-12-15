@@ -275,6 +275,12 @@ func _find_player() -> void:
 	_player = get_tree().root.find_child("Character", true, false) as Node3D
 
 
+## 墙面等部分是否已经开始裂开/散开（一旦触发就不再回到 false，读档恢复也算）。
+## 扫描仪据此判断：已经裂开过的房间再进入时不用再等 5 秒。
+func has_fractured() -> bool:
+	return _active
+
+
 ## 存档：分解是否已触发、已经推进了多久
 func capture_save() -> Dictionary:
 	return {"active": _active, "time": _time, "elapsed": _elapsed}
