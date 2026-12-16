@@ -34,6 +34,8 @@ const FOLDER_CLOSE_FADE := 0.35
 const USB_NO_DATA_TEXT := "[NO RELEVANT DATA]"
 const USB_NO_DATA_BLINKS := 3
 const USB_NO_DATA_HALF := 0.22
+## 观察室程序要查的数据标记（U 盘 data_id 就是它；被吸收后由 USBPort 写进电脑 DataStore）。
+const OBSERVATION_DATA_ID := "observation_room"
 
 @onready var _time: Label = $Time
 @onready var _date: Label = $Date
@@ -1219,8 +1221,9 @@ func _start_environment_operation(exe_name: String) -> void:
 		_observation_file_status.text = "[.]"
 		await _animate_dots(_observation_file_status, "[OPERATING]")
 		_observation_loading = false
-		if not _usb_drive_inserted():
-			# U 盘还没插进电脑：不显示 [OPERATING]、不算启动、不出房间；红字闪三遍后消失。
+		if not _observation_data_available():
+			# 电脑里还没有观察室的数据（没插 U 盘，或插了但还没被吸收完）：不显示 [OPERATING]、
+			# 不算启动、不出房间；红字闪三遍后消失。
 			# 往 RECORDS 里追加一条失败记录（记录文本用房间名，与用户要求一致）。
 			_observation_denied = true
 			_append_record("Observation Room", "failed to operate.")
@@ -1286,8 +1289,18 @@ func _start_environment_operation(exe_name: String) -> void:
 	_sync_main_actions()
 
 
-## U 盘是否已经插进电脑。拿起/插入后它挂在场景根上，不在 Storage Room 下面，所以按 group 找。
-func _usb_drive_inserted() -> bool:
+## 电脑里是否已经存有观察室的数据：U 盘插到底后被吸收，吸收完成时 USBPort 把 data_id 写进
+## 电脑的 DataStore（运行时创建在 Computer 下的节点，进 data_store 组），这里按 group 查。
+## 不再看「U 盘是否插着」：数据吸收完 U 盘就消失了，程序该一直能开（读档恢复也一样）。
+## 兜底：场景里完全没有 DataStore（不经过 USBPort 的旧测试场景）时才退回旧的 is_inserted() 判断。
+func _observation_data_available() -> bool:
+	var stores := get_tree().get_nodes_in_group("data_store")
+	for store in stores:
+		if store != null and store.has_method("has_data") and bool(store.call("has_data", OBSERVATION_DATA_ID)):
+			return true
+	if not stores.is_empty():
+		# 有 DataStore 就以它为准：没有这份数据（U 盘还在手里/插着但没吸收完）= 拒绝。
+		return false
 	var drive := get_tree().get_first_node_in_group("usb_drive")
 	return drive != null and drive.has_method("is_inserted") and bool(drive.call("is_inserted"))
 
