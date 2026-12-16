@@ -18,7 +18,7 @@ const HOVER_BUTTON_GROUP := "bordered_hover_buttons"
 const INITIAL_ROOM_EXE := "initial_room.exe"
 ## 楼梯间在走廊尽头，和 storage / observation 一样是一条独立 exe 行
 const STAIRWELL_EXE := "stairwell.exe"
-## 主列表每行占的高度：折叠时 476~766 正好整行塞下 5 个 exe；展开时改为整行 9 行（522px）。
+## 主列表每行占的高度：折叠时 476~766 正好整行塞下 5 个 exe。
 const MAIN_ROW_PITCH := 58.0
 ## 主页面默认布局：三张卡片下方放 EXECUTABLES
 const MAIN_TITLE_TOP_NORMAL := 440.0
@@ -28,7 +28,9 @@ const MAIN_LIST_BOTTOM_NORMAL := 766.0
 const MAIN_TITLE_TOP_EXPANDED := 170.0
 const MAIN_LIST_TOP_EXPANDED := 214.0
 const MAIN_LIST_BOTTOM_EXPANDED := 736.0
-## 主列表右侧自绘滚动条的宽度（贴住滚动区域右缘内侧）
+## 展开模式每页显示的行数：522px 正好 9 整行，超出的行用底部分页页脚翻页。
+const EXPANDED_ROWS_PER_PAGE := 9
+## 折叠模式主列表右侧自绘滚动条的宽度（贴住滚动区域右缘内侧；展开模式不显示滚动条）
 const SCROLLBAR_WIDTH := 12.0
 ## exe 状态详情子页里，复用同一个 ExeStatusMenu，摆在这个位置（行内标签/按钮从控件顶部开始）
 const DETAIL_MENU_POS := Vector2(70.0, 238.0)
@@ -109,12 +111,16 @@ const OBSERVATION_DATA_ID := "observation_room"
 @onready var _exe_scroll_bar: Control = $Content/ExecutablesScrollBar
 @onready var _scroll_cut_line: ColorRect = $Content/ExecutablesCutLine
 @onready var _scroll_hint: Label = $Content/ExecutablesScrollHint
+@onready var _terminal_pager: Control = $Content/ExecutablesPager
 @onready var _exe_detail_content: Control = $ExeDetailContent
 
 var _last_second: int = -1
 var _opened: bool = false
 ## 主页面 EXECUTABLES 是否处于展开状态（只属于本次通电，不存档）
 var _main_expanded: bool = false
+## 展开模式当前页（0 开始）和总页数；折叠模式固定为第 0 页、1 页
+var _exe_page: int = 0
+var _exe_page_count: int = 1
 ## 当前打开的 exe 状态详情子页；空串表示不在详情页
 var _detail_exe: String = ""
 var _detail_closing: bool = false
@@ -268,6 +274,7 @@ func disappear() -> void:
 func set_pointer(uv) -> void:
 	if uv == null:
 		_exe_scroll_bar.call("clear_pointer")
+		_terminal_pager.call("clear_pointer")
 		_clear_bordered_button_hover()
 		_clear_hover()
 		_set_initial_file_hover(false)
@@ -285,6 +292,7 @@ func set_pointer(uv) -> void:
 	var pos := Vector2(float(uv.x), float(uv.y)) * size
 	if _detail_exe != "":
 		_exe_scroll_bar.call("clear_pointer")
+		_terminal_pager.call("clear_pointer")
 		_clear_hover()
 		_set_file_hover(false)
 		_set_initial_file_hover(false)
@@ -303,6 +311,7 @@ func set_pointer(uv) -> void:
 		return
 	if _opened:
 		_exe_scroll_bar.call("clear_pointer")
+		_terminal_pager.call("clear_pointer")
 		_clear_bordered_button_hover()
 		_clear_hover()
 		_set_main_hover(false)
@@ -334,7 +343,12 @@ func set_pointer(uv) -> void:
 	_set_storage_file_hover(false)
 	_set_observation_file_hover(false)
 	_set_stairwell_file_hover(false)
-	_exe_scroll_bar.call("set_pointer", pos)
+	if _main_expanded:
+		_exe_scroll_bar.call("clear_pointer")
+		_terminal_pager.call("set_pointer", pos)
+	else:
+		_terminal_pager.call("clear_pointer")
+		_exe_scroll_bar.call("set_pointer", pos)
 	var list_rect := _executables_scroll.get_global_rect()
 	var over_initial_main := _initial_main_row_visible and list_rect.has_point(pos) \
 		and _initial_main_hover.get_global_rect().has_point(pos)
@@ -410,7 +424,10 @@ func handle_click(uv: Vector2, double_click: bool) -> void:
 			_start_environment_operation(STAIRWELL_EXE)
 		return
 
-	if _exe_scroll_bar != null and bool(_exe_scroll_bar.call("handle_press", pos)):
+	if _main_expanded:
+		if _terminal_pager != null and bool(_terminal_pager.call("handle_press", pos)):
+			return
+	elif _exe_scroll_bar != null and bool(_exe_scroll_bar.call("handle_press", pos)):
 		return
 
 	if _expand_button.get_global_rect().has_point(pos):
@@ -452,7 +469,7 @@ func handle_click(uv: Vector2, double_click: bool) -> void:
 
 ## 鼠标左键松开：把当前拖动中的滚动条滑块放回并按整行吸附。
 func handle_pointer_up(uv) -> void:
-	if _exe_scroll_bar == null:
+	if _exe_scroll_bar == null or _main_expanded:
 		return
 	if uv == null:
 		_exe_scroll_bar.call("handle_release", Vector2(-1.0, -1.0))
@@ -613,10 +630,15 @@ func _setup_executables_scroll() -> void:
 		_exe_scroll_bar.call("bind", _executables_scroll, MAIN_ROW_PITCH)
 		if not _exe_scroll_bar.is_connected("view_changed", _update_scroll_affordances):
 			_exe_scroll_bar.connect("view_changed", _update_scroll_affordances)
+	if _terminal_pager != null:
+		if not _terminal_pager.is_connected("page_requested", _on_exe_page_requested):
+			_terminal_pager.connect("page_requested", _on_exe_page_requested)
+		_terminal_pager.visible = false
 	_layout_executables_scrollbar()
 
 
-## 自绘滚动条贴在滚动区域右缘内侧，高度始终和列表可视区一致（折叠 290 / 展开 522）。
+## 折叠模式的自绘滚动条贴在滚动区域右缘内侧，高度和折叠列表可视区一致（290）。
+## 展开模式隐藏滚动条，底部改用分页页脚（见 _update_scroll_affordances）。
 func _layout_executables_scrollbar() -> void:
 	if _exe_scroll_bar == null or _executables_scroll == null:
 		return
@@ -626,10 +648,27 @@ func _layout_executables_scrollbar() -> void:
 	_exe_scroll_bar.size = Vector2(SCROLLBAR_WIDTH, maxf(bottom - top, 1.0))
 
 
-## 按当前滚动位置刷新底部状态栏的 ▲ N ABOVE / ▼ M MORE 和列表底部的切边线。
+## 按模式刷新主列表的浏览控件：
+## - 折叠模式：滚轮/滚动条；底部提示 ▲ N ABOVE / ▼ M MORE，列表底部切边线
+## - 展开模式：隐藏滚动条和提示，底部只显示分页页脚 `< 当前页/总页数 >`
 func _update_scroll_affordances() -> void:
 	if _exe_scroll_bar == null or _scroll_hint == null or _scroll_cut_line == null:
 		return
+	var on_main := _detail_exe == "" and not _opened
+	if _terminal_pager != null:
+		_terminal_pager.call("configure", _exe_page + 1, _exe_page_count)
+	if _main_expanded:
+		_scroll_hint.text = ""
+		_scroll_hint.visible = false
+		_scroll_cut_line.visible = false
+		if _terminal_pager != null:
+			_terminal_pager.visible = on_main
+			if not on_main:
+				_terminal_pager.call("clear_pointer")
+		return
+	if _terminal_pager != null:
+		_terminal_pager.visible = false
+		_terminal_pager.call("clear_pointer")
 	var state: Dictionary = _exe_scroll_bar.call("get_state")
 	var content := maxf(float(state.get("content_height", 0.0)), 0.0)
 	var total := int(round(content / MAIN_ROW_PITCH))
@@ -641,7 +680,6 @@ func _update_scroll_affordances() -> void:
 		parts.append("▲ %d ABOVE" % above)
 	if below > 0:
 		parts.append("▼ %d MORE" % below)
-	var on_main := _detail_exe == "" and not _opened
 	_scroll_hint.text = "   ".join(parts)
 	_scroll_hint.visible = on_main and not parts.is_empty()
 	_scroll_cut_line.visible = on_main and below > 0
@@ -695,6 +733,7 @@ func _create_exe_status_menu(exe_name: String, pos: Vector2, menu_size: Vector2)
 ## 只是本次通电期间的界面状态，不写存档；_reset_page 会恢复成默认折叠。
 func _set_main_expanded(expanded: bool) -> void:
 	_main_expanded = expanded
+	_exe_page = 0
 	for card in _cards:
 		card.visible = not expanded
 		if expanded:
@@ -708,6 +747,12 @@ func _set_main_expanded(expanded: bool) -> void:
 	_executables_scroll.offset_top = list_top
 	_executables_scroll.offset_bottom = MAIN_LIST_BOTTOM_EXPANDED if expanded else MAIN_LIST_BOTTOM_NORMAL
 	_layout_executables_scrollbar()
+	if _exe_scroll_bar != null:
+		# 折叠模式才显示并驱动滚动条；展开模式完全交给分页页脚，滚轮/拖动/点击滚动条都不再生效。
+		_exe_scroll_bar.visible = not expanded
+		_exe_scroll_bar.set_process(not expanded)
+		if expanded:
+			_exe_scroll_bar.call("cancel")
 	if expanded:
 		_executables_scroll.scroll_vertical = 0
 	elif _exe_scroll_bar != null:
@@ -721,6 +766,28 @@ func _toggle_executables_expanded() -> void:
 	_clear_bordered_button_hover()
 	_set_main_expanded(not _main_expanded)
 	_refresh_main_rows()
+
+
+## 分页页脚发出 page_requested(step)：只在展开、位于主页面且不在详情/文件夹时翻页。
+func _on_exe_page_requested(step: int) -> void:
+	if not _main_expanded or _detail_exe != "" or _opened or step == 0:
+		return
+	var target := clampi(_exe_page + step, 0, _exe_page_count - 1)
+	if target == _exe_page:
+		return
+	_exe_page = target
+	_clear_main_row_hovers()
+	_refresh_main_rows()
+
+
+## 翻页后上一页的行可能还留着悬停高亮；统一清掉所有主列表行的 hover（不影响 pager 自身）。
+func _clear_main_row_hovers() -> void:
+	_clear_bordered_button_hover()
+	_set_main_hover(false)
+	_set_initial_main_hover(false)
+	_set_storage_main_hover(false)
+	_set_observation_main_hover(false)
+	_set_stairwell_main_hover(false)
 
 
 ## 点击某一行左侧的三角：把那一行自己的 ExeStatusMenu 搬进详情子页，
@@ -1290,15 +1357,31 @@ func _refresh_main_rows() -> void:
 
 ## 鼠标滚轮滚主页面 exe 列表
 func scroll_executables(direction: float) -> void:
-	if _executables_scroll == null or _detail_exe != "" or _exe_scroll_bar == null:
+	# 展开模式是纯分页（只有底部分页页脚的前后箭头能翻页），滚轮不滚动也不翻页。
+	if _executables_scroll == null or _detail_exe != "" or _exe_scroll_bar == null or _main_expanded:
 		return
 	_exe_scroll_bar.call("step_rows", int(signf(direction)))
 
 
 ## 按实际显示顺序把三种行贴紧排列；三角展开改在详情子页里，主列表不再为菜单让位。
 func _layout_main_rows(wanted: Array[String]) -> void:
-	var offset := 0.0
+	# 折叠模式：所有行自然顺序排列在可滚动列表里（滚动条负责上下浏览）。
+	# 展开模式：每页最多 EXPANDED_ROWS_PER_PAGE 行；通过把行按 `行号 - 页首行号` 重新定位，
+	# 当前页从列表顶格开始，页外的行落在视口外由 ScrollContainer 裁掉，末页不足一页时顶部对齐。
+	var total_rows := wanted.size()
+	_exe_page_count = 1
+	if _main_expanded:
+		_exe_page_count = maxi(int(ceil(float(total_rows) / float(EXPANDED_ROWS_PER_PAGE))), 1)
+		_exe_page = clampi(_exe_page, 0, _exe_page_count - 1)
+	else:
+		_exe_page = 0
+	var page_first_row := _exe_page * EXPANDED_ROWS_PER_PAGE if _main_expanded else 0
+	var total_offset := 0.0
+	var row_index := 0
 	for exe_name in wanted:
+		var offset := total_offset
+		if _main_expanded:
+			offset = float(row_index - page_first_row) * MAIN_ROW_PITCH
 		match exe_name:
 			"initial_room.exe":
 				# 没有按钮、没有三角，文字和其他没有三角的行（corridor_1.exe）对齐
@@ -1322,10 +1405,14 @@ func _layout_main_rows(wanted: Array[String]) -> void:
 				# 没有三角，文字和其他没有三角的行（corridor_1.exe）对齐
 				_position_main_row(_stairwell_main_hover, _stairwell_main_file_name,
 					_stairwell_main_action_box, _stairwell_main_sub_divider, offset, 10.0)
-		offset += MAIN_ROW_PITCH
+		total_offset += MAIN_ROW_PITCH
+		row_index += 1
 
-	_executables_list.custom_minimum_size = Vector2(1012.0, maxf(offset, 1.0))
-	if _exe_scroll_bar != null:
+	_executables_list.custom_minimum_size = Vector2(1012.0, maxf(total_offset, 1.0))
+	if _main_expanded:
+		# 展开模式：固定停在列表顶部，只显示当前页的行。
+		_executables_scroll.scroll_vertical = 0
+	elif _exe_scroll_bar != null:
 		_exe_scroll_bar.call("sync_scroll", true)
 	_update_scroll_affordances()
 

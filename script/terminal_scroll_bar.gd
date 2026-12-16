@@ -3,7 +3,7 @@ extends Control
 ## 滚动位置或内容高度变化时发出，FacilityUI 用它刷新 MORE / ABOVE 提示与切边线。
 signal view_changed
 
-## EXECUTABLES 列表右侧的自绘滚动条（主页面折叠/展开都常显）。
+## EXECUTABLES 列表右侧的自绘滚动条（只在主页面折叠模式显示；展开模式改用 terminal_pager.gd 分页）。
 ## 不依赖 ScrollContainer 原生滚动条：自己画轨道、滑块和上下箭头，并把拖动/点击翻译成滚动。
 ## - 内容装得下：整条满高、较暗的滑块 + 暗箭头，表示「滚动条在，但现在没得滚」
 ## - 内容溢出：按比例缩短的亮滑块；上下箭头在还能滚的方向亮起
