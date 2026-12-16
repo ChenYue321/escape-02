@@ -1,191 +1,333 @@
 extends Node3D
-
-## 老式 U 盘：桌上的可拾取物 → 手持在镜头右下 → 插入主机右侧 USB 口。
-## 状态机：desk → pickup（飞向手）→ held（跟随相机）→ insert（飞向插口）→ inserted。
-## 拾取交互体在子节点 Pickup（usb_pickup.gd）；插口交互体在 Computer/USBPort（usb_port.gd），
-## 后者只在 can_insert() 为真时打开碰撞层（层 2）。
-## 模型原点在插头尖端、插头朝 +X；手持时模型整体在相机本地空间里摆放。
+## 老式 U 盘：桌上静置（desk）→ 被拿起握在镜头右下（pickup → held）→ 插入电脑 USB 口（insert → inserted）。
+## 静置时跟着桌子/房间走（父节点是房间节点）；一旦被拿起就脱离房间挂到场景根上（保持位姿），
+## 这样握持或插在电脑上时不会被房间的显隐/开关影响。
 
 @export var pickup_body_path: NodePath = NodePath("Pickup")
-## 插入后的本地变换（相对父节点 Desk）。默认值 = 2026-12-15 记下的「插到底」位置：
-## 原点 (0.11674036, 0.11549997, 0.09571886)，纯平移无旋转无缩放。
-@export var inserted_transform: Transform3D = Transform3D(Basis(), Vector3(0.11674036, 0.11549997, 0.09571886))
-## 手持时在相机本地空间里的位置（米）和欧拉角（度，YXZ 顺序）。
-@export var hand_local_position: Vector3 = Vector3(0.15, -0.07, -0.24)
-@export var hand_local_euler_degrees: Vector3 = Vector3(-92.0, 14.0, 160.0)
+## 插到底时的世界变换（Initial Room 电脑右侧 USB 口，主机缩放 0.9 后的世界坐标）。
+@export var inserted_world_transform: Transform3D = Transform3D(Basis(), Vector3(0.11674036, 0.76549997, -2.40428114))
+## 插入第一阶段「找位置」的目标：最开始建模时的摆放位——插头尖端停在 USB 口沿处、整根露在外面
+## （Desk 本地 (0.133654874, 0.1155, 0.0957189713)，单位基）。第二段从这里平移 16.9 mm 插到底。
+@export var insert_approach_world_transform: Transform3D = Transform3D(Basis(), Vector3(0.133654874, 0.7655, -2.40428103))
+## 握持时相对相机的位姿（相机局部空间）：屏幕右下靠近镜头、标签面朝镜头，金属插头朝屏幕左侧。
+@export var hand_local_position: Vector3 = Vector3(0.0869, -0.0647, -0.1778)
+## 同时举着扫描仪时（扫描仪占着右下角）改放到它左侧，避免 U 盘被扫描仪画面整个挡住。
+@export var hand_local_position_with_scanner: Vector3 = Vector3(0.0321, -0.0672, -0.1778)
+@export var hand_local_euler_degrees: Vector3 = Vector3(88.0, 14.0, 20.0)
+## 拿起 / 插入所需秒数。
 @export var pickup_duration: float = 0.38
-@export var insert_duration: float = 0.42
+## 插入分两段：先移到口沿外对准（approach），再纯平移慢慢插进去（slide）。
+@export var insert_approach_duration: float = 0.45
+@export var insert_slide_duration: float = 0.75
+enum State { DESK, PICKUP, HELD, INSERT, INSERTED }
 
-var _state: String = "desk"
+var _state: int = State.DESK
+var _home_parent: Node3D
 var _desk_transform: Transform3D
 var _pickup_body: CollisionObject3D
 var _anim_from: Transform3D
 var _t: float = 0.0
 var _time: float = 0.0
-
+## 插入动画是否已进入第二段（平移插入）。false = 还在第一阶段「找位置」。
+var _insert_sliding: bool = false
+## 0 = 只有 U 盘在手（右下角）；1 = 同时举着扫描仪（让到扫描仪左侧）。平滑过渡。
+var _scanner_shift: float = 0.0
+## 上一帧是否正握在手上（用于检测「刚切换到 U 盘」的瞬间，直接对齐握持位姿）。
+var _was_held_in_hand: bool = false
 
 func _ready() -> void:
 	add_to_group("save_state")
+	add_to_group("usb_drive")
+	add_to_group("computer_pickup")
+	_home_parent = get_parent() as Node3D
 	_desk_transform = transform
 	_pickup_body = get_node_or_null(pickup_body_path) as CollisionObject3D
 	_set_pickup_enabled(true)
 
-
 func _process(delta: float) -> void:
-	var cam := _main_camera()
+	# 手持格切换的瞬间：直接对齐到目标握持位姿（不带着上一件物品的偏移量滑过去）。
+	# 之前这里会从「让到扫描仪左侧」的位置 0.15 s 滑回「独持」位置，看上去就像
+	# 切到 U 盘时它往右挪了一下；单手持物品时扫描仪此刻已经不在手上，偏移应为 0。
+	var held_now := _held_by_inventory()
+	if held_now != _was_held_in_hand:
+		_was_held_in_hand = held_now
+		if held_now:
+			_scanner_shift = 0.0
+			_time = 0.0
+	if _state == State.PICKUP or _state == State.HELD:
+		var want_shift := 1.0 if (held_now and _scanner_shown()) else 0.0
+		_scanner_shift = move_toward(_scanner_shift, want_shift, delta / 0.15)
 	match _state:
-		"pickup":
+		State.PICKUP:
+			# 拿起动画中途被切到别的物品位/空手：直接收进「不在手上」的状态。
+			if not _held_by_inventory():
+				_state = State.HELD
+				visible = false
+				return
+			var cam := _main_camera()
 			if cam == null:
 				return
-			_t = minf(1.0, _t + delta / maxf(pickup_duration, 0.001))
-			var target := _hand_local(cam, 0.0)
-			transform = _pose(_anim_from, target, _ease(_t), sin(PI * _t) * 0.035)
+			_t = minf(1.0, _t + delta / pickup_duration)
+			var target := _hand_world(cam, 0.0)
+			global_transform = _pose(_anim_from, target, _ease(_t), sin(PI * _t) * 0.035)
 			if _t >= 1.0:
-				_state = "held"
+				_state = State.HELD
 				_time = 0.0
 				visible = true
-		"held":
-			_time += delta
-			var hidden := _in_screen()
-			visible = not hidden
-			if hidden or cam == null:
+				global_transform = _hand_world(cam, _time)
+		State.HELD:
+			# 不在物品栏当前手持格上：右下角不可见、不跟随镜头、不提供任何功能。
+			if not _held_by_inventory():
+				if visible:
+					visible = false
 				return
-			transform = _hand_local(cam, _time)
-		"insert":
-			_t = minf(1.0, _t + delta / maxf(insert_duration, 0.001))
-			transform = _pose(_anim_from, inserted_transform, _ease(_t), sin(PI * _t) * 0.012)
-			if _t >= 1.0:
-				transform = inserted_transform
-				_state = "inserted"
-				visible = true
+			_time += delta
+			# 与聚焦 HUD（准星、物品栏、扫描仪手持）同一时机隐藏/显现。
+			visible = _focus_hud_visible()
+			var cam := _main_camera()
+			if cam != null:
+				global_transform = _hand_world(cam, _time)
+		State.INSERT:
+			if not _insert_sliding:
+				# 第一段：从手里移到 USB 口外侧的建模位，对准插口（带一点起落弧线）。
+				_t = minf(1.0, _t + delta / maxf(insert_approach_duration, 0.001))
+				global_transform = _pose(_anim_from, insert_approach_world_transform, _ease(_t), sin(PI * _t) * 0.012)
+				if _t >= 1.0:
+					_insert_sliding = true
+					_t = 0.0
+					_anim_from = global_transform
+			else:
+				# 第二段：从口沿外沿插口轴线纯平移插到底（姿态不变，不加抬升弧线）。
+				_t = minf(1.0, _t + delta / maxf(insert_slide_duration, 0.001))
+				global_transform = _pose(_anim_from, inserted_world_transform, _ease(_t), 0.0)
+				if _t >= 1.0:
+					global_transform = inserted_world_transform
+					_state = State.INSERTED
+					visible = true
+
+## 握持点在世界空间的位置：相机变换 × 相机局部的握持位姿（带呼吸/走路晃动，与扫描仪同一套参数）。
+func _hand_world(cam: Camera3D, t: float) -> Transform3D:
+	var bob := Vector3(sin(t * 1.1) * 0.0015, sin(t * 1.7) * 0.0024 * _bob_amp(), 0.0)
+	var sway := Vector3(sin(t * 0.8) * 0.014, sin(t * 0.95) * 0.02, sin(t * 0.7) * 0.012)
+	var euler := Vector3(deg_to_rad(hand_local_euler_degrees.x), deg_to_rad(hand_local_euler_degrees.y), deg_to_rad(hand_local_euler_degrees.z)) + sway
+	var hold := hand_local_position.lerp(hand_local_position_with_scanner, _scanner_shift)
+	var local := Transform3D(Basis.from_euler(euler), hold + bob)
+	return cam.global_transform * local
+
+## 物品栏节点（主场景根级的 Inventory）。
+func _inventory() -> Node:
+	var tree := get_tree()
+	if tree == null:
+		return null
+	return tree.get_first_node_in_group("inventory")
 
 
-# ---------------------------------------------------------------- 交互接口
+## 此刻是否正被拿在手上（物品栏存在时看它的当前手持格；没有物品栏节点时沿用旧行为）。
+func _held_by_inventory() -> bool:
+	var inv := _inventory()
+	if inv != null and inv.has_method("is_held"):
+		return bool(inv.call("is_held", "usb_drive"))
+	return true
+
+
+## 扫描仪此刻是否真的举在手上。优先问物品栏当前手持格（同一帧内立即翻转，不受
+## 两个节点 _process 先后顺序影响）；没有物品栏节点时才退回旧的 visible 判断。
+func _scanner_shown() -> bool:
+	var inv := _inventory()
+	if inv != null and inv.has_method("is_held"):
+		return bool(inv.call("is_held", "scanner"))
+	var tree := get_tree()
+	if tree == null:
+		return false
+	var node := tree.get_first_node_in_group("held_scanner")
+	return node is CanvasLayer and (node as CanvasLayer).visible
+
+## 补间姿态：四元数插值 + 起落弧线（中段抬起 lift 米）。
+func _pose(from: Transform3D, to: Transform3D, weight: float, lift: float) -> Transform3D:
+	var basis := Basis(from.basis.get_rotation_quaternion().slerp(to.basis.get_rotation_quaternion(), weight))
+	var pos := from.origin.lerp(to.origin, weight) + Vector3.UP * lift
+	return Transform3D(basis, pos)
+
+func _ease(x: float) -> float:
+	return x * x * (3.0 - 2.0 * x)
+
+func _bob_amp() -> float:
+	var settings := get_node_or_null("/root/Settings")
+	if settings != null:
+		return clampf(float(settings.get("held_bob")), 0.0, 2.0)
+	return 1.0
+
+func _character() -> Node:
+	var tree := get_tree()
+	if tree == null:
+		return null
+	if owner is Node3D:
+		var c := (owner as Node3D).find_child("Character", true, false)
+		if c != null:
+			return c
+	if tree.current_scene != null:
+		var c2 := tree.current_scene.find_child("Character", true, false)
+		if c2 != null:
+			return c2
+	return tree.root.find_child("Character", true, false)
+
+func _in_screen() -> bool:
+	var c := _character()
+	if c == null:
+		return false
+	var trance := c.find_child("ScreenTrance", true, false)
+	return trance != null and bool(trance.get("_in_screen"))
+
+## 聚焦 HUD 是否可见：进入电脑屏幕的推镜一开始就变 false，直到退出动画完全结束才回 true
+## （与准星、交互提示、物品栏、扫描仪手持同一时机）。旧版 ScreenTrance 没有这个字段时退回 _in_screen。
+func _focus_hud_visible() -> bool:
+	var c := _character()
+	if c == null:
+		return true
+	var trance := c.find_child("ScreenTrance", true, false)
+	if trance == null:
+		return true
+	var v: Variant = trance.get("_focus_hud_visible")
+	if v == null:
+		return not bool(trance.get("_in_screen"))
+	return bool(v)
+
+func _main_camera() -> Camera3D:
+	var vp := get_viewport()
+	if vp == null:
+		return null
+	return vp.get_camera_3d()
+
+## 脱离房间、挂到场景根上（保持世界位姿），用于握持/已插入状态。
+func _detach_to_root() -> void:
+	if _home_parent == null:
+		return
+	var target := _home_parent.get_parent() as Node3D
+	if target == null or get_parent() == target:
+		return
+	var keep := global_transform
+	_home_parent.remove_child(self)
+	target.add_child(self)
+	global_transform = keep
+
+## 回到原本的房间父节点（桌面静置状态）。
+func _attach_home() -> void:
+	if _home_parent == null or get_parent() == _home_parent:
+		return
+	var p := get_parent()
+	if p != null:
+		p.remove_child(self)
+	_home_parent.add_child(self)
+
+func _set_pickup_enabled(on: bool) -> void:
+	if _pickup_body == null:
+		return
+	_pickup_body.collision_layer = 2 if on else 0
+	_pickup_body.collision_mask = 0
+
+# —— 交互接口（供 usb_pickup.gd / usb_port.gd / 玩家）——
 
 func can_pick_up() -> bool:
-	return _state == "desk"
-
+	return _state == State.DESK
 
 func pick_up() -> void:
-	if _state != "desk":
+	if _state != State.DESK:
 		return
-	_anim_from = transform
+	# 先放进物品栏：拿起来的那件物品按「先拿先排」排到下一个槽位；
+	# 只有当它是当前手持格（空手 / 刚开局）时才真正播拿起动画、出现在右下角，
+	# 否则只是进入物品栏（例如手里还拿着扫描仪时捡到 U 盘）。
+	var inv := _inventory()
+	if inv != null and inv.has_method("acquire"):
+		inv.call("acquire", "usb_drive")
+	_anim_from = global_transform
+	_detach_to_root()
 	_t = 0.0
+	_insert_sliding = false
 	_time = 0.0
-	_state = "pickup"
-	visible = true
 	_set_pickup_enabled(false)
+	if _held_by_inventory():
+		_state = State.PICKUP
+		visible = true
+	else:
+		_state = State.HELD
+		visible = false
 
-
+## 只有「拿在手上」时才能插入（在物品栏里但不在手上：不能激活任何功能）。
 func can_insert() -> bool:
-	return _state == "held"
+	return _state == State.HELD and _held_by_inventory()
 
+## 是否已经插进电脑（终端 / observation_room.exe 的启动闸门看这个）。
+func is_inserted() -> bool:
+	return _state == State.INSERTED
 
 func insert() -> void:
-	if _state != "held":
+	if not can_insert():
 		return
-	_anim_from = transform
+	# 插进电脑后离开物品栏：后面的槽位依次前移；若原来正拿着它，手变空。
+	var inv := _inventory()
+	if inv != null and inv.has_method("remove_item"):
+		inv.call("remove_item", "usb_drive")
+	_anim_from = global_transform
 	_t = 0.0
-	_state = "insert"
+	_insert_sliding = false
+	_state = State.INSERT
 	visible = true
 
+# —— 存档接口（save_game.gd 通过 save_state 组调用）——
+# 只存离散状态；"desk" 时位置就是场景里的初始位（跟着桌子走）。
+# 拿起/插入动画中途存档时，按目标状态存（和扫描仪拾取中途存成 picked 一样）。
 
-# ---------------------------------------------------------------- 存档
+## 存档键用固定名字：被拿起/插入后会脱离 Storage Room 挂到场景根上，按节点路径存会变。
+## 扫描仪天线灯泡的提示判定：U 盘还静置在场景里（没被拿起、没被插入）时才算
+## 「房间里还有可以和电脑交互的可拾取物」。
+func is_pickup_hint_active() -> bool:
+	return _state == State.DESK
+
+
+func save_key() -> String:
+	return "usb_drive"
 
 func capture_save() -> Dictionary:
-	var st := _state
-	if st == "pickup":
+	var st := "desk"
+	if _state == State.HELD or _state == State.PICKUP:
 		st = "held"
-	elif st == "insert":
+	elif _state == State.INSERT or _state == State.INSERTED:
 		st = "inserted"
 	return {"state": st}
 
-
 func apply_save(data: Dictionary) -> void:
 	var st := str(data.get("state", "desk"))
+	_t = 0.0
+	_insert_sliding = false
 	match st:
 		"held":
-			_state = "held"
+			# 旧存档没有 inventory 字段时，靠这里补上物品栏登记（已有则不重复）
+			var inv := _inventory()
+			if inv != null and inv.has_method("acquire"):
+				inv.call("acquire", "usb_drive")
+			_state = State.HELD
+			_detach_to_root()
 			_time = 0.0
-			visible = true
+			visible = _held_by_inventory()
 			_set_pickup_enabled(false)
+			var cam := _main_camera()
+			if cam != null:
+				global_transform = _hand_world(cam, _time)
 		"inserted":
-			_state = "inserted"
-			transform = inserted_transform
+			var inv2 := _inventory()
+			if inv2 != null and inv2.has_method("remove_item"):
+				inv2.call("remove_item", "usb_drive")
+			_state = State.INSERTED
+			_detach_to_root()
+			global_transform = inserted_world_transform
 			visible = true
 			_set_pickup_enabled(false)
 		_:
-			_state = "desk"
+			var inv3 := _inventory()
+			if inv3 != null and inv3.has_method("remove_item"):
+				inv3.call("remove_item", "usb_drive")
+			_state = State.DESK
+			_attach_home()
 			transform = _desk_transform
 			visible = true
 			_set_pickup_enabled(true)
-
-
-# ---------------------------------------------------------------- 内部
-
-func _set_pickup_enabled(on: bool) -> void:
-	if _pickup_body != null:
-		_pickup_body.collision_layer = 2 if on else 0
-		_pickup_body.collision_mask = 0
-
-
-## 主视口的当前相机（玩家相机）；不拿手持扫描仪那个独立 SubViewport 里的相机。
-func _main_camera() -> Camera3D:
-	return get_viewport().get_camera_3d()
-
-
-## 手持姿态（相机本地空间变换），在相机右下角加一点呼吸和走路晃动。
-func _hand_local(cam: Camera3D, t: float) -> Transform3D:
-	var amp := 1.0
-	var settings := get_node_or_null("/root/Settings")
-	if settings != null:
-		amp = clampf(float(settings.get("held_bob")), 0.0, 2.0)
-	var bob := Vector3(sin(t * 1.1) * 0.0015, sin(t * 1.7) * 0.0024 * amp, 0.0)
-	var sway := Vector3(sin(t * 0.8) * 0.014, sin(t * 0.95) * 0.02, sin(t * 0.7) * 0.012)
-	var euler := Vector3(
-		deg_to_rad(hand_local_euler_degrees.x),
-		deg_to_rad(hand_local_euler_degrees.y),
-		deg_to_rad(hand_local_euler_degrees.z)
-	) + sway
-	var local := Transform3D(Basis.from_euler(euler), hand_local_position + bob)
-	var world := cam.global_transform * local
-	var parent := get_parent() as Node3D
-	if parent != null:
-		return parent.global_transform.affine_inverse() * world
-	return world
-
-
-## 在两个本地变换之间插值：位置 lerp + 旋转四元数 slerp，再叠加一点弧线抬升。
-func _pose(from: Transform3D, to: Transform3D, weight: float, lift: float) -> Transform3D:
-	var up := Vector3.UP
-	var parent := get_parent() as Node3D
-	if parent != null:
-		up = (parent.global_transform.basis.inverse() * Vector3.UP).normalized()
-	var qa := from.basis.orthonormalized().get_rotation_quaternion()
-	var qb := to.basis.orthonormalized().get_rotation_quaternion()
-	var basis := Basis(qa.slerp(qb, weight))
-	var pos := from.origin.lerp(to.origin, weight) + up * lift
-	return Transform3D(basis, pos)
-
-
-func _ease(t: float) -> float:
-	var x := clampf(t, 0.0, 1.0)
-	return x * x * (3.0 - 2.0 * x)
-
-
-## 玩家正对着电脑屏幕（ScreenTrance 的全屏界面）时把手持物藏起来。
-func _in_screen() -> bool:
-	var chr := _character()
-	if chr == null:
-		return false
-	var trance := chr.get_node_or_null("ScreenTrance")
-	return trance != null and bool(trance.get("_in_screen"))
-
-
-func _character() -> Node3D:
-	var root := owner as Node3D
-	if root == null:
-		root = get_tree().current_scene
-	if root == null:
-		return null
-	return root.find_child("Character", true, false) as Node3D

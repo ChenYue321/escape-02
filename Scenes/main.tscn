@@ -54,6 +54,8 @@
 [ext_resource type="Script" uid="uid://wrgt5xxgg4jm" path="res://script/usb_port.gd" id="usb_port_script"]
 [ext_resource type="FontFile" uid="uid://bl2dh2t12qplq" path="res://fonts/VT323-Regular.ttf" id="vt323_font"]
 [ext_resource type="Script" uid="uid://j4m0fxmsaweb" path="res://script/weightless_drift.gd" id="weightless_script"]
+[ext_resource type="Script" path="res://script/inventory.gd" id="inventory_script"]
+[ext_resource type="Script" path="res://script/inventory_bar.gd" id="inventory_bar_script"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_camera_filter"]
 resource_local_to_scene = true
@@ -189,9 +191,6 @@ size = Vector3(0.44, 0.03, 0.16)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_usb_port"]
 size = Vector3(0.06, 0.05, 0.06)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_usb_pickup"]
-size = Vector3(0.076, 0.014, 0.022)
 
 [sub_resource type="BoxMesh" id="BoxMesh_stool_seat"]
 size = Vector3(0.36, 0.05, 0.36)
@@ -344,6 +343,9 @@ size = Vector3(0.1, 0.4, 7)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_storage_threshold"]
 size = Vector3(0.1, 0.1, 1.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_usb_pickup"]
+size = Vector3(0.1, 0.06, 0.06)
 
 [sub_resource type="BoxMesh" id="BoxMesh_obs_wall1"]
 size = Vector3(0.1, 0.4, 5.57)
@@ -1156,6 +1158,16 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
+[node name="InventoryBar" type="Control" parent="HUD/UIRoot" unique_id=1880000003]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("inventory_bar_script")
+
 [node name="Prompt" type="Label" parent="HUD/UIRoot" unique_id=1349683114]
 custom_minimum_size = Vector2(220, 0)
 layout_mode = 0
@@ -1420,25 +1432,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.245, 0.045, 0.115)
 collision_layer = 0
 collision_mask = 0
 script = ExtResource("usb_port_script")
-usb_path = NodePath("../../USB Drive")
+usb_path = NodePath("../../../../Storage Room/USB Drive")
 
 [node name="Shape" type="CollisionShape3D" parent="Initial Room/Desk/Computer/USBPort" unique_id=1575575693]
 shape = SubResource("BoxShape3D_usb_port")
 
 [node name="Model" parent="Initial Room/Desk/Computer" unique_id=31801015 instance=ExtResource("computer_scene")]
-
-[node name="USB Drive" parent="Initial Room/Desk" unique_id=890599312 instance=ExtResource("usb_drive_scene")]
-transform = Transform3D(0.970296, 0, 0.241922, 0, 1, 0, -0.241922, 0, 0.970296, -0.5, 0.0562, 0.3)
-script = ExtResource("usb_drive_script")
-
-[node name="Pickup" type="StaticBody3D" parent="Initial Room/Desk/USB Drive" unique_id=2115470714]
-collision_layer = 2
-collision_mask = 0
-script = ExtResource("usb_pickup_script")
-
-[node name="Shape" type="CollisionShape3D" parent="Initial Room/Desk/USB Drive/Pickup" unique_id=1335149915]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.037, 0, 0)
-shape = SubResource("BoxShape3D_usb_pickup")
 
 [node name="Lamp" parent="Initial Room/Desk" unique_id=1796434089 instance=ExtResource("47_desk_lamp")]
 transform = Transform3D(0.3890401, 0, -0.9212208, 0, 1, 0, 0.9212208, 0, 0.3890401, 0.58769476, 0.029999971, 0.22208929)
@@ -2058,6 +2057,19 @@ transform = Transform3D(0.9848078, 0, 0.1736482, 0, 1, 0, -0.1736482, 0, 0.98480
 
 [node name="Paper Pile" parent="Storage Room" unique_id=1739765902 instance=ExtResource("52_paper_pile")]
 transform = Transform3D(-0.09401793, 0, 0.9955705, 0, 1, 0, -0.9955705, 0, -0.09401793, -5.639, 1.401, 17.145)
+
+[node name="USB Drive" parent="Storage Room" unique_id=890599312 instance=ExtResource("usb_drive_scene")]
+transform = Transform3D(0.9781476, 0, 0.2079117, 0, 1, 0, -0.2079117, 0, 0.9781476, -5.584, 1.4062, 16.96235)
+script = ExtResource("usb_drive_script")
+
+[node name="Pickup" type="StaticBody3D" parent="Storage Room/USB Drive" unique_id=2115470714]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("usb_pickup_script")
+
+[node name="Shape" type="CollisionShape3D" parent="Storage Room/USB Drive/Pickup" unique_id=1335149915]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.041, 0, 0)
+shape = SubResource("BoxShape3D_usb_pickup")
 
 [node name="Observation Room" type="Node3D" parent="." unique_id=2088827400]
 
@@ -4225,6 +4237,9 @@ omni_range = 7.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1875, 34)
 
 [node name="Door Assembly" parent="Stairwell/Door" unique_id=919156379 instance=ExtResource("48_door_common")]
+
+[node name="Inventory" type="Node" parent="." unique_id=1880000001]
+script = ExtResource("inventory_script")
 
 [node name="WorldState" type="Node" parent="." unique_id=197509103]
 script = ExtResource("32_world_state")

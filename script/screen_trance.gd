@@ -39,6 +39,9 @@ var _started: bool = false
 var _returning: bool = false
 ## 是否已经进入屏幕内容（可以按 Shift 退出）
 var _in_screen: bool = false
+## 聚焦 HUD 是否可见：推镜一开始就 false，退出动画完全结束才 true。
+## 准星、交互提示、物品栏、手持物（扫描仪 / U 盘）都看这个值，保证同时隐藏/显现。
+var _focus_hud_visible: bool = true
 ## 坐下时玩家相机的位姿，退出时回到这里
 var _seat_cam_xf: Transform3D
 
@@ -404,12 +407,17 @@ func _set_hud_subtitle_lower(lower: bool) -> void:
 
 
 func _set_focus_hud_visible(visible_now: bool) -> void:
+	_focus_hud_visible = visible_now
 	var crosshair := SceneNodes.find(_world, SceneNodes.CROSSHAIR) as Control
 	var prompt := SceneNodes.find(_world, SceneNodes.PROMPT) as Control
 	if crosshair != null:
 		crosshair.visible = visible_now
 	if prompt != null:
 		prompt.visible = visible_now
+	# 物品栏也属于聚焦 HUD：凑近屏幕看终端时一并藏起来，退出后恢复。
+	var bar := SceneNodes.find(_world, SceneNodes.INVENTORY_BAR, false)
+	if bar != null and bar.has_method("set_hud_allowed"):
+		bar.call("set_hud_allowed", visible_now)
 
 func _set_pause_enabled(enabled: bool) -> void:
 	var pause := SceneNodes.find(_world, SceneNodes.PAUSE_MENU)

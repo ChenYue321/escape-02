@@ -195,6 +195,26 @@ func _unhandled_input(event: InputEvent) -> void:
 		_suppress_crouch_until_release = true
 	elif event.is_action_pressed("interact"):
 		_try_interact()
+	elif event is InputEventKey:
+		# 物品栏：1..n = 手拿对应槽位，0 = 空手（没有那个物品就忽略）。
+		var key_event := event as InputEventKey
+		if key_event.pressed and not key_event.echo:
+			var digit := _inventory_digit(key_event)
+			if digit >= 0:
+				var inv := get_tree().get_first_node_in_group("inventory")
+				if inv != null and inv.has_method("select_digit"):
+					if bool(inv.call("select_digit", digit)):
+						get_viewport().set_input_as_handled()
+
+
+## 数字键 0..9（主键盘或小键盘）→ 物品栏槽位号 0..9；其他键返回 -1。
+func _inventory_digit(event: InputEventKey) -> int:
+	var code: int = event.physical_keycode if event.physical_keycode != 0 else event.keycode
+	if code >= KEY_0 and code <= KEY_9:
+		return code - KEY_0
+	if code >= KEY_KP_0 and code <= KEY_KP_9:
+		return code - KEY_KP_0
+	return -1
 
 
 func _process(delta: float) -> void:

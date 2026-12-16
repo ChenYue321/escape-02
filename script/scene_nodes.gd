@@ -29,6 +29,8 @@ const PAUSE_MENU := &"PauseMenu"
 const WORLD_STATE := &"WorldState"
 const CROSSHAIR := &"Crosshair"
 const PROMPT := &"Prompt"
+const INVENTORY := &"Inventory"
+const INVENTORY_BAR := &"InventoryBar"
 
 
 static func find(root: Node, node_name: StringName, warn: bool = true) -> Node:

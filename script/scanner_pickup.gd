@@ -45,3 +45,7 @@ func _pick_up() -> void:
 	var held := get_tree().get_first_node_in_group("held_scanner")
 	if held != null and held.has_method("show_scanner"):
 		held.call("show_scanner")
+	# 放进物品栏：若是空手状态会自动拿起它；之后由物品栏的当前格决定是否「拿在手上」。
+	var inv := get_tree().get_first_node_in_group("inventory")
+	if inv != null and inv.has_method("acquire"):
+		inv.call("acquire", "scanner")

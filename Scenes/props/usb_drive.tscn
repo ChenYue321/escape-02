@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Texture2D" path="res://texture/computer/usb_label_text.png" id="1_label_text"]
+
 [sub_resource type="StandardMaterial3D" id="MatUSBPlug"]
 albedo_color = Color(0.68, 0.69, 0.7, 1)
 metallic = 0.45
@@ -60,11 +62,13 @@ size = Vector3(0.02, 0.0006, 0.013)
 [sub_resource type="BoxMesh" id="MeshLabelStripe"]
 size = Vector3(0.0198, 0.0005, 0.003)
 
-[sub_resource type="BoxMesh" id="MeshLabelLine"]
-size = Vector3(0.013, 0.0004, 0.0007)
+[sub_resource type="PlaneMesh" id="MeshLabelText"]
+size = Vector2(0.02, 0.013)
 
-[sub_resource type="BoxMesh" id="MeshLabelLineShort"]
-size = Vector3(0.009, 0.0004, 0.0007)
+[sub_resource type="StandardMaterial3D" id="MatUSBLabelInk"]
+transparency = 1
+albedo_texture = ExtResource("1_label_text")
+roughness = 0.85
 
 [sub_resource type="BoxMesh" id="MeshLED"]
 size = Vector3(0.0024, 0.0006, 0.0024)
@@ -110,24 +114,19 @@ material_override = SubResource("MatUSBPlug")
 mesh = SubResource("MeshRing")
 
 [node name="Label" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0365, 0.0063, 0)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.0365, 0.0063, 0)
 material_override = SubResource("MatUSBLabel")
 mesh = SubResource("MeshLabel")
 
 [node name="Label Stripe" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0365, 0.00665, 0.0045)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.0365, 0.00665, -0.0045)
 material_override = SubResource("MatUSBStripe")
 mesh = SubResource("MeshLabelStripe")
 
-[node name="Label Line 1" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0365, 0.0067, -0.0012)
-material_override = SubResource("MatUSBDark")
-mesh = SubResource("MeshLabelLine")
-
-[node name="Label Line 2" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0345, 0.0067, -0.0032)
-material_override = SubResource("MatUSBDark")
-mesh = SubResource("MeshLabelLineShort")
+[node name="Label Text" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.0365, 0.00666, 0)
+material_override = SubResource("MatUSBLabelInk")
+mesh = SubResource("MeshLabelText")
 
 [node name="LED" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.056, 0.0061, -0.006)

@@ -50,6 +50,10 @@ var subtitle_bg: float = 0.45
 var camera_sway: float = 1.0
 ## 移动时手持物上下晃动幅度（1.0 = 100%）
 var held_bob: float = 1.0
+## 屏幕左侧物品栏不透明度（0 = 完全透明，1 = 原样）
+var inventory_opacity: float = 1.0
+## 屏幕左侧物品栏大小倍率（1.0 = 默认 64 px 槽位，0.5 = 一半，1.5 = 1.5 倍）
+var inventory_scale: float = 1.0
 
 ## 按键绑定：action 名 → {"kind": "key", "code": 物理键码} 或
 ## {"kind": "mouse", "button": 鼠标键}。空字典 = 用项目里配的默认绑定。
@@ -195,6 +199,8 @@ func load_settings() -> void:
 	subtitle_bg = clampf(float(cfg.get_value("access", "subtitle_bg", subtitle_bg)), 0.0, 1.0)
 	camera_sway = clampf(float(cfg.get_value("access", "camera_sway", camera_sway)), 0.0, 2.0)
 	held_bob = clampf(float(cfg.get_value("access", "held_bob", held_bob)), 0.0, 2.0)
+	inventory_opacity = clampf(float(cfg.get_value("access", "inventory_opacity", inventory_opacity)), 0.0, 1.0)
+	inventory_scale = clampf(float(cfg.get_value("access", "inventory_scale", inventory_scale)), 0.5, 1.5)
 
 
 func save_settings() -> void:
@@ -221,6 +227,8 @@ func save_settings() -> void:
 	cfg.set_value("access", "subtitle_bg", subtitle_bg)
 	cfg.set_value("access", "camera_sway", camera_sway)
 	cfg.set_value("access", "held_bob", held_bob)
+	cfg.set_value("access", "inventory_opacity", inventory_opacity)
+	cfg.set_value("access", "inventory_scale", inventory_scale)
 	cfg.save(PATH)
 
 

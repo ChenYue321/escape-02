@@ -29,6 +29,12 @@ const MAIN_ROW_PITCH := 58.0
 const FOLDER_OPEN_FADE := 0.5
 const FOLDER_CLOSE_FADE := 0.35
 
+## observation_room.exe 在 U 盘没插进电脑时拒绝启动：红字闪三遍（节奏同 SYNC 的警告闪）后消失。
+## 数据在 U 盘里，没插 U 盘的终端「拿不到」这个房间。
+const USB_NO_DATA_TEXT := "[NO RELEVANT DATA]"
+const USB_NO_DATA_BLINKS := 3
+const USB_NO_DATA_HALF := 0.22
+
 @onready var _time: Label = $Time
 @onready var _date: Label = $Date
 @onready var _content: Control = $Content
@@ -111,6 +117,8 @@ var _storage_loading: bool = false
 var _main_action_loading: bool = false
 var _storage_action_loading: bool = false
 var _observation_loading: bool = false
+## observation_room.exe 被 U 盘闸门拒绝后，红色提示正在闪（或刚闪完）：刷新文件行时别覆盖它。
+var _observation_denied: bool = false
 var _observation_action_loading: bool = false
 var _stairwell_loading: bool = false
 var _stairwell_action_loading: bool = false
@@ -456,6 +464,7 @@ func apply_save(data: Dictionary) -> void:
 		"storage_row_revealed",
 		_corridor_operating or _storage_operating or _started_executables.has("storage_room.exe")
 	))
+	_observation_denied = false
 	_observation_operating = bool(data.get("observation_operating", false)) and _corridor_operating
 	_observation_row_revealed = bool(data.get(
 		"observation_row_revealed",
@@ -914,7 +923,9 @@ func _set_observation_file_hover(hovered: bool) -> void:
 	_observation_file_hover.visible = hovered
 	var color := FILE_HOVER_COLOR if hovered else FILE_NORMAL_COLOR
 	_observation_file_name.add_theme_color_override("font_color", color)
-	_observation_file_status.add_theme_color_override("font_color", color)
+	if not _observation_denied:
+		# 拒绝启动的红字闪烁期间保持红色，别被 hover 反色冲掉
+		_observation_file_status.add_theme_color_override("font_color", color)
 
 
 func _set_observation_main_row_visible(visible_now: bool) -> void:
@@ -1092,8 +1103,9 @@ func _layout_main_rows(wanted: Array[String]) -> void:
 				if _observation_status_menu != null:
 					_observation_status_menu.position = Vector2(0.0, offset)
 			STAIRWELL_EXE:
+				# 没有三角，文字和其他没有三角的行（corridor_1.exe）对齐
 				_position_main_row(_stairwell_main_hover, _stairwell_main_file_name,
-					_stairwell_main_action_box, _stairwell_main_sub_divider, offset, 34.0)
+					_stairwell_main_action_box, _stairwell_main_sub_divider, offset, 10.0)
 		offset += MAIN_ROW_PITCH
 		var menu: Control = null
 		match exe_name:
@@ -1200,14 +1212,21 @@ func _start_environment_operation(exe_name: String) -> void:
 		return
 
 	if exe_name == "observation_room.exe":
-		if not _corridor_operating or _observation_loading:
+		if not _corridor_operating or _observation_loading or _observation_denied:
 			return
 		_observation_loading = true
-		_append_record(exe_name, "started for the first time")
 		_observation_file_status.visible = true
 		_observation_file_status.text = "[.]"
 		await _animate_dots(_observation_file_status, "[OPERATING]")
 		_observation_loading = false
+		if not _usb_drive_inserted():
+			# U 盘还没插进电脑：不显示 [OPERATING]、不算启动、不出房间；红字闪三遍后消失。
+			# 往 RECORDS 里追加一条失败记录（记录文本用房间名，与用户要求一致）。
+			_observation_denied = true
+			_append_record("Observation Room", "failed to operate.")
+			await _blink_observation_no_data()
+			return
+		_append_record(exe_name, "started for the first time")
 		_observation_operating = true
 		_apply_observation_room_state(true)
 		_remember_executable(exe_name)
@@ -1266,6 +1285,33 @@ func _start_environment_operation(exe_name: String) -> void:
 	_refresh_main_rows()
 	_sync_main_actions()
 
+
+## U 盘是否已经插进电脑。拿起/插入后它挂在场景根上，不在 Storage Room 下面，所以按 group 找。
+func _usb_drive_inserted() -> bool:
+	var drive := get_tree().get_first_node_in_group("usb_drive")
+	return drive != null and drive.has_method("is_inserted") and bool(drive.call("is_inserted"))
+
+
+## observation_room.exe 被拒绝启动：红色 "[NO RELEVANT DATA]" 闪三遍（节奏同 SYNC 的警告闪），
+## 然后字样消失（行还在，可以再双击重试：插上 U 盘之后就是原逻辑）。
+func _blink_observation_no_data() -> void:
+	var label := _observation_file_status
+	label.add_theme_color_override("font_color", ERROR_RED)
+	label.text = USB_NO_DATA_TEXT
+	for _i in range(USB_NO_DATA_BLINKS):
+		label.visible = true
+		await get_tree().create_timer(USB_NO_DATA_HALF).timeout
+		label.visible = false
+		await get_tree().create_timer(USB_NO_DATA_HALF).timeout
+	label.text = ""
+	label.visible = false
+	_observation_denied = false
+	if _corridor_operating:
+		label.add_theme_color_override("font_color",
+			FILE_HOVER_COLOR if _observation_file_hovered else FILE_NORMAL_COLOR)
+	else:
+		# 闪烁期间走廊被 DISABLE：回到正常的 [ERROR] 显示
+		_refresh_file_rows()
 
 func _start_main_action(storage: bool) -> void:
 	if _file_loading or _storage_loading or _observation_loading or _stairwell_loading:
@@ -1623,6 +1669,9 @@ func _refresh_file_rows() -> void:
 		_observation_file_status.add_theme_color_override("font_color", ERROR_RED)
 		_set_observation_file_hover(false)
 		_set_stairwell_file_hover(false)
+	elif show_observation and _observation_denied:
+		# U 盘闸门拒绝启动：红色 "[NO RELEVANT DATA]" 的闪烁/消失由 _blink_observation_no_data 管
+		pass
 	elif show_observation:
 		_observation_file_status.visible = _observation_operating or _observation_loading
 		if _observation_file_status.visible:

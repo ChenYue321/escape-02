@@ -34,12 +34,27 @@ const LINE_PITCH := 0.00645
 const LINE_GROUP_GAP := 0.0010
 ## 最多支持的行数
 const MAX_LINES := 6
+## 天线顶端小灯泡：玩家所在房间里有可以和电脑交互的可拾取物（如 U 盘）时，按离物品的距离
+## 闪烁暖白光。距离 ≤ BULB_NEAR_DISTANCE 时闪得最快、≥ BULB_FAR_DISTANCE 时最慢，
+## 中间按闪烁频率（1/周期）线性过渡。
+const BULB_NEAR_PERIOD := 0.36
+const BULB_FAR_PERIOD := 1.55
+const BULB_NEAR_DISTANCE := 0.9
+const BULB_FAR_DISTANCE := 4.5
+## 每个周期里亮着的时间占比（其余时间完全熄灭，形成「闪一下」的感觉）
+const BULB_ON_FRACTION := 0.34
+## 最亮时的自发光强度与小灯光强（很弱的暖光，只在灯泡附近一点点）
+const BULB_EMISSION_PEAK := 1.6
+const BULB_LIGHT_PEAK := 0.6
 
 @onready var _location_label: Label3D = $LocationLabel
 @onready var _status_label: Label3D = $StatusLabel
 @onready var _anomalies_label: Label3D = $AnomaliesLabel
 @onready var _dome: MeshInstance3D = $Dome
 @onready var _screen: MeshInstance3D = $DisplayScreen
+@onready var _bulb: MeshInstance3D = $AntennaPivot/AntennaTip
+@onready var _bulb_light: OmniLight3D = $AntennaPivot/AntennaTip/BulbLight
+@onready var _bulb_halo: MeshInstance3D = $AntennaPivot/AntennaTip/BulbHalo
 
 ## 一行一个 Label3D，位置由脚本统一排（需要比字体行高更紧的行距）
 var _line_labels: Array[Label3D] = []
@@ -61,6 +76,13 @@ var _display_mat: StandardMaterial3D
 var _display_mat_base := Color.WHITE
 var _sweep_angle: float = 0.0
 var _sweep_material: ShaderMaterial
+## 天线灯泡：独立出来的灯泡材质与灯泡小灯（每个扫描仪实例各自一份，桌面那台不会跟着亮）
+var _bulb_mat: StandardMaterial3D
+var _bulb_halo_mat: StandardMaterial3D
+var _bulb_hint_active := false
+var _bulb_hint_distance := 0.0
+var _bulb_phase := 0.0
+var _bulb_level := 0.0
 
 
 func _ready() -> void:
@@ -69,6 +91,15 @@ func _ready() -> void:
 		_display_mat = (_screen.material_override as StandardMaterial3D).duplicate() as StandardMaterial3D
 		_screen.material_override = _display_mat
 		_display_mat_base = _display_mat.albedo_color
+	if _bulb != null and _bulb.material_override is StandardMaterial3D:
+		_bulb_mat = (_bulb.material_override as StandardMaterial3D).duplicate() as StandardMaterial3D
+		_bulb.material_override = _bulb_mat
+	if _bulb_halo != null:
+		_bulb_halo_mat = _bulb_halo.get_surface_override_material(0) as StandardMaterial3D
+		if _bulb_halo_mat != null:
+			_bulb_halo_mat = _bulb_halo_mat.duplicate() as StandardMaterial3D
+			_bulb_halo.set_surface_override_material(0, _bulb_halo_mat)
+	_apply_bulb(0.0)
 	_make_cursor()
 	_line_labels = [_location_label, _status_label, _anomalies_label]
 	while _line_labels.size() < MAX_LINES:
@@ -114,6 +145,48 @@ func _process(delta: float) -> void:
 	_sweep_angle = wrapf(_sweep_angle + delta * BASE_SWEEP_SPEED * speed_mult, 0.0, TAU)
 	if _sweep_material != null:
 		_sweep_material.set_shader_parameter("sweep_angle", _sweep_angle)
+	_update_bulb(delta)
+
+
+## 由 held_scanner 每帧调用：active = 玩家所在房间里有「可以和电脑交互的可拾取物」，
+## distance = 离最近那个物品的距离（米，从镜头算）。
+func set_pickup_hint(active: bool, distance: float) -> void:
+	_bulb_hint_active = active
+	_bulb_hint_distance = distance
+
+
+## 天线顶端灯泡：离物品越近闪得越快；没有目标时很快熄灭。
+func _update_bulb(delta: float) -> void:
+	if _bulb_hint_active:
+		var span := maxf(BULB_FAR_DISTANCE - BULB_NEAR_DISTANCE, 0.001)
+		var t := clampf((BULB_FAR_DISTANCE - _bulb_hint_distance) / span, 0.0, 1.0)
+		var freq := lerpf(1.0 / BULB_FAR_PERIOD, 1.0 / BULB_NEAR_PERIOD, t)
+		_bulb_phase = fposmod(_bulb_phase + delta * freq, 1.0)
+		_bulb_level = _bulb_pulse(_bulb_phase)
+	else:
+		_bulb_phase = 0.0
+		_bulb_level = move_toward(_bulb_level, 0.0, delta * 8.0)
+	_apply_bulb(_bulb_level)
+
+
+## 一个周期里的一段平滑脉冲（0 → 1 → 0），其余时间熄灭。
+func _bulb_pulse(phase: float) -> float:
+	if phase >= BULB_ON_FRACTION:
+		return 0.0
+	var p := phase / BULB_ON_FRACTION
+	return sin(PI * p) * sin(PI * p)
+
+
+func _apply_bulb(level: float) -> void:
+	if _bulb_mat != null:
+		_bulb_mat.emission_energy_multiplier = BULB_EMISSION_PEAK * level
+	if _bulb_light != null:
+		_bulb_light.light_energy = BULB_LIGHT_PEAK * level
+		_bulb_light.visible = level > 0.004
+	if _bulb_halo != null:
+		_bulb_halo.visible = level > 0.004
+		if _bulb_halo_mat != null:
+			_bulb_halo_mat.albedo_color = Color(1.0, 1.0, 1.0, clampf(level, 0.0, 1.0))
 
 
 ## 把房间属性实时写到小屏上；房间变化时由 held_scanner 调用。

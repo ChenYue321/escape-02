@@ -113,10 +113,17 @@ func save_from(world: Node) -> void:
 
 	# 通用扩展：任何加入 save_state 组、并实现 capture_save/apply_save 的节点
 	# 都会按场景相对路径自动存取，新房间的特殊物件不需要改本文件。
+	# 会换父节点的物件（U 盘被拿起后挂到场景根上）可以实现 save_key() 返回固定键，
+	# 否则存档时和读档时的路径对不上。
 	var extra_states := {}
 	for node in world.get_tree().get_nodes_in_group("save_state"):
 		if node is Node and node.has_method("capture_save") and world.is_ancestor_of(node):
-			extra_states[str(world.get_path_to(node))] = node.capture_save()
+			var storage_key := ""
+			if node.has_method("save_key"):
+				storage_key = str(node.call("save_key"))
+			if storage_key == "":
+				storage_key = str(world.get_path_to(node))
+			extra_states[storage_key] = node.capture_save()
 	if not extra_states.is_empty():
 		cfg.set_value("world", "extra_states", extra_states)
 
@@ -234,8 +241,16 @@ func apply_to(world: Node) -> void:
 		for node in world.get_tree().get_nodes_in_group("save_state"):
 			if node is Node and node.has_method("apply_save") and world.is_ancestor_of(node):
 				var key := str(world.get_path_to(node))
+				var state = null
 				if extra_states.has(key):
-					node.apply_save(extra_states[key])
+					state = extra_states[key]
+				elif node.has_method("save_key"):
+					# 固定键（U 盘等会换父节点的物件）；旧存档里的路径键仍走上面的分支
+					var alt := str(node.call("save_key"))
+					if extra_states.has(alt):
+						state = extra_states[alt]
+				if state != null:
+					node.apply_save(state)
 
 
 func _repair_fall_position(position: Vector3, fallback: Vector3) -> Vector3:

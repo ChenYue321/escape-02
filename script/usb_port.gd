@@ -2,7 +2,7 @@ extends StaticBody3D
 
 ## 主机右侧 USB 口的交互体：只有手里正拿着 U 盘（usb_drive.can_insert()）时才打开碰撞层 2，
 ## 这样平时看这个口什么提示都没有，拿着 U 盘对着它才会出现 [E] Insert the USB drive。
-## 插入动作本身由 usb_drive.gd 负责（从镜头右下飞向 inserted_transform）。
+## 插入动作本身由 usb_drive.gd 负责（从镜头右下飞向 inserted_world_transform（世界坐标））。
 
 @export var usb_path: NodePath
 

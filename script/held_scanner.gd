@@ -17,6 +17,8 @@ var _base_rotation: Vector3
 var _time: float = 0.0
 var _walk_phase: float = 0.0
 var _walk_amount: float = 0.0
+## 是否已经拾取过（拾取后由物品栏决定此刻是否正拿在手上）
+var _shown: bool = false
 ## 上一次查到、写进小屏的房间
 var _last_room: Node3D
 var _room_timer: float = 0.0
@@ -94,10 +96,51 @@ func _build_view() -> void:
 	add_child(_texture_rect)
 
 
+## 拾取扫描仪时调用（只记「已拾取」；是否显示由物品栏当前手持格决定）。
 func show_scanner() -> void:
-	visible = true
-	_texture_rect.visible = true
-	_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	_shown = true
+	_apply_held_state()
+
+
+## 物品栏节点（主场景根级的 Inventory）。
+func _inventory() -> Node:
+	var tree := get_tree()
+	if tree == null:
+		return null
+	return tree.get_first_node_in_group("inventory")
+
+
+## 此刻是否正被拿在手上：物品栏存在时看它的当前手持格；
+## 没有物品栏节点（单独跑旧场景）时退化为「拾取即手持」。
+func _is_held_now() -> bool:
+	var inv := _inventory()
+	if inv != null and inv.has_method("is_held"):
+		return bool(inv.call("is_held", "scanner"))
+	return _shown
+
+
+## 跟随物品栏的手持格：拿在手上才显示并渲染（屏幕右下可见、刷新房间信息）；
+## 被切到别的物品位或空手时整个隐藏（不渲染、不更新），重新拿回时重新判定房间。
+func _apply_held_state() -> void:
+	var held := _shown and _is_held_now()
+	if not held:
+		if visible:
+			visible = false
+		if _texture_rect != null and _texture_rect.visible:
+			_texture_rect.visible = false
+		if _viewport != null and _viewport.render_target_update_mode != SubViewport.UPDATE_DISABLED:
+			_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		# 手不在扫描仪上：离开房间时不再计时，下次拿起重新从当前房间开始
+		_last_room = null
+		_critical_time = 0.0
+		_room_timer = 0.0
+		return
+	if not visible:
+		visible = true
+		if _viewport != null:
+			_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	if _texture_rect != null:
+		_texture_rect.visible = true
 
 
 ## 实时取玩家所在房间，房间变了就把三个属性推到小屏上（不需要按键触发）。
@@ -120,19 +163,25 @@ func _refresh_room_info() -> void:
 
 
 func _process(delta: float) -> void:
-	if not visible or _scanner == null:
+	if _scanner == null:
+		return
+	_apply_held_state()
+	if not visible:
 		return
 
 	# 进入电脑界面时暂时藏起来，避免盖住屏幕上的 UI；
 	# 手持状态本身保留，退出电脑界面后重新出现。
-	var in_screen := false
+	# 隐藏/显现时机跟随聚焦 HUD（准星、提示、物品栏）：推镜一开始就藏，
+	# 退出动画完全结束才回到画面，而不是等 _in_screen 翻面。
+	var focus_visible := true
 	if _player != null and is_instance_valid(_player):
 		var trance := _player.get_node_or_null("ScreenTrance")
 		if trance != null:
-			in_screen = bool(trance.get("_in_screen"))
+			var v: Variant = trance.get("_focus_hud_visible")
+			focus_visible = (not bool(trance.get("_in_screen"))) if v == null else bool(v)
 	if _texture_rect != null:
-		_texture_rect.visible = not in_screen
-	if in_screen:
+		_texture_rect.visible = focus_visible
+	if not focus_visible:
 		return
 
 	# 每 0.2 秒查一次玩家所在房间，实时刷新小屏上的信息。
@@ -150,6 +199,8 @@ func _process(delta: float) -> void:
 	var critical_now := _critical_time >= CRITICAL_DELAY or (critical and _room_has_fractured(room))
 	if _scanner != null and _scanner.has_method("set_critical"):
 		_scanner.call("set_critical", critical_now)
+
+	_update_pickup_hint()
 
 	_time += delta
 
@@ -186,6 +237,46 @@ func _process(delta: float) -> void:
 		sin(_time * 0.95) * 0.012,
 		sin(_time * 0.7) * 0.006
 	)
+
+
+## 天线灯泡提示：玩家所在房间里有「可以和电脑交互的可拾取物」（group "computer_pickup"，
+## 例如还没拾起的 U 盘）时，把离得最近那个的距离交给扫描仪（越近闪得越勤）。
+## 物品必须还在同一房间（用当前房间的 contains_point 判定），已在手里的不算。
+func _update_pickup_hint() -> void:
+	if _scanner == null or not _scanner.has_method("set_pickup_hint"):
+		return
+	var room := _last_room
+	if room == null or not is_instance_valid(room):
+		_scanner.call("set_pickup_hint", false, 0.0)
+		return
+	var eye := _eye_position()
+	var best := INF
+	for node in get_tree().get_nodes_in_group("computer_pickup"):
+		if not (node is Node3D) or not is_instance_valid(node) or not node.is_inside_tree():
+			continue
+		if node.has_method("is_pickup_hint_active") and not bool(node.call("is_pickup_hint_active")):
+			continue
+		var item := node as Node3D
+		if not bool(room.call("contains_point", item.global_position, false)):
+			continue
+		var d := eye.distance_to(item.global_position)
+		if d < best:
+			best = d
+	if best == INF:
+		_scanner.call("set_pickup_hint", false, 0.0)
+	else:
+		_scanner.call("set_pickup_hint", true, best)
+
+
+## 镜头位置（距离按镜头到物品算）；拿不到镜头时退回到玩家头部附近。
+func _eye_position() -> Vector3:
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if cam != null:
+		return cam.global_position
+	var player := _player as Node3D
+	if player != null and is_instance_valid(player):
+		return player.global_position + Vector3(0.0, 1.5, 0.0)
+	return Vector3.ZERO
 
 
 ## 房间里的失重分解（墙面等裂开/散开）是否已经开始。
