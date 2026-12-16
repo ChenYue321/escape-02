@@ -185,6 +185,10 @@ func _input(event: InputEvent) -> void:
 	if not event is InputEventMouseButton:
 		return
 	var button := event as InputEventMouseButton
+	if button.button_index == MOUSE_BUTTON_LEFT and not button.pressed:
+		# 松开左键：结束滚动条滑块拖动（位置在显示器外时传 null，松开后仍会吸附到整行）
+		_facility_ui.call("handle_pointer_up", _screen_uv_from_position(button.position))
+		return
 	if not button.pressed:
 		return
 	if button.button_index == MOUSE_BUTTON_WHEEL_UP \

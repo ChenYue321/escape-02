@@ -18,16 +18,18 @@ const HOVER_BUTTON_GROUP := "bordered_hover_buttons"
 const INITIAL_ROOM_EXE := "initial_room.exe"
 ## 楼梯间在走廊尽头，和 storage / observation 一样是一条独立 exe 行
 const STAIRWELL_EXE := "stairwell.exe"
-## 主列表每行占的高度：476~764 之间要塞下 5 个 exe（initial/corridor/storage/observation/
-## stairwell），再高就会把最后一行切一半，再低行与行之间就贴住了。
+## 主列表每行占的高度：折叠时 476~766 正好整行塞下 5 个 exe；展开时改为整行 9 行（522px）。
 const MAIN_ROW_PITCH := 58.0
 ## 主页面默认布局：三张卡片下方放 EXECUTABLES
 const MAIN_TITLE_TOP_NORMAL := 440.0
 const MAIN_LIST_TOP_NORMAL := 476.0
-const MAIN_LIST_BOTTOM := 766.0
-## 展开后收起三张卡片：标题贴到 HeaderLine 下方，列表区向上扩，一屏能看到约 10 行
+const MAIN_LIST_BOTTOM_NORMAL := 766.0
+## 展开后收起三张卡片：标题贴到 HeaderLine 下方，列表区向上扩，一屏正好看到 9 整行
 const MAIN_TITLE_TOP_EXPANDED := 170.0
 const MAIN_LIST_TOP_EXPANDED := 214.0
+const MAIN_LIST_BOTTOM_EXPANDED := 736.0
+## 主列表右侧自绘滚动条的宽度（贴住滚动区域右缘内侧）
+const SCROLLBAR_WIDTH := 12.0
 ## exe 状态详情子页里，复用同一个 ExeStatusMenu，摆在这个位置（行内标签/按钮从控件顶部开始）
 const DETAIL_MENU_POS := Vector2(70.0, 238.0)
 
@@ -104,6 +106,9 @@ const OBSERVATION_DATA_ID := "observation_room"
 @onready var _sub_sub_divider_third: ColorRect = $FolderContent/SubSubDividerThird
 @onready var _executables_scroll: ScrollContainer = $Content/ExecutablesScroll
 @onready var _executables_list: Control = $Content/ExecutablesScroll/ExecutablesList
+@onready var _exe_scroll_bar: Control = $Content/ExecutablesScrollBar
+@onready var _scroll_cut_line: ColorRect = $Content/ExecutablesCutLine
+@onready var _scroll_hint: Label = $Content/ExecutablesScrollHint
 @onready var _exe_detail_content: Control = $ExeDetailContent
 
 var _last_second: int = -1
@@ -262,6 +267,7 @@ func disappear() -> void:
 ## ScreenTrance 把鼠标在显示器上的归一化坐标传进来
 func set_pointer(uv) -> void:
 	if uv == null:
+		_exe_scroll_bar.call("clear_pointer")
 		_clear_bordered_button_hover()
 		_clear_hover()
 		_set_initial_file_hover(false)
@@ -278,6 +284,7 @@ func set_pointer(uv) -> void:
 
 	var pos := Vector2(float(uv.x), float(uv.y)) * size
 	if _detail_exe != "":
+		_exe_scroll_bar.call("clear_pointer")
 		_clear_hover()
 		_set_file_hover(false)
 		_set_initial_file_hover(false)
@@ -295,6 +302,7 @@ func set_pointer(uv) -> void:
 			_update_bordered_button_hover(pos, _exe_detail_content)
 		return
 	if _opened:
+		_exe_scroll_bar.call("clear_pointer")
 		_clear_bordered_button_hover()
 		_clear_hover()
 		_set_main_hover(false)
@@ -326,6 +334,7 @@ func set_pointer(uv) -> void:
 	_set_storage_file_hover(false)
 	_set_observation_file_hover(false)
 	_set_stairwell_file_hover(false)
+	_exe_scroll_bar.call("set_pointer", pos)
 	var list_rect := _executables_scroll.get_global_rect()
 	var over_initial_main := _initial_main_row_visible and list_rect.has_point(pos) \
 		and _initial_main_hover.get_global_rect().has_point(pos)
@@ -401,16 +410,8 @@ func handle_click(uv: Vector2, double_click: bool) -> void:
 			_start_environment_operation(STAIRWELL_EXE)
 		return
 
-	if _executables_scroll != null:
-		var bar := _executables_scroll.get_v_scroll_bar()
-		if bar != null and bar.visible and bar.get_global_rect().has_point(pos):
-			var bar_rect := bar.get_global_rect()
-			var ratio := clampf(
-				(pos.y - bar_rect.position.y) / maxf(bar_rect.size.y, 1.0), 0.0, 1.0)
-			var max_scroll := maxf(
-				_executables_list.custom_minimum_size.y - _executables_scroll.size.y, 0.0)
-			_executables_scroll.scroll_vertical = int(ratio * max_scroll)
-			return
+	if _exe_scroll_bar != null and bool(_exe_scroll_bar.call("handle_press", pos)):
+		return
 
 	if _expand_button.get_global_rect().has_point(pos):
 		_toggle_executables_expanded()
@@ -447,6 +448,17 @@ func handle_click(uv: Vector2, double_click: bool) -> void:
 		if card.visible and card.get_global_rect().has_point(pos):
 			_open_folder(String(card.call("get_folder_name")))
 			return
+
+
+## 鼠标左键松开：把当前拖动中的滚动条滑块放回并按整行吸附。
+func handle_pointer_up(uv) -> void:
+	if _exe_scroll_bar == null:
+		return
+	if uv == null:
+		_exe_scroll_bar.call("handle_release", Vector2(-1.0, -1.0))
+		return
+	var pos := Vector2(float(uv.x), float(uv.y)) * size
+	_exe_scroll_bar.call("handle_release", pos)
 
 
 ## 兼容旧的命名
@@ -596,22 +608,48 @@ func _setup_executables_scroll() -> void:
 	for node in rows:
 		if node != null and node.get_parent() != _executables_list:
 			node.reparent(_executables_list, false)
-	var bar := _executables_scroll.get_v_scroll_bar()
-	if bar != null:
-		bar.custom_minimum_size.x = 10.0
-		var track := StyleBoxFlat.new()
-		track.bg_color = Color(0.0275, 0.0627, 0.0353, 0.45)
-		track.border_color = Color(0.271, 0.659, 0.353, 0.15)
-		track.set_border_width_all(1)
-		var grabber := StyleBoxFlat.new()
-		grabber.bg_color = Color(0.271, 0.659, 0.353, 0.55)
-		grabber.set_corner_radius_all(2)
-		var grabber_hi := grabber.duplicate() as StyleBoxFlat
-		grabber_hi.bg_color = Color(0.514, 0.851, 0.584, 0.75)
-		bar.add_theme_stylebox_override("scroll", track)
-		bar.add_theme_stylebox_override("grabber", grabber)
-		bar.add_theme_stylebox_override("grabber_highlight", grabber_hi)
-		bar.add_theme_stylebox_override("grabber_pressed", grabber_hi)
+	# 原生滚动条隐藏（vertical_scroll_mode=SHOW_NEVER），改用右侧常显的自绘滚动条。
+	if _exe_scroll_bar != null:
+		_exe_scroll_bar.call("bind", _executables_scroll, MAIN_ROW_PITCH)
+		if not _exe_scroll_bar.is_connected("view_changed", _update_scroll_affordances):
+			_exe_scroll_bar.connect("view_changed", _update_scroll_affordances)
+	_layout_executables_scrollbar()
+
+
+## 自绘滚动条贴在滚动区域右缘内侧，高度始终和列表可视区一致（折叠 290 / 展开 522）。
+func _layout_executables_scrollbar() -> void:
+	if _exe_scroll_bar == null or _executables_scroll == null:
+		return
+	var top := _executables_scroll.offset_top
+	var bottom := _executables_scroll.offset_bottom
+	_exe_scroll_bar.position = Vector2(_executables_scroll.offset_right - SCROLLBAR_WIDTH, top)
+	_exe_scroll_bar.size = Vector2(SCROLLBAR_WIDTH, maxf(bottom - top, 1.0))
+
+
+## 按当前滚动位置刷新底部状态栏的 ▲ N ABOVE / ▼ M MORE 和列表底部的切边线。
+func _update_scroll_affordances() -> void:
+	if _exe_scroll_bar == null or _scroll_hint == null or _scroll_cut_line == null:
+		return
+	var state: Dictionary = _exe_scroll_bar.call("get_state")
+	var content := maxf(float(state.get("content_height", 0.0)), 0.0)
+	var total := int(round(content / MAIN_ROW_PITCH))
+	var above := int(clampf(round(float(state.get("scroll", 0.0)) / MAIN_ROW_PITCH), 0.0, float(total)))
+	var visible_rows := int(round(float(state.get("viewport_height", 0.0)) / MAIN_ROW_PITCH))
+	var below := maxi(total - above - visible_rows, 0)
+	var parts: Array[String] = []
+	if above > 0:
+		parts.append("▲ %d ABOVE" % above)
+	if below > 0:
+		parts.append("▼ %d MORE" % below)
+	var on_main := _detail_exe == "" and not _opened
+	_scroll_hint.text = "   ".join(parts)
+	_scroll_hint.visible = on_main and not parts.is_empty()
+	_scroll_cut_line.visible = on_main and below > 0
+	if _scroll_cut_line.visible:
+		_scroll_cut_line.position = Vector2(
+			_executables_scroll.offset_left, _executables_scroll.offset_bottom - 2.0
+		)
+		_scroll_cut_line.size = Vector2(_executables_list.custom_minimum_size.x, 2.0)
 
 
 ## 给 exe 行创建三角/STATUS 菜单。当前只挂在 storage_room.exe 行；
@@ -668,9 +706,13 @@ func _set_main_expanded(expanded: bool) -> void:
 	_expand_button.position.y = title_top + 1.0
 	_expand_button.text = "COLLAPSE" if expanded else "EXPAND"
 	_executables_scroll.offset_top = list_top
-	_executables_scroll.offset_bottom = MAIN_LIST_BOTTOM
+	_executables_scroll.offset_bottom = MAIN_LIST_BOTTOM_EXPANDED if expanded else MAIN_LIST_BOTTOM_NORMAL
+	_layout_executables_scrollbar()
 	if expanded:
 		_executables_scroll.scroll_vertical = 0
+	elif _exe_scroll_bar != null:
+		_exe_scroll_bar.call("sync_scroll", true)
+	_update_scroll_affordances()
 
 
 func _toggle_executables_expanded() -> void:
@@ -691,6 +733,8 @@ func _open_exe_detail(exe_name: String) -> void:
 		return
 	_detail_exe = exe_name
 	_detail_closing = false
+	_exe_scroll_bar.call("cancel")
+	_update_scroll_affordances()
 	_clear_bordered_button_hover()
 	_clear_hover()
 	_set_file_hover(false)
@@ -762,6 +806,7 @@ func _finish_close_exe_detail(exe_name: String) -> void:
 	_back.modulate.a = 0.0
 	_detail_exe = ""
 	_return_status_menu_to_list(exe_name)
+	_update_scroll_affordances()
 	_refresh_main_rows()
 
 
@@ -863,6 +908,8 @@ func _set_stairwell_enabled(enabled: bool) -> void:
 
 func _open_folder(folder_name: String) -> void:
 	_opened = true
+	_exe_scroll_bar.call("cancel")
+	_update_scroll_affordances()
 	_clear_hover()
 	_set_file_hover(false)
 	_set_initial_file_hover(false)
@@ -915,6 +962,8 @@ func _reset_page() -> void:
 	_reset_exe_detail()
 	_set_main_expanded(false)
 	_opened = false
+	if _exe_scroll_bar != null:
+		_exe_scroll_bar.call("cancel")
 	_clear_hover()
 	_set_file_hover(false)
 	_set_initial_file_hover(false)
@@ -945,6 +994,7 @@ func _close_folder() -> void:
 	if not _opened:
 		return
 	_opened = false
+	_update_scroll_affordances()
 	_set_file_hover(false)
 	_set_initial_file_hover(false)
 	_set_storage_file_hover(false)
@@ -1240,9 +1290,9 @@ func _refresh_main_rows() -> void:
 
 ## 鼠标滚轮滚主页面 exe 列表
 func scroll_executables(direction: float) -> void:
-	if _executables_scroll == null or _detail_exe != "":
+	if _executables_scroll == null or _detail_exe != "" or _exe_scroll_bar == null:
 		return
-	_executables_scroll.scroll_vertical += int(direction * 48.0)
+	_exe_scroll_bar.call("step_rows", int(signf(direction)))
 
 
 ## 按实际显示顺序把三种行贴紧排列；三角展开改在详情子页里，主列表不再为菜单让位。
@@ -1275,9 +1325,9 @@ func _layout_main_rows(wanted: Array[String]) -> void:
 		offset += MAIN_ROW_PITCH
 
 	_executables_list.custom_minimum_size = Vector2(1012.0, maxf(offset, 1.0))
-	var max_scroll := maxf(_executables_list.custom_minimum_size.y - _executables_scroll.size.y, 0.0)
-	_executables_scroll.scroll_vertical = int(clampf(
-		float(_executables_scroll.scroll_vertical), 0.0, max_scroll))
+	if _exe_scroll_bar != null:
+		_exe_scroll_bar.call("sync_scroll", true)
+	_update_scroll_affordances()
 
 
 func _position_main_row(hover: ColorRect, name_label: Label, action: Panel,
