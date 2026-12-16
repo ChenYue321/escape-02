@@ -1,27 +1,40 @@
 extends Control
 ## 屏幕最左侧竖排物品栏（纯视觉，数据来自根级节点 Inventory）。
-## 每个槽位：圆角正方形（半透明浅灰边框 + 深灰内填）、左上角小编号、框内物品缩略图。
+## 每个槽位是一格复古 CRT 终端：近黑绿底、荧光绿细边、方角、水平扫描线，
+## 左上角等宽编号；正拿在手上的那一格用琥珀色编号 + 发亮边框标出。
 ## 整列在屏幕左侧垂直居中；槽位数随物品增加，多到放不下时自动等比缩小。
 
 const SLOT_SIZE := 64.0
 const SLOT_GAP := 10.0
 const SLOT_LEFT := 28.0
-const SLOT_RADIUS := 12.0
-const BORDER_WIDTH := 3.0
+const SLOT_RADIUS := 2.0
+const BORDER_WIDTH := 1.0
+const HELD_BORDER_WIDTH := 2.0
 const ICON_PADDING := 6.0
 const EDGE_MARGIN := 24.0
-## 半透明浅灰框 / 深灰内填
-const FRAME_COLOR := Color(0.86, 0.87, 0.89, 0.5)
-const FILL_COLOR := Color(0.16, 0.17, 0.18, 0.8)
-## 编号：与门牌同款字体（Source Sans 3，偏粗），小小的放在方框左上角。
-const NUMBER_FONT := "res://fonts/SourceSans3-VariableFont_wght.ttf"
-const NUMBER_WEIGHT := 700
-const NUMBER_SIZE := 22.0
-## 数字中心大致压在方框左上角点上，所以基线向右下各偏一点（SLOT_SIZE=64 时的像素）。
-const NUMBER_BASELINE := Vector2(-1.0, 17.0)
-const NUMBER_COLOR := Color(0.94, 0.95, 0.96, 0.96)
-const NUMBER_OUTLINE_COLOR := Color(0.04, 0.045, 0.05, 0.8)
+## 终端色板：与电脑屏幕 EXECUTABLES 面板同一套近黑绿底（0.0275, 0.0627, 0.0353）
+## 和荧光绿（0.514, 0.851, 0.584）；手持态点缀用交互提示同款暖琥珀。
+const FILL_COLOR := Color(0.0275, 0.0627, 0.0353, 0.88)
+const FILL_HELD_COLOR := Color(0.035, 0.085, 0.05, 0.92)
+const FRAME_COLOR := Color(0.514, 0.851, 0.584, 0.42)
+const FRAME_HELD_COLOR := Color(0.514, 0.851, 0.584, 0.98)
+const GLOW_COLOR := Color(0.514, 0.851, 0.584, 0.12)
+## 扫描线：每隔 SCANLINE_PITCH 像素压一条暗线，盖在底色和缩略图之上。
+const SCANLINE_PITCH := 3.0
+const SCANLINE_HEIGHT := 1.0
+const SCANLINE_COLOR := Color(0.0, 0.02, 0.01, 0.22)
+## 编号：等宽字（Share Tech Mono，菜单 / 暂停菜单同款），深绿描边保证暗处也读得清。
+const NUMBER_FONT := "res://fonts/ShareTechMono-Regular.ttf"
+const NUMBER_SIZE := 18.0
+## 编号基线放在槽位左上角内侧（SLOT_SIZE=64 时的像素）。
+const NUMBER_INSET := Vector2(6.0, 18.0)
+const NUMBER_COLOR := Color(0.514, 0.851, 0.584, 0.96)
+const NUMBER_HELD_COLOR := Color(1.0, 0.85, 0.45, 1.0)
+const NUMBER_OUTLINE_COLOR := Color(0.015, 0.035, 0.02, 0.9)
 const NUMBER_OUTLINE_SIZE := 3
+## 缩略图：待机时略微压暗偏绿，手持时恢复原色，让彩色图标融进暗绿屏幕里。
+const ICON_TINT_IDLE := Color(0.84, 0.93, 0.88, 0.82)
+const ICON_TINT_HELD := Color(1.0, 1.0, 1.0, 1.0)
 const ICONS := {
 	"scanner": "res://texture/ui/icon_scanner.png",
 	"usb_drive": "res://texture/ui/icon_usb_drive.png",
@@ -48,13 +61,8 @@ func _ready() -> void:
 
 func _build_font() -> void:
 	var base := load(NUMBER_FONT) as FontFile
-	if base == null:
-		return
-	var variation := FontVariation.new()
-	variation.base_font = base
-	var tag := TextServerManager.get_primary_interface().name_to_tag("wght")
-	variation.variation_opentype = {tag: NUMBER_WEIGHT}
-	_font = variation
+	if base != null:
+		_font = base
 
 
 func _load_icons() -> void:
@@ -74,14 +82,18 @@ func _process(_delta: float) -> void:
 	if _inventory == null or not is_instance_valid(_inventory):
 		_inventory = get_tree().get_first_node_in_group("inventory")
 	var order: Array = []
+	var selected := 0
 	if _inventory != null and is_instance_valid(_inventory):
 		order = _inventory.call("items")
+		if _inventory.has_method("selected_slot"):
+			selected = int(_inventory.call("selected_slot"))
 	var want_visible := _hud_allowed and not order.is_empty()
 	if visible != want_visible:
 		visible = want_visible
 	if not want_visible:
 		return
-	var sig := ",".join(PackedStringArray(order))
+	# 槽位顺序和当前手持格（数字键切换 / 0 空手）都要触发重绘。
+	var sig := ",".join(PackedStringArray(order)) + "|" + str(selected)
 	if sig != _last_sig or size != _last_size:
 		_last_sig = sig
 		_last_size = size
@@ -110,9 +122,12 @@ func _draw() -> void:
 	var n: int = order.size()
 	if n <= 0:
 		return
+	var selected := 0
+	if _inventory.has_method("selected_slot"):
+		selected = int(_inventory.call("selected_slot"))
 	var view_h: float = size.y
 	# 槽位多到放不下时整体等比缩小（间隙一起缩），保证整列仍能放进屏幕。
-	# 大小倍率来自设置页滑条；配合 _draw_slot 里的 k 缩放，边框/圆角/编号/图标一起缩放。
+	# 大小倍率来自设置页滑条；配合 _draw_slot 里的 k 缩放，边框/圆角/编号/图标/扫描线一起缩放。
 	var base_slot := SLOT_SIZE * _scale
 	var base_gap := SLOT_GAP * _scale
 	var total_h := n * base_slot + (n - 1) * base_gap
@@ -125,24 +140,28 @@ func _draw() -> void:
 	var top := (view_h - total) * 0.5
 	for i in n:
 		var rect := Rect2(SLOT_LEFT, top + i * (slot + gap), slot, slot)
-		_draw_slot(rect, i + 1, str(order[i]))
+		_draw_slot(rect, i + 1, str(order[i]), i + 1 == selected)
 
 
-func _draw_slot(rect: Rect2, number: int, id: String) -> void:
+func _draw_slot(rect: Rect2, number: int, id: String, held: bool) -> void:
 	var k: float = rect.size.x / SLOT_SIZE
 	var radius := int(round(SLOT_RADIUS * k))
-	var border: float = maxf(1.0, BORDER_WIDTH * k)
+	var border := maxi(1, int(round((HELD_BORDER_WIDTH if held else BORDER_WIDTH) * k)))
+	# 手持格：框外一圈很淡的荧光晕，衬出选中态但不刺眼。
+	if held:
+		var glow := StyleBoxFlat.new()
+		glow.bg_color = GLOW_COLOR
+		glow.set_corner_radius_all(radius + maxi(1, int(round(2.0 * k))))
+		glow.anti_aliasing = true
+		draw_style_box(glow, rect.grow(2.0 * k))
 	var frame := StyleBoxFlat.new()
-	frame.bg_color = FRAME_COLOR
+	frame.bg_color = FILL_HELD_COLOR if held else FILL_COLOR
+	frame.border_color = FRAME_HELD_COLOR if held else FRAME_COLOR
+	frame.set_border_width_all(border)
 	frame.set_corner_radius_all(radius)
 	frame.anti_aliasing = true
 	draw_style_box(frame, rect)
-	var inner := rect.grow(-border)
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = FILL_COLOR
-	fill.set_corner_radius_all(maxi(radius - int(round(border)), 0))
-	fill.anti_aliasing = true
-	draw_style_box(fill, inner)
+	var inner := rect.grow(-float(border))
 	var tex: Texture2D = _icons.get(id)
 	if tex != null:
 		var pad: float = ICON_PADDING * k
@@ -152,15 +171,24 @@ func _draw_slot(rect: Rect2, number: int, id: String) -> void:
 			var s: float = minf(area.size.x / ts.x, area.size.y / ts.y)
 			var draw_size := ts * s
 			var pos := area.position + (area.size - draw_size) * 0.5
-			draw_texture_rect(tex, Rect2(pos, draw_size), false, Color(1, 1, 1, 0.96))
+			draw_texture_rect(tex, Rect2(pos, draw_size), false, ICON_TINT_HELD if held else ICON_TINT_IDLE)
+	# 水平扫描线压在缩略图上，给整格罩一层 CRT 屏的质感。
+	var pitch := maxf(2.0, SCANLINE_PITCH * k)
+	var line_h := maxf(1.0, SCANLINE_HEIGHT * k)
+	var line_x := inner.position.x + 1.0 * k
+	var line_w := inner.size.x - 2.0 * k
+	var line_y := inner.position.y + pitch * 0.5
+	while line_y + line_h <= inner.end.y - 1.0 * k:
+		draw_rect(Rect2(line_x, line_y, line_w, line_h), SCANLINE_COLOR, true)
+		line_y += pitch
 	if _font != null:
 		var text := str(number)
 		var num_size := maxi(10, int(round(NUMBER_SIZE * k)))
-		var text_w: float = _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, num_size).x
 		var baseline := Vector2(
-			rect.position.x + NUMBER_BASELINE.x * k - text_w * 0.5,
-			rect.position.y + NUMBER_BASELINE.y * k
+			rect.position.x + NUMBER_INSET.x * k,
+			rect.position.y + NUMBER_INSET.y * k
 		)
 		draw_string_outline(_font, baseline, text, HORIZONTAL_ALIGNMENT_LEFT, -1, num_size,
 			NUMBER_OUTLINE_SIZE, NUMBER_OUTLINE_COLOR)
-		draw_string(_font, baseline, text, HORIZONTAL_ALIGNMENT_LEFT, -1, num_size, NUMBER_COLOR)
+		draw_string(_font, baseline, text, HORIZONTAL_ALIGNMENT_LEFT, -1, num_size,
+			NUMBER_HELD_COLOR if held else NUMBER_COLOR)
