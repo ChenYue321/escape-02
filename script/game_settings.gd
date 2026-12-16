@@ -52,8 +52,8 @@ var camera_sway: float = 1.0
 var held_bob: float = 1.0
 ## 屏幕左侧物品栏不透明度（0 = 完全透明，1 = 原样）
 var inventory_opacity: float = 1.0
-## 屏幕左侧物品栏大小倍率（1.0 = 默认 64 px 槽位，0.5 = 一半，1.5 = 1.5 倍）
-var inventory_scale: float = 1.0
+## 屏幕左侧物品栏大小倍率（0.75 = 默认 48 px 槽位，1.0 = 原来的 64 px，范围 0.5–1.5）
+var inventory_scale: float = 0.75
 
 ## 按键绑定：action 名 → {"kind": "key", "code": 物理键码} 或
 ## {"kind": "mouse", "button": 鼠标键}。空字典 = 用项目里配的默认绑定。

@@ -1,40 +1,30 @@
 extends Control
 ## 屏幕最左侧竖排物品栏（纯视觉，数据来自根级节点 Inventory）。
-## 每个槽位是一格复古 CRT 终端：近黑绿底、荧光绿细边、方角、水平扫描线，
-## 左上角等宽编号；正拿在手上的那一格用琥珀色编号 + 发亮边框标出。
+## 不画底框：整列贴着屏幕左缘，像场景里的一组刻度。图标用同一份亮度图
+## 染成单色荧光剪影——待机时是压暗的绿色，正拿在手上的一格只把编号点成
+## 琥珀色、剪影整体提亮，没有亮边和光晕。
+## 它挂在 HUD 下、Camera Filter 之前，和场景一起吃同一层镜头滤镜。
 ## 整列在屏幕左侧垂直居中；槽位数随物品增加，多到放不下时自动等比缩小。
 
 const SLOT_SIZE := 64.0
 const SLOT_GAP := 10.0
-const SLOT_LEFT := 28.0
-const SLOT_RADIUS := 2.0
-const BORDER_WIDTH := 1.0
-const HELD_BORDER_WIDTH := 2.0
-const ICON_PADDING := 6.0
+const SLOT_LEFT := 0.0
+const ICON_PADDING := 2.0
 const EDGE_MARGIN := 24.0
-## 终端色板：与电脑屏幕 EXECUTABLES 面板同一套近黑绿底（0.0275, 0.0627, 0.0353）
-## 和荧光绿（0.514, 0.851, 0.584）；手持态点缀用交互提示同款暖琥珀。
-const FILL_COLOR := Color(0.0275, 0.0627, 0.0353, 0.88)
-const FILL_HELD_COLOR := Color(0.035, 0.085, 0.05, 0.92)
-const FRAME_COLOR := Color(0.514, 0.851, 0.584, 0.42)
-const FRAME_HELD_COLOR := Color(0.514, 0.851, 0.584, 0.98)
-const GLOW_COLOR := Color(0.514, 0.851, 0.584, 0.12)
-## 扫描线：每隔 SCANLINE_PITCH 像素压一条暗线，盖在底色和缩略图之上。
-const SCANLINE_PITCH := 3.0
-const SCANLINE_HEIGHT := 1.0
-const SCANLINE_COLOR := Color(0.0, 0.02, 0.01, 0.22)
-## 编号：与电脑屏幕（FACILITY CONTROL）同款 VT323，深绿描边保证暗处也读得清。
+## 编号：与电脑屏幕（FACILITY CONTROL）同款 VT323，深绿描边保证亮墙/暗处都读得清。
 const NUMBER_FONT := "res://fonts/VT323-Regular.ttf"
 const NUMBER_SIZE := 22.0
 ## 编号基线放在槽位左上角内侧（SLOT_SIZE=64 时的像素）。
-const NUMBER_INSET := Vector2(6.0, 18.0)
+const NUMBER_INSET := Vector2(4.0, 18.0)
 const NUMBER_COLOR := Color(0.514, 0.851, 0.584, 0.96)
 const NUMBER_HELD_COLOR := Color(1.0, 0.85, 0.45, 1.0)
 const NUMBER_OUTLINE_COLOR := Color(0.015, 0.035, 0.02, 0.9)
 const NUMBER_OUTLINE_SIZE := 3
-## 缩略图：待机时略微压暗偏绿，手持时恢复原色，让彩色图标融进暗绿屏幕里。
-const ICON_TINT_IDLE := Color(0.84, 0.93, 0.88, 0.82)
-const ICON_TINT_HELD := Color(1.0, 1.0, 1.0, 1.0)
+## 图标只保留亮度信息：待机时压成低对比暗绿，手持时提亮成暖色。
+## 剪影后面垫一层极淡的暗影，浅色墙面上也有轮廓，但不是底框也不是光晕。
+const ICON_TINT_IDLE := Color(0.62, 0.82, 0.68, 0.62)
+const ICON_TINT_HELD := Color(1.0, 0.90, 0.66, 0.98)
+const ICON_SHADOW_COLOR := Color(0.015, 0.035, 0.02, 0.45)
 const ICONS := {
 	"scanner": "res://texture/ui/icon_scanner.png",
 	"usb_drive": "res://texture/ui/icon_usb_drive.png",
@@ -69,7 +59,46 @@ func _load_icons() -> void:
 	for id in ICONS:
 		var path: String = ICONS[id]
 		if ResourceLoader.exists(path):
-			_icons[id] = load(path)
+			var tex := load(path) as Texture2D
+			if tex == null:
+				continue
+			var mono := _to_phosphor_texture(tex)
+			if mono != null:
+				_icons[id] = mono
+
+
+## 把彩色缩略图转成只剩亮度的单色图（RGB = 归一化亮度，A 保留原轮廓）。
+## 只用亮度不抹掉内部细节：扫描仪的碟盘/屏幕、U 盘的标签在剪影里仍认得出。
+## 绘制时再乘上待机/手持色调，所以同一份图只做一次。
+func _to_phosphor_texture(tex: Texture2D) -> Texture2D:
+	var img := tex.get_image()
+	if img == null:
+		return tex
+	if img.is_compressed():
+		img.decompress()
+	img.convert(Image.FORMAT_RGBA8)
+	var w := img.get_width()
+	var h := img.get_height()
+	var lo := 1.0
+	var hi := 0.0
+	for y in h:
+		for x in w:
+			var c := img.get_pixel(x, y)
+			if c.a <= 0.05:
+				continue
+			var lum := c.r * 0.299 + c.g * 0.587 + c.b * 0.114
+			lo = minf(lo, lum)
+			hi = maxf(hi, lum)
+	var span := maxf(hi - lo, 0.001)
+	for y in h:
+		for x in w:
+			var c := img.get_pixel(x, y)
+			if c.a <= 0.0:
+				continue
+			var lum := c.r * 0.299 + c.g * 0.587 + c.b * 0.114
+			var shade := 0.35 + 0.65 * clampf((lum - lo) / span, 0.0, 1.0)
+			img.set_pixel(x, y, Color(shade, shade, shade, c.a))
+	return ImageTexture.create_from_image(img)
 
 
 ## 进入终端屏幕等「聚焦 HUD 隐藏」的时候，由 screen_trance._set_focus_hud_visible 调用。
@@ -127,7 +156,7 @@ func _draw() -> void:
 		selected = int(_inventory.call("selected_slot"))
 	var view_h: float = size.y
 	# 槽位多到放不下时整体等比缩小（间隙一起缩），保证整列仍能放进屏幕。
-	# 大小倍率来自设置页滑条；配合 _draw_slot 里的 k 缩放，边框/圆角/编号/图标/扫描线一起缩放。
+	# 大小倍率来自设置页滑条；配合 _draw_slot 里的 k 缩放，编号/图标一起缩放。
 	var base_slot := SLOT_SIZE * _scale
 	var base_gap := SLOT_GAP * _scale
 	var total_h := n * base_slot + (n - 1) * base_gap
@@ -145,42 +174,18 @@ func _draw() -> void:
 
 func _draw_slot(rect: Rect2, number: int, id: String, held: bool) -> void:
 	var k: float = rect.size.x / SLOT_SIZE
-	var radius := int(round(SLOT_RADIUS * k))
-	var border := maxi(1, int(round((HELD_BORDER_WIDTH if held else BORDER_WIDTH) * k)))
-	# 手持格：框外一圈很淡的荧光晕，衬出选中态但不刺眼。
-	if held:
-		var glow := StyleBoxFlat.new()
-		glow.bg_color = GLOW_COLOR
-		glow.set_corner_radius_all(radius + maxi(1, int(round(2.0 * k))))
-		glow.anti_aliasing = true
-		draw_style_box(glow, rect.grow(2.0 * k))
-	var frame := StyleBoxFlat.new()
-	frame.bg_color = FILL_HELD_COLOR if held else FILL_COLOR
-	frame.border_color = FRAME_HELD_COLOR if held else FRAME_COLOR
-	frame.set_border_width_all(border)
-	frame.set_corner_radius_all(radius)
-	frame.anti_aliasing = true
-	draw_style_box(frame, rect)
-	var inner := rect.grow(-float(border))
 	var tex: Texture2D = _icons.get(id)
 	if tex != null:
 		var pad: float = ICON_PADDING * k
-		var area := inner.grow(-pad)
+		var area := rect.grow(-pad)
 		var ts := tex.get_size()
 		if ts.x > 0.0 and ts.y > 0.0 and area.size.x > 0.0 and area.size.y > 0.0:
 			var s: float = minf(area.size.x / ts.x, area.size.y / ts.y)
 			var draw_size := ts * s
 			var pos := area.position + (area.size - draw_size) * 0.5
+			var shadow_off := Vector2(1.0, 1.0) * maxf(1.0, 1.2 * k)
+			draw_texture_rect(tex, Rect2(pos + shadow_off, draw_size), false, ICON_SHADOW_COLOR)
 			draw_texture_rect(tex, Rect2(pos, draw_size), false, ICON_TINT_HELD if held else ICON_TINT_IDLE)
-	# 水平扫描线压在缩略图上，给整格罩一层 CRT 屏的质感。
-	var pitch := maxf(2.0, SCANLINE_PITCH * k)
-	var line_h := maxf(1.0, SCANLINE_HEIGHT * k)
-	var line_x := inner.position.x + 1.0 * k
-	var line_w := inner.size.x - 2.0 * k
-	var line_y := inner.position.y + pitch * 0.5
-	while line_y + line_h <= inner.end.y - 1.0 * k:
-		draw_rect(Rect2(line_x, line_y, line_w, line_h), SCANLINE_COLOR, true)
-		line_y += pitch
 	if _font != null:
 		var text := str(number)
 		var num_size := maxi(10, int(round(NUMBER_SIZE * k)))

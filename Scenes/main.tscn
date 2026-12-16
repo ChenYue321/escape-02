@@ -1114,6 +1114,16 @@ environment = ExtResource("9_env")
 [node name="HUD" type="CanvasLayer" parent="." unique_id=131436494]
 script = ExtResource("12_hud")
 
+[node name="InventoryBar" type="Control" parent="HUD" unique_id=1880000003]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("inventory_bar_script")
+
 [node name="Camera Filter" type="ColorRect" parent="HUD" unique_id=765287977]
 material = SubResource("ShaderMaterial_camera_filter")
 anchors_preset = 15
@@ -1157,16 +1167,6 @@ theme_override_font_sizes/font_size = 18
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
-
-[node name="InventoryBar" type="Control" parent="HUD/UIRoot" unique_id=1880000003]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-script = ExtResource("inventory_bar_script")
 
 [node name="Prompt" type="Label" parent="HUD/UIRoot" unique_id=1349683114]
 custom_minimum_size = Vector2(220, 0)
