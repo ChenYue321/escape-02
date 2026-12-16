@@ -23,9 +23,9 @@ const GLOW_COLOR := Color(0.514, 0.851, 0.584, 0.12)
 const SCANLINE_PITCH := 3.0
 const SCANLINE_HEIGHT := 1.0
 const SCANLINE_COLOR := Color(0.0, 0.02, 0.01, 0.22)
-## 编号：等宽字（Share Tech Mono，菜单 / 暂停菜单同款），深绿描边保证暗处也读得清。
-const NUMBER_FONT := "res://fonts/ShareTechMono-Regular.ttf"
-const NUMBER_SIZE := 18.0
+## 编号：与电脑屏幕（FACILITY CONTROL）同款 VT323，深绿描边保证暗处也读得清。
+const NUMBER_FONT := "res://fonts/VT323-Regular.ttf"
+const NUMBER_SIZE := 22.0
 ## 编号基线放在槽位左上角内侧（SLOT_SIZE=64 时的像素）。
 const NUMBER_INSET := Vector2(6.0, 18.0)
 const NUMBER_COLOR := Color(0.514, 0.851, 0.584, 0.96)
