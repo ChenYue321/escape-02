@@ -35,7 +35,7 @@ signal absorbed(data_id: String)
 ## 这份数据被电脑记住时的标记（观察室程序查的就是 "observation_room"）。
 @export var data_id: String = "observation_room"
 ## 从开始吸收到完全解离的秒数（不含端口侧的 absorb_delay 停顿）。
-@export var absorb_duration: float = 1.05
+@export var absorb_duration: float = 2.1
 
 enum State { DESK, PICKUP, HELD, INSERT, INSERTED, ABSORBING, ABSORBED }
 
@@ -50,7 +50,7 @@ const ABSORB_SPAN := 0.075
 const ABSORB_GLOW := 1.8
 ## 光点粒子数量、单颗飞行时间（秒）、粒子方块边长（米）。
 const ABSORB_PARTICLES := 84
-const ABSORB_FLY_TIME := 0.32
+const ABSORB_FLY_TIME := 0.64
 const ABSORB_PIXEL_SIZE := 0.0022
 ## 插口处的微光（OmniLight3D）峰值能量：刻意压得很低，避免刺眼。
 const ABSORB_LIGHT_PEAK := 0.3
