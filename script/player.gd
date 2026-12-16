@@ -464,7 +464,8 @@ func _update_focus() -> void:
 		target = hit["collider"] as Node
 		point = hit["position"] as Vector3
 		_focus_grace_left = focus_grace
-	elif _focus != null and is_instance_valid(_focus) and _focus_grace_left > 0.0:
+	elif _focus != null and is_instance_valid(_focus) and _focus_grace_left > 0.0 \
+			and _is_interactable(_focus):
 		# 宽限期：目标离开中心一点点时先不放手，但转得太多就立刻丢
 		var to_target := _focus_point - _camera.global_position
 		var keep_cone := deg_to_rad(maxf(aim_assist_degrees * 1.5, 1.0))
@@ -536,6 +537,8 @@ func _aim_at_interactable() -> Dictionary:
 				continue
 			if not collider.has_method("interact"):
 				continue
+			if not _is_interactable(collider):
+				continue
 			# 坐着时对着自己的凳子按 E 没有意义，直接不当目标
 			if _seat != null and collider == _seat:
 				continue
@@ -557,9 +560,20 @@ func _aim_at_interactable() -> Dictionary:
 	return best
 
 
+## 交互物可以额外实现 can_interact() 声明「此刻还算不算可交互」。
+## 返回 false 的目标不会被瞄准 / 被宽限期保留，也不会显示提示或响应 E；
+## 没有实现 can_interact() 的交互物沿用旧行为。
+func _is_interactable(target: Node) -> bool:
+	if target == null or not is_instance_valid(target):
+		return false
+	if target.has_method("can_interact"):
+		return bool(target.call("can_interact"))
+	return true
+
+
 ## 把焦点翻译成提示文字。可交互物可以实现 interact_prompt() 返回动词。
 func _prompt_for(target: Node) -> String:
-	if target == null:
+	if target == null or not _is_interactable(target):
 		return ""
 	var key := _interact_key_label()
 	if target.has_method("interact_prompt"):
@@ -604,10 +618,13 @@ func get_focus_screen_point() -> Vector2:
 
 
 func _try_interact() -> void:
-	if _focus == null or _is_frozen():
+	if _focus == null or _is_frozen() or not _is_interactable(_focus):
 		return
 	# call() 是动态调用：编辑期 _focus 只是 Node，编译期不知道它有 interact()
 	_focus.call("interact", self)
+	# 例如 USB 口：插入后立刻不再可交互，当场清掉焦点，避免这一帧还留着 [E]。
+	if _focus != null and not _is_interactable(_focus):
+		_clear_focus()
 
 
 ## 这一次掉下去该播第几条：第一次 0、第二次 1……条数用完就没有旁白了

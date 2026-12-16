@@ -1,7 +1,9 @@
 extends StaticBody3D
 
-## 主机右侧 USB 口的交互体：只有手里正拿着 U 盘（usb_drive.can_insert()）时才打开碰撞层 2，
-## 这样平时看这个口什么提示都没有，拿着 U 盘对着它才会出现 [E] Insert the USB drive。
+## 主机右侧 USB 口的交互体：只有手里正拿着 U 盘（usb_drive.can_insert()）时才打开碰撞层 2、
+## 才通过 can_interact() 被玩家当作交互目标；唯一的交互是插入 U 盘，没有别的功能。
+## 插入开始 / 插着 / 吸收后被拿开时 can_interact() 立刻变 false，玩家当场丢掉焦点，
+## 不会在宽限期里留下一个空的 [E] 提示。
 ## 插入动作本身由 usb_drive.gd 负责（从镜头右下飞向 inserted_world_transform（世界坐标））。
 ##
 ## 「一次性数据钥匙」流程（端口侧，配置好即可复用）：
@@ -47,6 +49,11 @@ func _physics_process(_delta: float) -> void:
 func _can_insert() -> bool:
 	return _drive != null and is_instance_valid(_drive) and _drive.has_method("can_insert") \
 		and bool(_drive.call("can_insert"))
+
+
+## 玩家焦点判定用：只有拿着 U 盘时这个接口才算可交互；其余状态一律不是目标。
+func can_interact() -> bool:
+	return _can_insert()
 
 
 func interact(_user: Node3D) -> void:
