@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://script/screen_void.gd" id="1_void"]
 [ext_resource type="Shader" path="res://shaders/snow_2d.gdshader" id="2_snow"]
@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://script/folder_card.gd" id="7_card"]
 [ext_resource type="Script" path="res://script/access_status.gd" id="8_access"]
 [ext_resource type="Script" path="res://script/status_dot.gd" id="9_dot"]
+[ext_resource type="Script" path="res://script/bordered_hover_button.gd" id="10_expand"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_snow"]
 shader = ExtResource("2_snow")
@@ -260,6 +261,18 @@ theme_override_colors/font_color = Color(0.271, 0.659, 0.353, 1)
 theme_override_font_sizes/font_size = 32
 text = "EXECUTABLES"
 vertical_alignment = 1
+
+[node name="ExpandButton" type="Button" parent="FacilityUI/Content"]
+layout_mode = 0
+offset_left = 256.0
+offset_top = 441.0
+offset_right = 386.0
+offset_bottom = 475.0
+focus_mode = 0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 22
+text = "EXPAND"
+script = ExtResource("10_expand")
 
 [node name="ObjectCount" type="Label" parent="FacilityUI/Content"]
 layout_mode = 0
@@ -535,6 +548,36 @@ offset_left = 80.0
 offset_top = 722.0
 offset_right = 1072.0
 offset_bottom = 724.0
+mouse_filter = 2
+color = Color(0.271, 0.659, 0.353, 0.22)
+
+[node name="ExeDetailContent" type="Control" parent="FacilityUI"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="SectionLabel" type="Label" parent="FacilityUI/ExeDetailContent"]
+layout_mode = 0
+offset_left = 70.0
+offset_top = 168.0
+offset_right = 900.0
+offset_bottom = 204.0
+theme_override_colors/font_color = Color(0.271, 0.659, 0.353, 1)
+theme_override_font_sizes/font_size = 32
+text = "SCANNER SYNC"
+vertical_alignment = 1
+
+[node name="SectionLine" type="ColorRect" parent="FacilityUI/ExeDetailContent"]
+layout_mode = 0
+offset_left = 70.0
+offset_top = 214.0
+offset_right = 1082.0
+offset_bottom = 216.0
 mouse_filter = 2
 color = Color(0.271, 0.659, 0.353, 0.22)
 

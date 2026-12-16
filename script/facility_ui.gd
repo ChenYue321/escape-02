@@ -18,12 +18,18 @@ const HOVER_BUTTON_GROUP := "bordered_hover_buttons"
 const INITIAL_ROOM_EXE := "initial_room.exe"
 ## 楼梯间在走廊尽头，和 storage / observation 一样是一条独立 exe 行
 const STAIRWELL_EXE := "stairwell.exe"
-## STATUS 下拉展开时，下方 exe 行需要让出的高度
-const STATUS_MENU_EXTRA := 52.0
-## 主页面每一行 exe 占的高度；下拉展开后整块（行 + 下拉）也按这个基准排
 ## 主列表每行占的高度：476~764 之间要塞下 5 个 exe（initial/corridor/storage/observation/
 ## stairwell），再高就会把最后一行切一半，再低行与行之间就贴住了。
 const MAIN_ROW_PITCH := 58.0
+## 主页面默认布局：三张卡片下方放 EXECUTABLES
+const MAIN_TITLE_TOP_NORMAL := 440.0
+const MAIN_LIST_TOP_NORMAL := 476.0
+const MAIN_LIST_BOTTOM := 766.0
+## 展开后收起三张卡片：标题贴到 HeaderLine 下方，列表区向上扩，一屏能看到约 10 行
+const MAIN_TITLE_TOP_EXPANDED := 170.0
+const MAIN_LIST_TOP_EXPANDED := 214.0
+## exe 状态详情子页里，复用同一个 ExeStatusMenu，摆在这个位置（行内标签/按钮从控件顶部开始）
+const DETAIL_MENU_POS := Vector2(70.0, 238.0)
 
 ## 打开/返回时，卡片内容和标题副标题用完全相同的时长，保证同时结束
 const FOLDER_OPEN_FADE := 0.5
@@ -58,6 +64,8 @@ const OBSERVATION_DATA_ID := "observation_room"
 	$Content/RecordsCard,
 	$Content/ProcessesCard,
 ]
+@onready var _executables_label: Label = $Content/Executables
+@onready var _expand_button: Button = $Content/ExpandButton
 @onready var _object_count_label: Label = $Content/ObjectCount
 @onready var _main_hover: ColorRect = $Content/MainFileHover
 @onready var _main_file_name: Label = $Content/MainFileName
@@ -96,9 +104,16 @@ const OBSERVATION_DATA_ID := "observation_room"
 @onready var _sub_sub_divider_third: ColorRect = $FolderContent/SubSubDividerThird
 @onready var _executables_scroll: ScrollContainer = $Content/ExecutablesScroll
 @onready var _executables_list: Control = $Content/ExecutablesScroll/ExecutablesList
+@onready var _exe_detail_content: Control = $ExeDetailContent
 
 var _last_second: int = -1
 var _opened: bool = false
+## 主页面 EXECUTABLES 是否处于展开状态（只属于本次通电，不存档）
+var _main_expanded: bool = false
+## 当前打开的 exe 状态详情子页；空串表示不在详情页
+var _detail_exe: String = ""
+var _detail_closing: bool = false
+var _detail_tween: Tween
 var _file_hovered: bool = false
 var _initial_file_hovered: bool = false
 var _main_hovered: bool = false
@@ -262,6 +277,23 @@ func set_pointer(uv) -> void:
 		return
 
 	var pos := Vector2(float(uv.x), float(uv.y)) * size
+	if _detail_exe != "":
+		_clear_hover()
+		_set_file_hover(false)
+		_set_initial_file_hover(false)
+		_set_storage_file_hover(false)
+		_set_observation_file_hover(false)
+		_set_stairwell_file_hover(false)
+		_set_main_hover(false)
+		_set_initial_main_hover(false)
+		_set_storage_main_hover(false)
+		_set_observation_main_hover(false)
+		_set_stairwell_main_hover(false)
+		if _detail_closing:
+			_clear_bordered_button_hover()
+		else:
+			_update_bordered_button_hover(pos, _exe_detail_content)
+		return
 	if _opened:
 		_clear_bordered_button_hover()
 		_clear_hover()
@@ -311,7 +343,7 @@ func set_pointer(uv) -> void:
 	_set_observation_main_hover(over_observation_main)
 	_set_stairwell_main_hover(over_stairwell_main)
 	for card in _cards:
-		card.call("set_hovered", not over_initial_main and not over_main \
+		card.call("set_hovered", not _main_expanded and not over_initial_main and not over_main \
 			and not over_storage_main and not over_observation_main \
 			and not over_stairwell_main \
 			and card.get_global_rect().has_point(pos))
@@ -328,12 +360,13 @@ func _clear_bordered_button_hover() -> void:
 		button.call("set_hovered", false)
 
 
-func _update_bordered_button_hover(pos: Vector2) -> void:
+func _update_bordered_button_hover(pos: Vector2, scope: Node = self) -> void:
 	for node in get_tree().get_nodes_in_group(HOVER_BUTTON_GROUP):
 		var button := node as Control
 		if button == null or not is_ancestor_of(button):
 			continue
-		var hovered: bool = button.is_visible_in_tree() and button.get_global_rect().has_point(pos)
+		var hovered: bool = scope.is_ancestor_of(button) and button.is_visible_in_tree() \
+			and button.get_global_rect().has_point(pos)
 		button.call("set_hovered", hovered)
 
 
@@ -342,6 +375,16 @@ func _update_bordered_button_hover(pos: Vector2) -> void:
 ## 主页面里单击 DISABLE/ENABLE 小框执行切换。
 func handle_click(uv: Vector2, double_click: bool) -> void:
 	var pos := uv * size
+	if _detail_exe != "":
+		if _detail_closing:
+			return
+		if _back.visible and _is_back_hit(pos):
+			_close_exe_detail()
+			return
+		var menu: Control = _exe_status_menus.get(_detail_exe)
+		if menu != null:
+			menu.call("handle_click", pos)
+		return
 	if _opened:
 		if _back.visible and _is_back_hit(pos):
 			_close_folder()
@@ -369,13 +412,15 @@ func handle_click(uv: Vector2, double_click: bool) -> void:
 			_executables_scroll.scroll_vertical = int(ratio * max_scroll)
 			return
 
-	if _storage_status_menu != null and _storage_status_menu.call("handle_click", pos):
-		_refresh_main_rows()
-		_reveal_menu(_storage_status_menu)
+	if _expand_button.get_global_rect().has_point(pos):
+		_toggle_executables_expanded()
 		return
-	if _observation_status_menu != null and _observation_status_menu.call("handle_click", pos):
-		_refresh_main_rows()
-		_reveal_menu(_observation_status_menu)
+
+	if _storage_status_menu != null and _storage_status_menu.visible \
+			and bool(_storage_status_menu.call("handle_click", pos)):
+		return
+	if _observation_status_menu != null and _observation_status_menu.visible \
+			and bool(_observation_status_menu.call("handle_click", pos)):
 		return
 
 	var list_rect := _executables_scroll.get_global_rect()
@@ -399,7 +444,7 @@ func handle_click(uv: Vector2, double_click: bool) -> void:
 	if not double_click:
 		return
 	for card in _cards:
-		if card.get_global_rect().has_point(pos):
+		if card.visible and card.get_global_rect().has_point(pos):
 			_open_folder(String(card.call("get_folder_name")))
 			return
 
@@ -411,6 +456,10 @@ func handle_double_click(uv: Vector2) -> void:
 
 func is_opened() -> bool:
 	return _opened
+
+
+func is_exe_detail_open() -> bool:
+	return _detail_exe != ""
 
 
 ## 左上返回键的点击判定比 "<" 本身大很多，但仍然避开下面的文件行
@@ -585,7 +634,7 @@ func _setup_exe_status_menus() -> void:
 		])
 	if _observation_status_menu != null:
 		_observation_status_menu.visible = false
-	# stairwell.exe 和 corridor_1.exe 一样：没有左侧三角、没有下拉、没有 SYNC
+	# stairwell.exe 和 corridor_1.exe 一样：没有左侧三角、没有详情菜单、没有 SYNC
 
 
 func _create_exe_status_menu(exe_name: String, pos: Vector2, menu_size: Vector2) -> Control:
@@ -599,8 +648,145 @@ func _create_exe_status_menu(exe_name: String, pos: Vector2, menu_size: Vector2)
 		_content.add_child(menu)
 	menu.call("configure", exe_name)
 	menu.connect("sync_requested", _on_exe_sync_requested)
+	menu.connect("detail_requested", _open_exe_detail)
 	_exe_status_menus[exe_name] = menu
 	return menu
+
+
+## 展开/收起主页面 EXECUTABLES：展开时收起三张卡片，让列表向上吃掉空出来的空间。
+## 只是本次通电期间的界面状态，不写存档；_reset_page 会恢复成默认折叠。
+func _set_main_expanded(expanded: bool) -> void:
+	_main_expanded = expanded
+	for card in _cards:
+		card.visible = not expanded
+		if expanded:
+			card.call("set_hovered", false)
+	var title_top := MAIN_TITLE_TOP_EXPANDED if expanded else MAIN_TITLE_TOP_NORMAL
+	var list_top := MAIN_LIST_TOP_EXPANDED if expanded else MAIN_LIST_TOP_NORMAL
+	_executables_label.position.y = title_top
+	_object_count_label.position.y = title_top
+	_expand_button.position.y = title_top + 1.0
+	_expand_button.text = "COLLAPSE" if expanded else "EXPAND"
+	_executables_scroll.offset_top = list_top
+	_executables_scroll.offset_bottom = MAIN_LIST_BOTTOM
+	if expanded:
+		_executables_scroll.scroll_vertical = 0
+
+
+func _toggle_executables_expanded() -> void:
+	if _detail_exe != "":
+		return
+	_clear_bordered_button_hover()
+	_set_main_expanded(not _main_expanded)
+	_refresh_main_rows()
+
+
+## 点击某一行左侧的三角：把那一行自己的 ExeStatusMenu 搬进详情子页，
+## 主列表的 DISABLE/ENABLE 与滚动位置原样留在背后，返回时直接还原。
+func _open_exe_detail(exe_name: String) -> void:
+	if _opened or _detail_exe != "" or _folder_content.visible or _records_content.visible:
+		return
+	var menu: Control = _exe_status_menus.get(exe_name)
+	if menu == null or not menu.visible:
+		return
+	_detail_exe = exe_name
+	_detail_closing = false
+	_clear_bordered_button_hover()
+	_clear_hover()
+	_set_file_hover(false)
+	_set_initial_file_hover(false)
+	_set_storage_file_hover(false)
+	_set_observation_file_hover(false)
+	_set_stairwell_file_hover(false)
+	_set_main_hover(false)
+	_set_initial_main_hover(false)
+	_set_storage_main_hover(false)
+	_set_observation_main_hover(false)
+	_set_stairwell_main_hover(false)
+	if _detail_tween != null and _detail_tween.is_valid():
+		_detail_tween.kill()
+	menu.call("set_detail_mode", true)
+	menu.reparent(_exe_detail_content, false)
+	menu.position = DETAIL_MENU_POS
+	menu.visible = true
+	_subtitle.text = exe_name
+	_subtitle.visible = true
+	_subtitle.modulate.a = 0.0
+	_back.visible = true
+	_back.modulate.a = 0.0
+	_exe_detail_content.visible = true
+	_exe_detail_content.modulate.a = 0.0
+	var t := create_tween()
+	_detail_tween = t
+	t.tween_property(_content, "modulate:a", 0.0, FOLDER_OPEN_FADE) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	t.parallel().tween_property(_subtitle, "modulate:a", 1.0, FOLDER_OPEN_FADE) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	t.parallel().tween_property(_back, "modulate:a", 1.0, FOLDER_OPEN_FADE) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	t.parallel().tween_property(_exe_detail_content, "modulate:a", 1.0, FOLDER_OPEN_FADE) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+func _close_exe_detail() -> void:
+	if _detail_exe == "" or _detail_closing:
+		return
+	_detail_closing = true
+	_clear_bordered_button_hover()
+	if _detail_tween != null and _detail_tween.is_valid():
+		_detail_tween.kill()
+	var exe_name := _detail_exe
+	var t := create_tween()
+	_detail_tween = t
+	t.tween_property(_content, "modulate:a", 1.0, FOLDER_CLOSE_FADE) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	t.parallel().tween_property(_subtitle, "modulate:a", 0.0, FOLDER_CLOSE_FADE) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	t.parallel().tween_property(_back, "modulate:a", 0.0, FOLDER_CLOSE_FADE) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	t.parallel().tween_property(_exe_detail_content, "modulate:a", 0.0, FOLDER_CLOSE_FADE) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	t.finished.connect(_finish_close_exe_detail.bind(exe_name))
+
+
+func _finish_close_exe_detail(exe_name: String) -> void:
+	if _detail_exe != exe_name:
+		return
+	_detail_closing = false
+	_exe_detail_content.visible = false
+	_exe_detail_content.modulate.a = 0.0
+	_subtitle.visible = false
+	_subtitle.text = ""
+	_subtitle.modulate.a = 0.0
+	_back.visible = false
+	_back.modulate.a = 0.0
+	_detail_exe = ""
+	_return_status_menu_to_list(exe_name)
+	_refresh_main_rows()
+
+
+## 把详情页占用的菜单还回主列表：先退出详情模式（隐藏内部菜单、恢复画三角），
+## 再重新挂回 ExecutablesList；位置由随后的 _refresh_main_rows 重新计算。
+func _return_status_menu_to_list(exe_name: String) -> void:
+	var menu: Control = _exe_status_menus.get(exe_name)
+	if menu == null:
+		return
+	menu.call("set_detail_mode", false)
+	if menu.get_parent() != _executables_list:
+		menu.reparent(_executables_list, false)
+
+
+func _reset_exe_detail() -> void:
+	if _detail_tween != null and _detail_tween.is_valid():
+		_detail_tween.kill()
+	_detail_tween = null
+	_detail_closing = false
+	if _detail_exe != "":
+		_return_status_menu_to_list(_detail_exe)
+		_detail_exe = ""
+	if _exe_detail_content != null:
+		_exe_detail_content.visible = false
+		_exe_detail_content.modulate.a = 0.0
 
 
 ## 点击 SYNC WITH SCANNER：
@@ -726,6 +912,8 @@ func _open_folder(folder_name: String) -> void:
 
 
 func _reset_page() -> void:
+	_reset_exe_detail()
+	_set_main_expanded(false)
 	_opened = false
 	_clear_hover()
 	_set_file_hover(false)
@@ -865,8 +1053,6 @@ func _set_storage_main_row_visible(visible_now: bool) -> void:
 	if _storage_status_menu != null:
 		_storage_status_menu.visible = visible_now
 		_storage_status_menu.call("set_triangle_color", FILE_NORMAL_COLOR)
-		if not visible_now:
-			_storage_status_menu.call("set_expanded", false)
 
 
 ## initial_room.exe 是"伪装按钮"：hover 表现和别的行一样，点了没有任何效果
@@ -943,8 +1129,6 @@ func _set_observation_main_row_visible(visible_now: bool) -> void:
 	if _observation_status_menu != null:
 		_observation_status_menu.visible = visible_now
 		_observation_status_menu.call("set_triangle_color", FILE_NORMAL_COLOR)
-		if not visible_now:
-			_observation_status_menu.call("set_expanded", false)
 
 
 func _set_observation_main_hover(hovered: bool) -> void:
@@ -1056,32 +1240,12 @@ func _refresh_main_rows() -> void:
 
 ## 鼠标滚轮滚主页面 exe 列表
 func scroll_executables(direction: float) -> void:
-	if _executables_scroll == null:
+	if _executables_scroll == null or _detail_exe != "":
 		return
 	_executables_scroll.scroll_vertical += int(direction * 48.0)
 
 
-## 展开下拉后，把整块菜单滚进列表的可视区。
-## Observation 有两行（PART A / PART B），展开后总高度会超过列表窗口，
-## 不滚的话 PART B 会落在可视区外，NO RELEVANT DATA 的闪烁也看不见。
-func _reveal_menu(menu: Control) -> void:
-	if menu == null or _executables_scroll == null:
-		return
-	# ScrollContainer 要到本帧末尾才按新的内容高度重算，并且会把刚设的
-	# scroll_vertical 打回 0；等过这一帧再滚，否则滚了等于没滚。
-	await get_tree().process_frame
-	var top := menu.position.y
-	var bottom := top + MAIN_ROW_PITCH + float(menu.call("dropdown_height"))
-	var view := _executables_scroll.size.y
-	var scroll := float(_executables_scroll.scroll_vertical)
-	if bottom > scroll + view:
-		scroll = bottom - view
-	elif top < scroll:
-		scroll = top
-	_executables_scroll.scroll_vertical = int(round(maxf(scroll, 0.0)))
-
-
-## 按实际显示顺序把三种行贴紧排列；STATUS 展开时把下面的行让出下拉高度。
+## 按实际显示顺序把三种行贴紧排列；三角展开改在详情子页里，主列表不再为菜单让位。
 func _layout_main_rows(wanted: Array[String]) -> void:
 	var offset := 0.0
 	for exe_name in wanted:
@@ -1109,12 +1273,6 @@ func _layout_main_rows(wanted: Array[String]) -> void:
 				_position_main_row(_stairwell_main_hover, _stairwell_main_file_name,
 					_stairwell_main_action_box, _stairwell_main_sub_divider, offset, 10.0)
 		offset += MAIN_ROW_PITCH
-		var menu: Control = null
-		match exe_name:
-			"storage_room.exe": menu = _storage_status_menu
-			"observation_room.exe": menu = _observation_status_menu
-		if menu != null and menu.visible and bool(menu.call("is_expanded")):
-			offset += float(menu.call("dropdown_height"))
 
 	_executables_list.custom_minimum_size = Vector2(1012.0, maxf(offset, 1.0))
 	var max_scroll := maxf(_executables_list.custom_minimum_size.y - _executables_scroll.size.y, 0.0)

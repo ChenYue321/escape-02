@@ -1,7 +1,8 @@
 extends Control
 
-## EXECUTABLES 行左侧的三角 + 下拉菜单。
-## 下拉沿用旧 STATUS 的排版：左边一列绿色标签，右边是按钮；只是按钮换成
+## EXECUTABLES 行左侧的三角 + 详情页里的 SYNC 菜单。
+## 主列表里只画一个三角形；点击三角发出 detail_requested，由 FacilityUI 打开独立的详情子页。
+## 详情页里隐藏三角、直接铺开原来的 STATUS 排版：左边一列绿色标签，右边是按钮；按钮是
 ## SYNC WITH SCANNER（原来的 STABLE / ANOMALOUS / CRITICAL 和 EXIT 已移除）。
 ## `set_sync_rows()` 可以放任意多行；Observation Room 就是 PART A / PART B 两行。
 ##
@@ -9,6 +10,7 @@ extends Control
 ## 已经出过结果的行不能再点，结果会一直留在原地。
 
 signal sync_requested(exe_name: String, target: String)
+signal detail_requested(exe_name: String)
 
 const BorderedHoverButton := preload("res://script/bordered_hover_button.gd")
 const BACKGROUND := Color(0.0275, 0.0627, 0.0353, 1.0)
@@ -38,7 +40,7 @@ const DOT_MAX := 6
 
 var exe_name: String = ""
 
-var _expanded: bool = false
+var _detail_mode: bool = false
 var _triangle_color: Color = TEXT_COLOR
 var _dropdown: Control
 var _sync_buttons: Array[Button] = []
@@ -62,7 +64,7 @@ func configure(name: String) -> void:
 	exe_name = name
 
 
-## 设置下拉里的行（每行左边绿色标签 + 右边 SYNC 按钮）
+## 设置详情菜单里的行（每行左边绿色标签 + 右边 SYNC 按钮）
 func set_sync_rows(rows: Array) -> void:
 	if rows.is_empty():
 		return
@@ -71,7 +73,7 @@ func set_sync_rows(rows: Array) -> void:
 		_rebuild()
 
 
-## 下拉展开时占用的高度，FacilityUI 用它给下面的行让位
+## 展开所有行时占用的高度
 func dropdown_height() -> float:
 	return maxf(float(_rows.size()) * ROW_PITCH - 4.0, 0.0)
 
@@ -84,13 +86,16 @@ func is_busy() -> bool:
 	return false
 
 
-func set_expanded(expanded: bool) -> void:
-	_expanded = expanded
+## 详情页模式：隐藏三角，把菜单铺在详情页里（由 FacilityUI 重新挂到详情容器下）。
+func set_detail_mode(enabled: bool) -> void:
+	_detail_mode = enabled
+	if _dropdown != null:
+		_dropdown.position = Vector2(0.0, 0.0 if _detail_mode else DROPDOWN_Y)
 	_refresh()
 
 
-func is_expanded() -> bool:
-	return _expanded
+func is_detail_mode() -> bool:
+	return _detail_mode
 
 
 func set_triangle_color(color: Color) -> void:
@@ -101,12 +106,11 @@ func set_triangle_color(color: Color) -> void:
 func handle_click(pos: Vector2) -> bool:
 	if not visible:
 		return false
-	var triangle := Rect2(global_position + TRIANGLE_RECT.position, TRIANGLE_RECT.size)
-	if triangle.has_point(pos):
-		_expanded = not _expanded
-		_refresh()
-		return true
-	if not _expanded:
+	if not _detail_mode:
+		var triangle := Rect2(global_position + TRIANGLE_RECT.position, TRIANGLE_RECT.size)
+		if triangle.has_point(pos):
+			detail_requested.emit(exe_name)
+			return true
 		return false
 	for i in range(_sync_buttons.size()):
 		# 正在播动画、或已经出过结果的行不再响应
@@ -182,25 +186,19 @@ func _rebuild() -> void:
 func _refresh() -> void:
 	if _dropdown == null:
 		return
-	_dropdown.visible = _expanded
+	_dropdown.visible = _detail_mode
 	queue_redraw()
 
 
 func _draw() -> void:
+	if _detail_mode:
+		return
 	var center := TRIANGLE_RECT.get_center()
-	var points: PackedVector2Array
-	if _expanded:
-		points = PackedVector2Array([
-			center + Vector2(-8.0, -5.0),
-			center + Vector2(8.0, -5.0),
-			center + Vector2(0.0, 7.0),
-		])
-	else:
-		points = PackedVector2Array([
-			center + Vector2(-5.0, -8.0),
-			center + Vector2(-5.0, 8.0),
-			center + Vector2(7.0, 0.0),
-		])
+	var points := PackedVector2Array([
+		center + Vector2(-5.0, -8.0),
+		center + Vector2(-5.0, 8.0),
+		center + Vector2(7.0, 0.0),
+	])
 	draw_colored_polygon(points, _triangle_color)
 
 
