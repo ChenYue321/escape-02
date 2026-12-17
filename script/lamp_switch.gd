@@ -19,7 +19,8 @@ extends StaticBody3D
 @export_group("音效")
 @export var sound_on: AudioStream
 @export var sound_off: AudioStream
-@export var sound_volume_db: float = -11.0
+## 音量（dB）：按瞬态交互类定标，典型 1.5 m 处峰值约 -11.5 ~ -12.3 dBFS
+@export var sound_volume_db: float = -14.0
 
 ## 墙上的开关带一个 Button 子节点：开灯时按键往里缩这么多米。
 ## 不做补间，按 E 的瞬间和音效一起切换。

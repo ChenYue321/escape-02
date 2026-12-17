@@ -7,11 +7,18 @@ const SCANNER_SCENE := "res://Scenes/props/scanner.tscn"
 ## 在 STATUS = CRITICAL 的房间待满这么久，扫描仪进入红色加速状态（任何危险房间都通用）
 const CRITICAL_DELAY := 5.0
 const VIEW_SIZE := 512
+## 雷达扫掠整圈时的轻「嘀嗒」：取自 CC0 雷达音效的开头脉冲，截短到 68 ms 后放慢到
+## 0.60× 降调（≈794 Hz、113 ms），见 audio/sfx/scanner_tick.wav。
+## 最初对齐旧合成音时设成 -19 dB，试听后发现太轻；
+## 现按「稀疏提示类」目标（常速峰值约 -15 ~ -13 dBFS）定为 -11 dB，峰值由 Master limiter 兜底。
+const TICK_STREAM := preload("res://audio/sfx/scanner_tick.wav")
+const TICK_VOLUME_DB := -11.0
 
 var _player: Node
 var _viewport: SubViewport
 var _scanner: Node3D
 var _texture_rect: TextureRect
+var _tick_player: AudioStreamPlayer
 var _base_position: Vector3
 var _base_rotation: Vector3
 var _time: float = 0.0
@@ -34,6 +41,7 @@ func _ready() -> void:
 	add_to_group("held_scanner")
 	_player = get_parent().get_node_or_null("Character")
 	_build_view()
+	_setup_tick_sound()
 
 
 func _build_view() -> void:
@@ -94,6 +102,27 @@ func _build_view() -> void:
 	_texture_rect.rotation = deg_to_rad(-4.0)
 	_texture_rect.visible = false
 	add_child(_texture_rect)
+
+
+## 手持扫描仪的雷达每完整转一圈响一次「嘀嗒」；播放节点挂在主场景 CanvasLayer 上走 SFX 总线。
+## 桌面/世界里的其他扫描仪实例没有人连接到这个信号，不会出声。
+func _setup_tick_sound() -> void:
+	_tick_player = AudioStreamPlayer.new()
+	_tick_player.name = "ScannerTick"
+	_tick_player.bus = &"SFX"
+	_tick_player.volume_db = TICK_VOLUME_DB
+	_tick_player.max_polyphony = 3
+	_tick_player.stream = TICK_STREAM
+	add_child(_tick_player)
+	if _scanner != null and _scanner.has_signal("sweep_revolved"):
+		_scanner.connect("sweep_revolved", _on_sweep_revolved)
+
+
+## 只有扫描仪此刻真的显示在画面上（拿在手上、且没被电脑界面/退出动画挡住）才响。
+func _on_sweep_revolved() -> void:
+	if _tick_player == null or not visible or _texture_rect == null or not _texture_rect.visible:
+		return
+	_tick_player.play()
 
 
 ## 拾取扫描仪时调用（只记「已拾取」；是否显示由物品栏当前手持格决定）。
@@ -240,17 +269,21 @@ func _process(delta: float) -> void:
 
 
 ## 天线灯泡提示：玩家所在房间里有「可以和电脑交互的可拾取物」（group "computer_pickup"，
-## 例如还没拾起的 U 盘）时，把离得最近那个的距离交给扫描仪（越近闪得越勤）。
+## 例如还没拾起的 U 盘）时，把离得最近那个的距离和相对方向交给扫描仪（越近闪得越勤）。
 ## 物品必须还在同一房间（用当前房间的 contains_point 判定），已在手里的不算。
 func _update_pickup_hint() -> void:
 	if _scanner == null or not _scanner.has_method("set_pickup_hint"):
 		return
 	var room := _last_room
 	if room == null or not is_instance_valid(room):
-		_scanner.call("set_pickup_hint", false, 0.0)
+		_scanner.call("set_pickup_hint", false, 0.0, Vector2.ZERO)
 		return
 	var eye := _eye_position()
+	var axes := _view_horizontal_axes()
+	var right: Vector3 = axes[0]
+	var forward: Vector3 = axes[1]
 	var best := INF
+	var best_direction := Vector2.ZERO
 	for node in get_tree().get_nodes_in_group("computer_pickup"):
 		if not (node is Node3D) or not is_instance_valid(node) or not node.is_inside_tree():
 			continue
@@ -262,10 +295,41 @@ func _update_pickup_hint() -> void:
 		var d := eye.distance_to(item.global_position)
 		if d < best:
 			best = d
+			var to_item := item.global_position - eye
+			to_item.y = 0.0
+			if to_item.length_squared() > 0.000001:
+				to_item = to_item.normalized()
+				best_direction = Vector2(to_item.dot(right), to_item.dot(forward))
+			else:
+				best_direction = Vector2.ZERO
 	if best == INF:
-		_scanner.call("set_pickup_hint", false, 0.0)
+		_scanner.call("set_pickup_hint", false, 0.0, Vector2.ZERO)
 	else:
-		_scanner.call("set_pickup_hint", true, best)
+		_scanner.call("set_pickup_hint", true, best, best_direction)
+
+
+## 玩家视角的水平右方向与水平前方向：取主相机（俯仰不影响方向），相机不可用时退回玩家朝向。
+## 返回 [right, forward]，都是水平单位向量。
+func _view_horizontal_axes() -> Array:
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if cam != null:
+		var cam_basis := cam.global_transform.basis
+		var cam_right := cam_basis.x
+		var cam_forward := -cam_basis.z
+		cam_right.y = 0.0
+		cam_forward.y = 0.0
+		if cam_right.length_squared() > 0.000001 and cam_forward.length_squared() > 0.000001:
+			return [cam_right.normalized(), cam_forward.normalized()]
+	var player := _player as Node3D
+	if player != null and is_instance_valid(player):
+		var player_basis := player.global_transform.basis
+		var player_right := player_basis.x
+		var player_forward := -player_basis.z
+		player_right.y = 0.0
+		player_forward.y = 0.0
+		if player_right.length_squared() > 0.000001 and player_forward.length_squared() > 0.000001:
+			return [player_right.normalized(), player_forward.normalized()]
+	return [Vector3.RIGHT, Vector3.FORWARD]
 
 
 ## 镜头位置（距离按镜头到物品算）；拿不到镜头时退回到玩家头部附近。

@@ -2,9 +2,14 @@ extends Node3D
 
 ## 扫描仪小屏 + 半球雷达。
 ## 手持时由 held_scanner 实时把玩家所在房间推过来，三个属性直接写屏：
-## LOCATION / STATUS / NO. OF ANOMALIES。
+## LOCATION / STATUS / NO. OF ANOMALIES；第四组 PICKUP 实时提示同一房间里最近可拾取物的
+## 相对方向和距离（没有目标时显示占位横线）。屏幕为容纳第四行已加高，字体大小保持不变。
 ## 每行文字放不下时按词换行；异常数量是自定义长文字（如 NOT APPLICABLE）放不下时退化成 N/A。
 ## 字体已经放大到屏幕能容纳的极限：行距比字体自身行高略紧，但字形不会互相压住。
+
+## 雷达扫掠线完整转过一圈（2π）时发出，供手持层播放「嘀嗒」声。
+## 直接跟随 _process 里按速度倍率积分出的角度，因此扫描/CRITICAL 加速时节奏自动变快。
+signal sweep_revolved
 
 const BASE_SWEEP_SPEED := 0.85
 ## 换房间时的“扫描”动画：1 秒内扫描线先加速到 10 倍再回到原速，结果在结束时才显示
@@ -23,17 +28,22 @@ const RED_MID := Color(1.0, 0.30, 0.22)
 const RED_DIM := Color(0.92, 0.52, 0.40)
 ## 正常状态的文字绿
 const LABEL_NORMAL := Color(0.514, 0.851, 0.584)
-## 文字可用区域（屏幕局部坐标，屏幕本体是 x ∈ [-0.029, 0.029]、z ∈ [0.011, 0.041]）
+## 文字可用区域（屏幕局部坐标，屏幕本体是 x ∈ [-0.029, 0.029]、z ∈ [0.00775, 0.04525]）
 const SCREEN_LEFT_X := -0.0285
 const SCREEN_RIGHT_X := 0.0285
-const SCREEN_TOP_Z := 0.0115
-const SCREEN_BOTTOM_Z := 0.0405
+const SCREEN_TOP_Z := 0.00825
+const SCREEN_BOTTOM_Z := 0.04475
 ## 行距（米）
 const LINE_PITCH := 0.00645
-## 三组信息之间额外留的间距
+## 四组信息之间额外留的间距
 const LINE_GROUP_GAP := 0.0010
 ## 最多支持的行数
 const MAX_LINES := 6
+## 可拾取物雷达亮点：离玩家越远越靠外圈；6 m 及以上固定在最外圈。
+## 亮点在雷达上的半径范围（中心 0～外缘 1）：收在外缘以内，四个方向都不会被边框/护栏挡住。
+const PICKUP_RADAR_MIN_RADIUS := 0.32
+const PICKUP_RADAR_MAX_RADIUS := 0.58
+const PICKUP_RADAR_FULL_DISTANCE := 6.0
 ## 天线顶端小灯泡：玩家所在房间里有可以和电脑交互的可拾取物（如 U 盘）时，按离物品的距离
 ## 闪烁暖白光。距离 ≤ BULB_NEAR_DISTANCE 时闪得最快、≥ BULB_FAR_DISTANCE 时最慢，
 ## 中间按闪烁频率（1/周期）线性过渡。
@@ -58,7 +68,7 @@ const BULB_LIGHT_PEAK := 0.6
 
 ## 一行一个 Label3D，位置由脚本统一排（需要比字体行高更紧的行距）
 var _line_labels: Array[Label3D] = []
-## 每一行属于哪一组（0 位置 / 1 状态 / 2 异常数量），用来分配不同亮度的红
+## 每一行属于哪一组（0 位置 / 1 状态 / 2 异常数量 / 3 可拾取物），用来分配不同亮度的红
 var _row_of_line := PackedInt32Array()
 ## 正在“扫描加载”：-1 表示空闲，否则是已进行的秒数
 var _scan_time := -1.0
@@ -83,6 +93,12 @@ var _bulb_hint_active := false
 var _bulb_hint_distance := 0.0
 var _bulb_phase := 0.0
 var _bulb_level := 0.0
+## 可拾取物相对玩家的水平方向（x = 右，y = 前），由 held_scanner 每帧传入
+var _bulb_hint_direction := Vector2.ZERO
+## PICKUP 组在 _line_labels 中的起始下标；-1 表示当前不在列表里（扫描清屏 / 未排行）
+var _pickup_line_index := -1
+## 当前已经写进标签（或待逐字显示）的 PICKUP 文案，避免每帧重复写入
+var _pickup_text_cache := ""
 
 
 func _ready() -> void:
@@ -100,6 +116,7 @@ func _ready() -> void:
 			_bulb_halo_mat = _bulb_halo_mat.duplicate() as StandardMaterial3D
 			_bulb_halo.set_surface_override_material(0, _bulb_halo_mat)
 	_apply_bulb(0.0)
+	_update_pickup_radar()
 	_make_cursor()
 	_line_labels = [_location_label, _status_label, _anomalies_label]
 	while _line_labels.size() < MAX_LINES:
@@ -107,7 +124,11 @@ func _ready() -> void:
 		extra.name = "Line%d" % (_line_labels.size() + 1)
 		add_child(extra)
 		_line_labels.append(extra)
-	_show_rows(_wrap("LOCATION: —"), _wrap("STATUS: —"), _wrap("NO. OF ANOMALIES: —"))
+	_show_rows(
+		_wrap("LOCATION: —"),
+		_wrap("STATUS: —"),
+		_wrap("NO. OF ANOMALIES: —"),
+		_wrap(_pickup_line_text()))
 
 
 func _process(delta: float) -> void:
@@ -141,18 +162,85 @@ func _process(delta: float) -> void:
 		_update_typed(type_t)
 		if type_t >= 1.0:
 			_typing = false
-	var speed_mult := (1.0 + (CRITICAL_SPEED_MULT - 1.0) * _critical_t) * scan_mult
-	_sweep_angle = wrapf(_sweep_angle + delta * BASE_SWEEP_SPEED * speed_mult, 0.0, TAU)
+	var critical_mult := 1.0 + (CRITICAL_SPEED_MULT - 1.0) * _critical_t
+	# CRITICAL 的加速/恢复过程独占速度倍率，不与换房间的扫描加速相乘：
+	# 否则变红后进出 CRITICAL 房间会出现 20×10 的瞬间超速（约 200 倍）。
+	# 正常（非 CRITICAL）换房间仍按 1→10→1 倍扫描。
+	var speed_mult := critical_mult if _critical_active or _critical_t > 0.0 else scan_mult
+	var sweep_step := delta * BASE_SWEEP_SPEED * speed_mult
+	var sweep_total := _sweep_angle + sweep_step
+	var revolved := int(floor(sweep_total / TAU))
+	_sweep_angle = wrapf(sweep_total, 0.0, TAU)
+	for _i in range(revolved):
+		sweep_revolved.emit()
 	if _sweep_material != null:
 		_sweep_material.set_shader_parameter("sweep_angle", _sweep_angle)
 	_update_bulb(delta)
 
 
 ## 由 held_scanner 每帧调用：active = 玩家所在房间里有「可以和电脑交互的可拾取物」，
-## distance = 离最近那个物品的距离（米，从镜头算）。
-func set_pickup_hint(active: bool, distance: float) -> void:
+## distance = 离最近那个物品的距离（米，从镜头算）；direction = 相对玩家视角的水平方向
+## （x 正为右、y 正为前，仅 active 时有意义）。
+func set_pickup_hint(active: bool, distance: float, direction: Vector2 = Vector2.ZERO) -> void:
 	_bulb_hint_active = active
 	_bulb_hint_distance = distance
+	_bulb_hint_direction = direction
+	_update_pickup_radar()
+	if _scan_time >= 0.0 or _pickup_line_index < 0:
+		return
+	var text := _pickup_line_text()
+	if text == _pickup_text_cache:
+		return
+	_pickup_text_cache = text
+	if _typing:
+		_full_texts[_pickup_line_index] = text
+		_update_typed(clampf(_type_time / TYPE_DURATION, 0.0, 1.0))
+	else:
+		var label := _line_labels[_pickup_line_index]
+		label.text = text
+		label.visible = true
+
+
+## PICKUP 行：没有目标时显示占位横线；有目标时写相对方向 + 距离（米，一位小数）。
+func _pickup_line_text() -> String:
+	if not _bulb_hint_active:
+		return "PICKUP: —"
+	var word := _pickup_direction_word(_bulb_hint_direction)
+	if word == "":
+		return "PICKUP: %.1fM" % _bulb_hint_distance
+	return "PICKUP: %s %.1fM" % [word, _bulb_hint_distance]
+
+
+## 把 (x=右, y=前) 方向归到四个方位词之一；正前方 0，顺时针为正。
+func _pickup_direction_word(direction: Vector2) -> String:
+	if direction.length_squared() < 0.000001:
+		return ""
+	var bearing := atan2(direction.x, direction.y)
+	var abs_bearing := absf(bearing)
+	if abs_bearing <= PI * 0.25:
+		return "AHEAD"
+	if abs_bearing >= PI * 0.75:
+		return "BEHIND"
+	return "RIGHT" if bearing > 0.0 else "LEFT"
+
+
+## 把可拾取物的方向、距离和闪烁强度写进雷达材质。
+## 雷达局部坐标 +x 是屏幕右侧、+z 是屏幕下方（玩家背后），所以 (右, 前) 映射为局部 (x, -y)。
+func _update_pickup_radar() -> void:
+	if _sweep_material == null:
+		return
+	_sweep_material.set_shader_parameter("pickup_active", 1.0 if _bulb_hint_active else 0.0)
+	if not _bulb_hint_active:
+		return
+	var dir := _bulb_hint_direction
+	if dir.length_squared() < 0.000001:
+		dir = Vector2(0.0, 1.0)
+	else:
+		dir = dir.normalized()
+	_sweep_material.set_shader_parameter("pickup_angle", atan2(-dir.y, dir.x))
+	var t := clampf(_bulb_hint_distance / PICKUP_RADAR_FULL_DISTANCE, 0.0, 1.0)
+	_sweep_material.set_shader_parameter(
+		"pickup_radius", lerpf(PICKUP_RADAR_MIN_RADIUS, PICKUP_RADAR_MAX_RADIUS, t))
 
 
 ## 天线顶端灯泡：离物品越近闪得越快；没有目标时很快熄灭。
@@ -178,6 +266,8 @@ func _bulb_pulse(phase: float) -> float:
 
 
 func _apply_bulb(level: float) -> void:
+	if _sweep_material != null:
+		_sweep_material.set_shader_parameter("pickup_strength", clampf(level, 0.0, 1.0))
 	if _bulb_mat != null:
 		_bulb_mat.emission_energy_multiplier = BULB_EMISSION_PEAK * level
 	if _bulb_light != null:
@@ -201,13 +291,17 @@ func set_room_info(room: Node3D) -> void:
 ## 把房间属性立刻写到小屏上（不经过扫描动画）
 func _apply_room(room: Node3D) -> void:
 	if room == null:
-		_show_rows(_wrap("LOCATION: UNKNOWN"), _wrap("STATUS: —"), _wrap("NO. OF ANOMALIES: —"))
+		_show_rows(
+			_wrap("LOCATION: UNKNOWN"),
+			_wrap("STATUS: —"),
+			_wrap("NO. OF ANOMALIES: —"),
+			_wrap(_pickup_line_text()))
 		return
 	var location := _wrap_location("LOCATION:", str(room.get("location")).to_upper())
 	var status := _wrap("STATUS: " + str(room.get("status")).to_upper())
 	var anomalies := PackedStringArray()
 	anomalies.append(_anomalies_line(room))
-	_show_rows(location, status, anomalies)
+	_show_rows(location, status, anomalies, _wrap(_pickup_line_text()))
 
 
 func _anomalies_line(room: Node3D) -> String:
@@ -220,21 +314,25 @@ func _anomalies_line(room: Node3D) -> String:
 	return line
 
 
-func _show_rows(location_rows: PackedStringArray, status_rows: PackedStringArray, anomalies_rows: PackedStringArray) -> void:
-	var rows := [location_rows, status_rows, anomalies_rows]
+func _show_rows(location_rows: PackedStringArray, status_rows: PackedStringArray, anomalies_rows: PackedStringArray, pickup_rows: PackedStringArray) -> void:
+	var rows := [location_rows, status_rows, anomalies_rows, pickup_rows]
 	var lines := PackedStringArray()
 	var zs := PackedFloat32Array()
 	_row_of_line.clear()
+	_pickup_line_index = -1
 
-	var total := _line_height() + LINE_PITCH * float(_line_count(rows) - 1) + LINE_GROUP_GAP * 2.0
+	var total := _line_height() + LINE_PITCH * float(_line_count(rows) - 1) + LINE_GROUP_GAP * float(rows.size() - 1)
 	var z := SCREEN_TOP_Z + maxf(0.0, (SCREEN_BOTTOM_Z - SCREEN_TOP_Z - total) * 0.5)
 	for row_index in rows.size():
 		for text in rows[row_index]:
+			if row_index == rows.size() - 1:
+				_pickup_line_index = lines.size()
 			lines.append(text)
 			zs.append(z)
 			_row_of_line.append(row_index)
 			z += LINE_PITCH
 		z += LINE_GROUP_GAP
+	_pickup_text_cache = pickup_rows[0] if pickup_rows.size() > 0 else ""
 
 	_full_texts.clear()
 	for i in _line_labels.size():
@@ -342,6 +440,7 @@ func _apply_critical() -> void:
 
 ## 扫描加载时清空小屏文字
 func _clear_display() -> void:
+	_pickup_line_index = -1
 	for label in _line_labels:
 		label.text = ""
 		label.visible = false

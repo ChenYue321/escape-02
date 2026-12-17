@@ -38,6 +38,15 @@ const DETAIL_MENU_POS := Vector2(70.0, 238.0)
 ## 打开/返回时，卡片内容和标题副标题用完全相同的时长，保证同时结束
 const FOLDER_OPEN_FADE := 0.5
 const FOLDER_CLOSE_FADE := 0.35
+## 展开/收起主页面 EXECUTABLES 的过渡：
+## - 展开：三张卡片先渐隐，EXECUTABLES 块略微延迟后上移，避免标题压过还没消失的卡片
+## - 收起：EXECUTABLES 块先下移回位，等它滑出卡片区域后三张卡片再渐显
+const MAIN_EXPAND_CARD_FADE := 0.20
+const MAIN_EXPAND_SLIDE_DELAY := 0.10
+const MAIN_EXPAND_SLIDE_TIME := 0.38
+const MAIN_COLLAPSE_SLIDE_TIME := 0.40
+const MAIN_COLLAPSE_CARD_DELAY := 0.28
+const MAIN_COLLAPSE_CARD_FADE := 0.22
 
 ## observation_room.exe 在 U 盘没插进电脑时拒绝启动：红字闪三遍（节奏同 SYNC 的警告闪）后消失。
 ## 数据在 U 盘里，没插 U 盘的终端「拿不到」这个房间。
@@ -125,6 +134,7 @@ var _exe_page_count: int = 1
 var _detail_exe: String = ""
 var _detail_closing: bool = false
 var _detail_tween: Tween
+var _main_layout_tween: Tween
 var _file_hovered: bool = false
 var _initial_file_hovered: bool = false
 var _main_hovered: bool = false
@@ -343,6 +353,17 @@ func set_pointer(uv) -> void:
 	_set_storage_file_hover(false)
 	_set_observation_file_hover(false)
 	_set_stairwell_file_hover(false)
+	if _is_main_layout_animating():
+		_exe_scroll_bar.call("clear_pointer")
+		_terminal_pager.call("clear_pointer")
+		_clear_bordered_button_hover()
+		_clear_hover()
+		_set_initial_main_hover(false)
+		_set_main_hover(false)
+		_set_storage_main_hover(false)
+		_set_observation_main_hover(false)
+		_set_stairwell_main_hover(false)
+		return
 	if _main_expanded:
 		_exe_scroll_bar.call("clear_pointer")
 		_terminal_pager.call("set_pointer", pos)
@@ -424,6 +445,13 @@ func handle_click(uv: Vector2, double_click: bool) -> void:
 			_start_environment_operation(STAIRWELL_EXE)
 		return
 
+	# 展开/收起过渡期间只允许再次点击 EXPAND/COLLAPSE 反悔；其它主页面点击先不响应，
+	# 避免点到正在移动的行、淡出的卡片或刚切换了一半的滚动条/分页控件。
+	if _is_main_layout_animating():
+		if _expand_button.get_global_rect().has_point(pos):
+			_toggle_executables_expanded()
+		return
+
 	if _main_expanded:
 		if _terminal_pager != null and bool(_terminal_pager.call("handle_press", pos)):
 			return
@@ -469,7 +497,7 @@ func handle_click(uv: Vector2, double_click: bool) -> void:
 
 ## 鼠标左键松开：把当前拖动中的滚动条滑块放回并按整行吸附。
 func handle_pointer_up(uv) -> void:
-	if _exe_scroll_bar == null or _main_expanded:
+	if _exe_scroll_bar == null or _main_expanded or _is_main_layout_animating():
 		return
 	if uv == null:
 		_exe_scroll_bar.call("handle_release", Vector2(-1.0, -1.0))
@@ -729,24 +757,21 @@ func _create_exe_status_menu(exe_name: String, pos: Vector2, menu_size: Vector2)
 	return menu
 
 
-## 展开/收起主页面 EXECUTABLES：展开时收起三张卡片，让列表向上吃掉空出来的空间。
+## 逻辑上切换主页面 EXECUTABLES 的展开/收起：
+## - animate = false：立即贴到目标布局（通电/复位/读档用）
+## - animate = true：卡片渐隐/渐显，EXECUTABLES 标题、计数、按钮和列表整体平移；
+##   列表变高的同时滚动条跟着变长（展开目标下滚动条隐藏，由分页页脚接管）。
 ## 只是本次通电期间的界面状态，不写存档；_reset_page 会恢复成默认折叠。
-func _set_main_expanded(expanded: bool) -> void:
+func _set_main_expanded(expanded: bool, animate: bool = false) -> void:
+	_kill_main_layout_tween()
 	_main_expanded = expanded
 	_exe_page = 0
 	for card in _cards:
-		card.visible = not expanded
-		if expanded:
-			card.call("set_hovered", false)
+		card.call("set_hovered", false)
 	var title_top := MAIN_TITLE_TOP_EXPANDED if expanded else MAIN_TITLE_TOP_NORMAL
 	var list_top := MAIN_LIST_TOP_EXPANDED if expanded else MAIN_LIST_TOP_NORMAL
-	_executables_label.position.y = title_top
-	_object_count_label.position.y = title_top
-	_expand_button.position.y = title_top + 1.0
+	var list_bottom := MAIN_LIST_BOTTOM_EXPANDED if expanded else MAIN_LIST_BOTTOM_NORMAL
 	_expand_button.text = "COLLAPSE" if expanded else "EXPAND"
-	_executables_scroll.offset_top = list_top
-	_executables_scroll.offset_bottom = MAIN_LIST_BOTTOM_EXPANDED if expanded else MAIN_LIST_BOTTOM_NORMAL
-	_layout_executables_scrollbar()
 	if _exe_scroll_bar != null:
 		# 折叠模式才显示并驱动滚动条；展开模式完全交给分页页脚，滚轮/拖动/点击滚动条都不再生效。
 		_exe_scroll_bar.visible = not expanded
@@ -755,7 +780,91 @@ func _set_main_expanded(expanded: bool) -> void:
 			_exe_scroll_bar.call("cancel")
 	if expanded:
 		_executables_scroll.scroll_vertical = 0
-	elif _exe_scroll_bar != null:
+	_layout_executables_scrollbar()
+	if not animate:
+		for card in _cards:
+			card.visible = not expanded
+			card.modulate.a = 0.0 if expanded else 1.0
+		_apply_main_layout_geometry(title_top, list_top, list_bottom)
+		if not expanded and _exe_scroll_bar != null:
+			_exe_scroll_bar.call("sync_scroll", true)
+		_update_scroll_affordances()
+		return
+
+	# 收起目标：卡片从当前透明度（通常为 0）渐显到 1；如果一开始就是隐藏的，明确从 0 开始。
+	if not expanded:
+		for card in _cards:
+			if not card.visible:
+				card.modulate.a = 0.0
+			card.visible = true
+	_update_scroll_affordances()
+
+	var slide_delay := MAIN_EXPAND_SLIDE_DELAY if expanded else 0.0
+	var slide_time := MAIN_EXPAND_SLIDE_TIME if expanded else MAIN_COLLAPSE_SLIDE_TIME
+	var card_delay := 0.0 if expanded else MAIN_COLLAPSE_CARD_DELAY
+	var card_time := MAIN_EXPAND_CARD_FADE if expanded else MAIN_COLLAPSE_CARD_FADE
+	var card_alpha := 0.0 if expanded else 1.0
+
+	var tween := create_tween()
+	_main_layout_tween = tween
+	tween.set_parallel(true)
+	tween.tween_property(_executables_label, "position:y", title_top, slide_time) \
+		.set_delay(slide_delay).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(_object_count_label, "position:y", title_top, slide_time) \
+		.set_delay(slide_delay).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(_expand_button, "position:y", title_top + 1.0, slide_time) \
+		.set_delay(slide_delay).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(_executables_scroll, "offset_top", list_top, slide_time) \
+		.set_delay(slide_delay).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(_executables_scroll, "offset_bottom", list_bottom, slide_time) \
+		.set_delay(slide_delay).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_method(_sync_scroll_area_during_layout, 0.0, 1.0, slide_time) \
+		.set_delay(slide_delay)
+	for card in _cards:
+		tween.tween_property(card, "modulate:a", card_alpha, card_time) \
+			.set_delay(card_delay).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.finished.connect(_on_main_layout_tween_finished.bind(tween, expanded))
+
+
+func _apply_main_layout_geometry(title_top: float, list_top: float, list_bottom: float) -> void:
+	_executables_label.position.y = title_top
+	_object_count_label.position.y = title_top
+	_expand_button.position.y = title_top + 1.0
+	_executables_scroll.offset_top = list_top
+	_executables_scroll.offset_bottom = list_bottom
+
+
+## 过渡的每一帧：让滚动条跟随滚动区域的顶边与高度变化，并刷新 ABOVE/MORE 提示。
+func _sync_scroll_area_during_layout(_value: float) -> void:
+	_layout_executables_scrollbar()
+	if _exe_scroll_bar != null and _exe_scroll_bar.visible:
+		_exe_scroll_bar.call("sync_scroll", true)
+
+
+func _is_main_layout_animating() -> bool:
+	return _main_layout_tween != null and _main_layout_tween.is_valid() \
+		and _main_layout_tween.is_running()
+
+
+func _kill_main_layout_tween() -> void:
+	if _main_layout_tween != null and _main_layout_tween.is_valid():
+		_main_layout_tween.kill()
+	_main_layout_tween = null
+
+
+func _on_main_layout_tween_finished(tween: Tween, expanded: bool) -> void:
+	if _main_layout_tween != tween:
+		return
+	_main_layout_tween = null
+	for card in _cards:
+		card.visible = not expanded
+		card.modulate.a = 0.0 if expanded else 1.0
+	var title_top := MAIN_TITLE_TOP_EXPANDED if expanded else MAIN_TITLE_TOP_NORMAL
+	var list_top := MAIN_LIST_TOP_EXPANDED if expanded else MAIN_LIST_TOP_NORMAL
+	var list_bottom := MAIN_LIST_BOTTOM_EXPANDED if expanded else MAIN_LIST_BOTTOM_NORMAL
+	_apply_main_layout_geometry(title_top, list_top, list_bottom)
+	_layout_executables_scrollbar()
+	if not expanded and _exe_scroll_bar != null:
 		_exe_scroll_bar.call("sync_scroll", true)
 	_update_scroll_affordances()
 
@@ -764,13 +873,13 @@ func _toggle_executables_expanded() -> void:
 	if _detail_exe != "":
 		return
 	_clear_bordered_button_hover()
-	_set_main_expanded(not _main_expanded)
+	_set_main_expanded(not _main_expanded, true)
 	_refresh_main_rows()
 
 
 ## 分页页脚发出 page_requested(step)：只在展开、位于主页面且不在详情/文件夹时翻页。
 func _on_exe_page_requested(step: int) -> void:
-	if not _main_expanded or _detail_exe != "" or _opened or step == 0:
+	if not _main_expanded or _is_main_layout_animating() or _detail_exe != "" or _opened or step == 0:
 		return
 	var target := clampi(_exe_page + step, 0, _exe_page_count - 1)
 	if target == _exe_page:
@@ -1358,7 +1467,8 @@ func _refresh_main_rows() -> void:
 ## 鼠标滚轮滚主页面 exe 列表
 func scroll_executables(direction: float) -> void:
 	# 展开模式是纯分页（只有底部分页页脚的前后箭头能翻页），滚轮不滚动也不翻页。
-	if _executables_scroll == null or _detail_exe != "" or _exe_scroll_bar == null or _main_expanded:
+	if _executables_scroll == null or _detail_exe != "" or _exe_scroll_bar == null \
+			or _main_expanded or _is_main_layout_animating():
 		return
 	_exe_scroll_bar.call("step_rows", int(signf(direction)))
 

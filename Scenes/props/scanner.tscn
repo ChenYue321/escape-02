@@ -103,10 +103,10 @@ radial_segments = 8
 rings = 4
 
 [sub_resource type="BoxMesh" id="DisplayBezel"]
-size = Vector3(0.064, 0.0012, 0.036)
+size = Vector3(0.064, 0.0012, 0.0435)
 
 [sub_resource type="BoxMesh" id="DisplayScreen"]
-size = Vector3(0.058, 0.0012, 0.030)
+size = Vector3(0.058, 0.0012, 0.0375)
 
 [sub_resource type="BoxMesh" id="Nameplate"]
 size = Vector3(0.030, 0.0010, 0.007)
@@ -484,12 +484,12 @@ material_override = SubResource("MatBrass")
 mesh = SubResource("Rivet")
 
 [node name="DisplayBezel" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0256, 0.026)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0256, 0.0265)
 material_override = SubResource("MatBlack")
 mesh = SubResource("DisplayBezel")
 
 [node name="DisplayScreen" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0264, 0.026)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0264, 0.0265)
 material_override = SubResource("MatDisplay")
 mesh = SubResource("DisplayScreen")
 

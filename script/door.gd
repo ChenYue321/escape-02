@@ -26,8 +26,8 @@ extends StaticBody3D
 @export_group("音效")
 ## 转动把手的音效（已剪掉开头的空白，按下 E 的瞬间就发声）
 @export var sound_handle: AudioStream
-## 音量（dB）
-@export var sound_volume_db: float = -8.0
+## 音量（dB）：按瞬态交互类定标，典型 1.5 m 处峰值约 -12 dBFS（见 README 音频约定）
+@export var sound_volume_db: float = -11.0
 
 @export_group("时长")
 @export var handle_duration: float = 0.22

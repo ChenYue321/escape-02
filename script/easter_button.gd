@@ -3,6 +3,8 @@ extends StaticBody3D
 ## 彩蛋房间里那个大红按钮：按 E 后按钮压下去、停一下，再把玩家送回主场景。
 
 @export var press_sound: AudioStream
+## 音量（dB）：沿用 switch_on 素材，按瞬态交互类定标（与墙面开关同一档）
+@export var press_volume_db: float = -14.0
 ## 下沉深度（米）、下压用时、压到底后的停顿
 @export var press_depth: float = 0.075
 @export var press_time: float = 0.12
@@ -19,7 +21,7 @@ func _ready() -> void:
 	_audio = AudioStreamPlayer3D.new()
 	_audio.name = "PressSound"
 	_audio.bus = &"SFX"
-	_audio.volume_db = -5.0
+	_audio.volume_db = press_volume_db
 	_audio.max_distance = 10.0
 	_audio.pitch_scale = 0.75
 	add_child(_audio)

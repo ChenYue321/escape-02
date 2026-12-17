@@ -1109,7 +1109,8 @@ omni_range = 1.6
 [node name="Static Noise" type="AudioStreamPlayer3D" parent="Monitor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.219, 0.05)
 stream = ExtResource("audio_static")
-volume_db = -3.0
+bus = &"Ambience"
+volume_db = 5.0
 unit_size = 1.0
 autoplay = true
 max_distance = 6.43

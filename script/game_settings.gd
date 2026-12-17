@@ -9,6 +9,10 @@ const PATH := "user://settings.cfg"
 
 ## 需要单独调音量的总线（Master 之外的都在运行时创建）
 const EXTRA_BUSES := ["Voice", "SFX", "Ambience"]
+## Master 上的保护性硬限幅：只压掉超过 -1 dBFS 的峰值（旁白校准后的峰值、多声叠加），
+## 不参与各声部的相对平衡。由 _ensure_master_limiter() 幂等挂载，不会重复添加。
+const MASTER_LIMITER_CEILING_DB := -1.0
+const MASTER_LIMITER_RELEASE := 0.1
 
 # --- 音频 ---
 var volume: float = 1.0
@@ -72,7 +76,7 @@ func _ready() -> void:
 	_setup_3d_scaling()
 
 
-## 让 Voice / SFX / Ambience 三条总线存在（没有就建，发送到 Master）
+## 让 Voice / SFX / Ambience 三条总线存在（没有就建，发送到 Master），并确保 Master 有 limiter
 func _ensure_buses() -> void:
 	for bus_name: String in EXTRA_BUSES:
 		if AudioServer.get_bus_index(bus_name) != -1:
@@ -81,6 +85,22 @@ func _ensure_buses() -> void:
 		var index := AudioServer.bus_count - 1
 		AudioServer.set_bus_name(index, bus_name)
 		AudioServer.set_bus_send(index, "Master")
+	_ensure_master_limiter()
+
+
+## Master 上的温和硬限幅（-1 dBFS，无前级增益），作为削波保护，不替代上面的分类校准
+func _ensure_master_limiter() -> void:
+	var master := AudioServer.get_bus_index("Master")
+	if master == -1:
+		return
+	for i in AudioServer.get_bus_effect_count(master):
+		if AudioServer.get_bus_effect(master, i) is AudioEffectHardLimiter:
+			return
+	var limiter := AudioEffectHardLimiter.new()
+	limiter.ceiling_db = MASTER_LIMITER_CEILING_DB
+	limiter.pre_gain_db = 0.0
+	limiter.release = MASTER_LIMITER_RELEASE
+	AudioServer.add_bus_effect(master, limiter)
 
 
 ## 把四路音量写进总线

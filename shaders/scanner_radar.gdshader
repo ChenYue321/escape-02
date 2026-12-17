@@ -8,6 +8,14 @@ varying vec3 v_local;
 uniform float sweep_angle = 0.0;
 // 危险状态：0 = 正常绿色，1 = 整体红色（保留明暗层次，避免糊成一片）
 uniform float critical : hint_range(0.0, 1.0) = 0.0;
+// 可拾取物方向亮点：是否点亮（0/1）
+uniform float pickup_active : hint_range(0.0, 1.0) = 0.0;
+// 目标方向角（雷达局部 xz 平面：+x 屏幕右、+z 屏幕下/玩家背后）
+uniform float pickup_angle = 0.0;
+// 目标在雷达上的半径：中心 0～外缘 1，按距离映射
+uniform float pickup_radius = 0.55;
+// 与天线灯泡同步的闪烁亮度（0～1）
+uniform float pickup_strength : hint_range(0.0, 1.0) = 0.0;
 
 void vertex() {
 	v_local = VERTEX;
@@ -45,6 +53,20 @@ void fragment() {
 	float ba = smoothstep(0.045, 0.0, length(p.xz - blip_a)) * (0.45 + 0.35 * sin(TIME * 2.0));
 	float bb = smoothstep(0.038, 0.0, length(p.xz - blip_b)) * (0.35 + 0.25 * sin(TIME * 1.4 + 1.8));
 	col += vec3(0.45, 0.75, 0.48) * (ba + bb);
+
+	// 可拾取物方向亮点：暖金色圆点 + 光晕 + 呼吸环，与天线灯泡同节奏明暗；
+	// 留一点底亮，灯泡熄灭的间隙里也仍能看清方向。
+	if (pickup_active > 0.001) {
+		vec2 pickup_dir = vec2(cos(pickup_angle), sin(pickup_angle));
+		vec2 pickup_pos = pickup_dir * pickup_radius;
+		float pickup_dist = length(p.xz - pickup_pos);
+		float core = smoothstep(0.075, 0.020, pickup_dist);
+		float halo = smoothstep(0.210, 0.025, pickup_dist) * 0.50;
+		float ring_r = 0.135 + 0.010 * pickup_strength;
+		float ring = smoothstep(0.032, 0.0, abs(pickup_dist - ring_r)) * 0.70;
+		float blink = 0.38 + 0.62 * pickup_strength;
+		col += vec3(1.0, 0.64, 0.16) * (core + halo + ring) * blink * pickup_active;
+	}
 
 	// 半球边缘的玻璃高光与暗角
 	float fresnel = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
