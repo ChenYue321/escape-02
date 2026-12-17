@@ -65,6 +65,9 @@ var _pickup_body: CollisionObject3D
 var _anim_from: Transform3D
 var _t: float = 0.0
 var _time: float = 0.0
+## 走路时的上下拖动相位 / 当前幅度（与 held_scanner.gd 同步）。
+var _walk_phase: float = 0.0
+var _walk_amount: float = 0.0
 ## 插入动画是否已进入第二段（平移插入）。false = 还在第一阶段「找位置」。
 var _insert_sliding: bool = false
 ## 0 = 只有 U 盘在手（右下角）；1 = 同时举着扫描仪（让到扫描仪左侧）。平滑过渡。
@@ -109,6 +112,8 @@ func _process(delta: float) -> void:
 		if held_now:
 			_scanner_shift = 0.0
 			_time = 0.0
+			_walk_phase = 0.0
+			_walk_amount = 0.0
 	if _state == State.PICKUP or _state == State.HELD:
 		var want_shift := 1.0 if (held_now and _scanner_shown()) else 0.0
 		_scanner_shift = move_toward(_scanner_shift, want_shift, delta / 0.15)
@@ -137,6 +142,7 @@ func _process(delta: float) -> void:
 					visible = false
 				return
 			_time += delta
+			_update_walk_bob(delta)
 			# 与聚焦 HUD（准星、物品栏、扫描仪手持）同一时机隐藏/显现。
 			visible = _focus_hud_visible()
 			var cam := _main_camera()
@@ -169,7 +175,8 @@ func _process(delta: float) -> void:
 
 ## 握持点在世界空间的位置：相机变换 × 相机局部的握持位姿（带呼吸/走路晃动，与扫描仪同一套参数）。
 func _hand_world(cam: Camera3D, t: float) -> Transform3D:
-	var bob := Vector3(sin(t * 1.1) * 0.0015, sin(t * 1.7) * 0.0024 * _bob_amp(), 0.0)
+	var walk_y := sin(_walk_phase * 2.0) * 0.006 * _walk_amount
+	var bob := Vector3(sin(t * 1.1) * 0.0015, (sin(t * 1.7) * 0.0024 + walk_y) * _bob_amp(), 0.0)
 	var sway := Vector3(sin(t * 0.8) * 0.014, sin(t * 0.95) * 0.02, sin(t * 0.7) * 0.012)
 	var euler := Vector3(deg_to_rad(hand_local_euler_degrees.x), deg_to_rad(hand_local_euler_degrees.y), deg_to_rad(hand_local_euler_degrees.z)) + sway
 	var hold := hand_local_position.lerp(hand_local_position_with_scanner, _scanner_shift)
@@ -221,6 +228,24 @@ func _bob_amp() -> float:
 	if settings != null:
 		return clampf(float(settings.get("held_bob")), 0.0, 2.0)
 	return 1.0
+
+
+## 走路时手持物的上下拖动：相位、幅度和扫描仪（held_scanner.gd）一致。
+func _update_walk_bob(delta: float) -> void:
+	var player := _character() as CharacterBody3D
+	if player == null:
+		_walk_amount = lerpf(_walk_amount, 0.0, 1.0 - exp(-8.0 * delta))
+		return
+	var horizontal := Vector2(player.velocity.x, player.velocity.z).length()
+	var move_speed := float(player.get("move_speed"))
+	var speed_factor := clampf(horizontal / maxf(move_speed, 0.01), 0.0, 1.0)
+	var blocked := bool(player.get("_seated")) or bool(player.get("_seat_busy")) \
+		or bool(player.get("_trance")) or bool(player.get("_returning"))
+	if speed_factor > 0.05 and player.is_on_floor() and not blocked:
+		_walk_phase += delta * 9.0 * speed_factor
+		_walk_amount = lerpf(_walk_amount, speed_factor, 1.0 - exp(-8.0 * delta))
+	else:
+		_walk_amount = lerpf(_walk_amount, 0.0, 1.0 - exp(-8.0 * delta))
 
 
 func _character() -> Node:
@@ -604,6 +629,8 @@ func apply_save(data: Dictionary) -> void:
 			_state = State.HELD
 			_detach_to_root()
 			_time = 0.0
+			_walk_phase = 0.0
+			_walk_amount = 0.0
 			visible = _held_by_inventory()
 			_set_pickup_enabled(false)
 			var cam := _main_camera()
