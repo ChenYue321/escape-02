@@ -261,7 +261,7 @@ func _repair_fall_position(position: Vector3, fallback: Vector3) -> Vector3:
 	var in_corridor := position.x > -2.55 and position.x < 2.55 \
 		and position.z > 3.9 and position.z < 34.1
 	var in_stairwell := position.x > -2.55 and position.x < 2.55 \
-		and position.z >= 34.0 and position.z < 39.7
+		and position.z >= 34.0 and position.z < 40.55
 	if in_storage or in_observation or in_corridor or in_stairwell:
 		return Vector3(position.x, 0.05, position.z)
 	return fallback
@@ -278,7 +278,7 @@ func _infer_legacy_facility(position: Vector3, executed) -> Dictionary:
 		and position.z > 3.9 and position.z < 34.1
 	var in_stairwell := position.y > -1.0 \
 		and position.x > -2.55 and position.x < 2.55 \
-		and position.z >= 34.0 and position.z < 39.7
+		and position.z >= 34.0 and position.z < 40.55
 	var corridor_on := in_corridor or in_storage or in_stairwell
 	var storage_on := in_storage
 

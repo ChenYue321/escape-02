@@ -1,7 +1,7 @@
 extends Button
 
 ## 带圆角边框的按钮：normal 时是「背景色填充 + ink 色边框/文字」，
-## active 或 hovered 时把 fill 和 ink 反过来。
+## hovered 时把 fill 和 ink 反过来；active 时保持反色（悬浮不抵消）。
 ## FacilityUI 会自动找到这个组里的按钮并更新 hover，新按钮只要用这个脚本即可。
 
 const HOVER_GROUP := "bordered_hover_buttons"
@@ -35,6 +35,10 @@ func set_active(active: bool) -> void:
 	_apply()
 
 
+func is_active() -> bool:
+	return _active
+
+
 func set_hovered(hovered: bool) -> void:
 	if _hovered == hovered:
 		return
@@ -47,8 +51,8 @@ func is_hover_inverted() -> bool:
 
 
 func _apply() -> void:
-	# active 和 hover 都是「反色」：两者同时成立时回到普通配色。
-	var inverted: bool = _active != _hovered
+	# hover 是临时反色；active 是保留反色，悬浮时也保持反色。
+	var inverted: bool = _active or _hovered
 	var fill: Color = ink_color if inverted else fill_color
 	var ink: Color = fill_color if inverted else ink_color
 

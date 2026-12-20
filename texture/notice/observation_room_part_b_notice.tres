@@ -1,0 +1,15 @@
+[gd_resource type="StandardMaterial3D" load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://texture/notice/observation_room_part_b_notice.png" id="1_notice"]
+
+[resource]
+resource_name = "Observation Room Part B Notice Paper"
+albedo_texture = ExtResource("1_notice")
+cull_mode = 2
+roughness = 0.93
+metallic_specular = 0.08
+texture_filter = 3
+emission_enabled = true
+emission = Color(1, 0.92, 0.78, 1)
+emission_energy_multiplier = 0.045
+emission_texture = ExtResource("1_notice")

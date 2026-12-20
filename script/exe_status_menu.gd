@@ -86,6 +86,12 @@ func is_busy() -> bool:
 	return false
 
 
+## 这个 exe 的所有 SYNC 行是否都已经出结果（房间已完成 SYNC）。
+## FacilityUI 用它判断 ENABLE/DISABLE 是否解锁：有 SYNC 逻辑的房间在 SYNC 之前不能切换开关。
+func is_synced() -> bool:
+	return not _rows.is_empty() and _results.size() >= _rows.size()
+
+
 ## 详情页模式：隐藏三角，把菜单铺在详情页里（由 FacilityUI 重新挂到详情容器下）。
 func set_detail_mode(enabled: bool) -> void:
 	_detail_mode = enabled

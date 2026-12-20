@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://shaders/acrylic_holder.gdshader" id="1_acrylic"]
+
+[resource]
+resource_name = "Acrylic Holder Back"
+shader = ExtResource("1_acrylic")
+shader_parameter/tint = Color(0.86, 0.91, 0.91, 1)
+shader_parameter/tint_opacity = 0.13
+shader_parameter/fresnel_opacity = 0.2
+shader_parameter/fresnel_power = 2.4
+shader_parameter/roughness = 0.32
+shader_parameter/clearcoat_amount = 0.18
+shader_parameter/specular_amount = 0.55
+shader_parameter/rim_brightness = 0.18

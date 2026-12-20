@@ -1,0 +1,22 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Material" path="res://texture/notice/observation_room_part_b_notice.tres" id="1_notice"]
+[ext_resource type="Material" path="res://texture/notice/observation_room_part_b_notice_back.tres" id="2_notice_back"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_notice"]
+size = Vector2(0.214, 0.303)
+
+[sub_resource type="QuadMesh" id="QuadMesh_notice_back"]
+size = Vector2(0.214, 0.303)
+
+[node name="Notice Observation Room Part B" type="Node3D"]
+
+[node name="NoticePaper" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+material_override = ExtResource("1_notice")
+mesh = SubResource("QuadMesh_notice")
+
+[node name="NoticeBack" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.0004)
+material_override = ExtResource("2_notice_back")
+mesh = SubResource("QuadMesh_notice_back")

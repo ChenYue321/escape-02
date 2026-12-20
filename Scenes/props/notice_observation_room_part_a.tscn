@@ -1,0 +1,29 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/props/acrylic_sign_holder.tscn" id="1_holder"]
+[ext_resource type="Material" path="res://texture/notice/observation_room_part_a_notice.tres" id="2_notice"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_paper_backing"]
+size = Vector3(0.214, 0.303, 0.0008)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_paper_edge"]
+albedo_color = Color(0.86, 0.82, 0.7, 1)
+roughness = 0.95
+metallic_specular = 0.05
+
+[sub_resource type="QuadMesh" id="QuadMesh_notice"]
+size = Vector2(0.214, 0.303)
+
+[node name="Notice Observation Room Part A" type="Node3D"]
+
+[node name="Holder" parent="." instance=ExtResource("1_holder")]
+
+[node name="PaperBacking" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.002, -0.0041)
+material_override = SubResource("StandardMaterial3D_paper_edge")
+mesh = SubResource("BoxMesh_paper_backing")
+
+[node name="NoticePaper" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.002, -0.0046)
+material_override = ExtResource("2_notice")
+mesh = SubResource("QuadMesh_notice")

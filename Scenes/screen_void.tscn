@@ -476,6 +476,19 @@ text = "DISABLE"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="StorageMainConfirmButton" type="Button" parent="FacilityUI/Content"]
+visible = false
+layout_mode = 0
+offset_left = 718.0
+offset_top = 546.0
+offset_right = 848.0
+offset_bottom = 576.0
+focus_mode = 0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 22
+text = "CONFIRM"
+script = ExtResource("10_expand")
+
 [node name="StorageMainSubDivider" type="ColorRect" parent="FacilityUI/Content"]
 visible = false
 layout_mode = 0
@@ -529,6 +542,19 @@ theme_override_font_sizes/font_size = 22
 text = "DISABLE"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="ObservationMainConfirmButton" type="Button" parent="FacilityUI/Content"]
+visible = false
+layout_mode = 0
+offset_left = 718.0
+offset_top = 610.0
+offset_right = 848.0
+offset_bottom = 640.0
+focus_mode = 0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 22
+text = "CONFIRM"
+script = ExtResource("10_expand")
 
 [node name="ObservationMainSubDivider" type="ColorRect" parent="FacilityUI/Content"]
 visible = false

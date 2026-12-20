@@ -1,0 +1,103 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Material" path="res://texture/notice/acrylic_back.tres" id="1_back"]
+[ext_resource type="Material" path="res://texture/notice/acrylic_front.tres" id="2_front"]
+[ext_resource type="Material" path="res://texture/notice/acrylic_edge.tres" id="3_edge"]
+[ext_resource type="Material" path="res://texture/notice/acrylic_fastener.tres" id="4_fastener"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_backplate"]
+size = Vector3(0.252, 0.344, 0.003)
+
+[sub_resource type="BoxMesh" id="BoxMesh_front"]
+size = Vector3(0.236, 0.332, 0.0018)
+
+[sub_resource type="BoxMesh" id="BoxMesh_side_rail"]
+size = Vector3(0.008, 0.344, 0.0085)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bottom_rail"]
+size = Vector3(0.236, 0.012, 0.0085)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_washer"]
+top_radius = 0.0056
+bottom_radius = 0.0056
+height = 0.0008
+radial_segments = 24
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_cap"]
+top_radius = 0.0040
+bottom_radius = 0.0040
+height = 0.0027
+radial_segments = 24
+rings = 1
+
+[node name="Acrylic Sign Holder" type="Node3D"]
+
+[node name="Hardware" type="Node3D" parent="."]
+
+[node name="BackPlate" type="MeshInstance3D" parent="Hardware"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.0015)
+material_override = ExtResource("1_back")
+mesh = SubResource("BoxMesh_backplate")
+
+[node name="FrontCover" type="MeshInstance3D" parent="Hardware"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.006, -0.0076)
+material_override = ExtResource("2_front")
+mesh = SubResource("BoxMesh_front")
+
+[node name="SideRailLeft" type="MeshInstance3D" parent="Hardware"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.122, 0, -0.00425)
+material_override = ExtResource("3_edge")
+mesh = SubResource("BoxMesh_side_rail")
+
+[node name="SideRailRight" type="MeshInstance3D" parent="Hardware"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.122, 0, -0.00425)
+material_override = ExtResource("3_edge")
+mesh = SubResource("BoxMesh_side_rail")
+
+[node name="BottomRail" type="MeshInstance3D" parent="Hardware"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.166, -0.00425)
+material_override = ExtResource("3_edge")
+mesh = SubResource("BoxMesh_bottom_rail")
+
+[node name="Fasteners" type="Node3D" parent="Hardware"]
+
+[node name="WasherTopLeft" type="MeshInstance3D" parent="Hardware/Fasteners"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.11, 0.164, -0.0089)
+material_override = ExtResource("4_fastener")
+mesh = SubResource("CylinderMesh_washer")
+
+[node name="CapTopLeft" type="MeshInstance3D" parent="Hardware/Fasteners"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.11, 0.164, -0.0107)
+material_override = ExtResource("4_fastener")
+mesh = SubResource("CylinderMesh_cap")
+
+[node name="WasherTopRight" type="MeshInstance3D" parent="Hardware/Fasteners"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0.11, 0.164, -0.0089)
+material_override = ExtResource("4_fastener")
+mesh = SubResource("CylinderMesh_washer")
+
+[node name="CapTopRight" type="MeshInstance3D" parent="Hardware/Fasteners"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0.11, 0.164, -0.0107)
+material_override = ExtResource("4_fastener")
+mesh = SubResource("CylinderMesh_cap")
+
+[node name="WasherBottomLeft" type="MeshInstance3D" parent="Hardware/Fasteners"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.11, -0.166, -0.0089)
+material_override = ExtResource("4_fastener")
+mesh = SubResource("CylinderMesh_washer")
+
+[node name="CapBottomLeft" type="MeshInstance3D" parent="Hardware/Fasteners"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.11, -0.166, -0.0107)
+material_override = ExtResource("4_fastener")
+mesh = SubResource("CylinderMesh_cap")
+
+[node name="WasherBottomRight" type="MeshInstance3D" parent="Hardware/Fasteners"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0.11, -0.166, -0.0089)
+material_override = ExtResource("4_fastener")
+mesh = SubResource("CylinderMesh_washer")
+
+[node name="CapBottomRight" type="MeshInstance3D" parent="Hardware/Fasteners"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0.11, -0.166, -0.0107)
+material_override = ExtResource("4_fastener")
+mesh = SubResource("CylinderMesh_cap")

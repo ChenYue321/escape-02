@@ -12,6 +12,8 @@ const FILE_NORMAL_COLOR := Color(0.514, 0.851, 0.584, 1.0)
 const FILE_HOVER_COLOR := Color(0.0275, 0.0627, 0.0353, 1.0)
 const GREEN := Color(0.271, 0.659, 0.353, 1.0)
 const ERROR_RED := Color(0.92, 0.28, 0.25, 1.0)
+## 有 SYNC 逻辑的房间在完成 SYNC 之前，ENABLE/DISABLE 以暗色锁定显示、点击无效
+const ACTION_LOCKED_COLOR := Color(0.514, 0.851, 0.584, 0.32)
 const EXE_STATUS_MENU_SCENE := "res://Scenes/ui/exe_status_menu.tscn"
 const HOVER_BUTTON_GROUP := "bordered_hover_buttons"
 ## 初始房间的 exe：一开始就在列表里，只读、没有 DISABLE / SYNC 等操作
@@ -89,6 +91,7 @@ const OBSERVATION_DATA_ID := "observation_room"
 @onready var _storage_main_file_name: Label = $Content/StorageMainFileName
 @onready var _storage_main_action_box: Panel = $Content/StorageMainActionBox
 @onready var _storage_main_action_label: Label = $Content/StorageMainActionBox/Label
+@onready var _storage_main_confirm_button: Button = $Content/StorageMainConfirmButton
 @onready var _storage_main_sub_divider: ColorRect = $Content/StorageMainSubDivider
 @onready var _observation_file_hover: ColorRect = $FolderContent/ObservationFileHover
 @onready var _observation_file_name: Label = $FolderContent/ObservationFileName
@@ -105,6 +108,7 @@ const OBSERVATION_DATA_ID := "observation_room"
 @onready var _observation_main_file_name: Label = $Content/ObservationMainFileName
 @onready var _observation_main_action_box: Panel = $Content/ObservationMainActionBox
 @onready var _observation_main_action_label: Label = $Content/ObservationMainActionBox/Label
+@onready var _observation_main_confirm_button: Button = $Content/ObservationMainConfirmButton
 @onready var _observation_main_sub_divider: ColorRect = $Content/ObservationMainSubDivider
 @onready var _stairwell_file_hover: ColorRect = $FolderContent/StairwellFileHover
 @onready var _stairwell_file_name: Label = $FolderContent/StairwellFileName
@@ -170,6 +174,8 @@ var _stairwell_row_revealed: bool = false
 var _object_count: int = 0
 var _records: Array[String] = []
 var _started_executables: Dictionary = {}
+## 已按 CONFIRM 的行：处于确认状态时不能再改该行 ENABLE/DISABLE（写入存档）
+var _confirmed_executables: Dictionary = {}
 ## 主页面 EXECUTABLES 的显示顺序：按首次点击/启动的顺序记录
 var _executable_order: Array[String] = []
 var _exe_status_menus: Dictionary = {}
@@ -218,6 +224,7 @@ var _player: Node
 var _action_normal: StyleBoxFlat
 var _action_hover: StyleBoxFlat
 var _action_error: StyleBoxFlat
+var _action_locked: StyleBoxFlat
 
 
 func _ready() -> void:
@@ -409,7 +416,12 @@ func _update_bordered_button_hover(pos: Vector2, scope: Node = self) -> void:
 		var button := node as Control
 		if button == null or not is_ancestor_of(button):
 			continue
-		var hovered: bool = scope.is_ancestor_of(button) and button.is_visible_in_tree() \
+		var button_visible: bool = button.is_visible_in_tree()
+		if _executables_list.is_ancestor_of(button):
+			# 行被 ScrollContainer 裁掉时不能悬停到不可见的按钮上。
+			button_visible = button_visible and not _opened and _detail_exe == "" \
+				and _executables_scroll.get_global_rect().has_point(pos)
+		var hovered: bool = scope.is_ancestor_of(button) and button_visible \
 			and button.get_global_rect().has_point(pos)
 		button.call("set_hovered", hovered)
 
@@ -470,21 +482,36 @@ func handle_click(uv: Vector2, double_click: bool) -> void:
 		return
 
 	var list_rect := _executables_scroll.get_global_rect()
+	if list_rect.has_point(pos):
+		if _storage_main_row_visible and _storage_main_confirm_button.visible \
+				and _storage_main_confirm_button.get_global_rect().has_point(pos):
+			_toggle_confirm(_storage_main_file_name.text)
+			return
+		if _observation_main_row_visible and _observation_main_confirm_button.visible \
+				and _observation_main_confirm_button.get_global_rect().has_point(pos):
+			_toggle_confirm(_observation_main_file_name.text)
+			return
 	if _main_row_visible and list_rect.has_point(pos) \
 			and _main_action_box.get_global_rect().has_point(pos):
-		_start_main_action(false)
+		if not _is_row_confirmed(_main_file_name.text):
+			_start_main_action(false)
 		return
 	if _storage_main_row_visible and list_rect.has_point(pos) \
 			and _storage_main_action_box.get_global_rect().has_point(pos):
-		_start_main_action(true)
+		if not _is_row_confirmed(_storage_main_file_name.text) \
+				and not _is_exe_sync_locked(_storage_main_file_name.text):
+			_start_main_action(true)
 		return
 	if _observation_main_row_visible and list_rect.has_point(pos) \
 			and _observation_main_action_box.get_global_rect().has_point(pos):
-		_start_observation_main_action()
+		if not _is_row_confirmed(_observation_main_file_name.text) \
+				and not _is_exe_sync_locked(_observation_main_file_name.text):
+			_start_observation_main_action()
 		return
 	if _stairwell_main_row_visible and list_rect.has_point(pos) \
 			and _stairwell_main_action_box.get_global_rect().has_point(pos):
-		_start_stairwell_main_action()
+		if not _is_row_confirmed(_stairwell_main_file_name.text):
+			_start_stairwell_main_action()
 		return
 
 	if not double_click:
@@ -544,6 +571,7 @@ func capture_save() -> Dictionary:
 		"stairwell_operating": _stairwell_operating,
 		"stairwell_row_revealed": _stairwell_row_revealed,
 		"started_executables": _started_executables.keys(),
+		"confirmed_executables": _confirmed_executables.keys(),
 		"executable_order": _executable_order.duplicate(),
 		"object_count": _object_count,
 		"records": _records.duplicate(),
@@ -565,6 +593,13 @@ func apply_save(data: Dictionary) -> void:
 		var name := str(exe_name)
 		if not _executable_order.has(name):
 			_executable_order.append(name)
+	_confirmed_executables.clear()
+	var saved_confirmed = data.get("confirmed_executables", [])
+	if saved_confirmed is Array:
+		for exe_name in saved_confirmed:
+			# 只有带三角（SYNC 详情页）的 exe 才有 CONFIRM；旧存档里其他名字不恢复确认态。
+			if _exe_status_menus.has(str(exe_name)):
+				_confirmed_executables[str(exe_name)] = true
 
 	_corridor_operating = bool(data.get("corridor_operating", false))
 	_storage_operating = bool(data.get("storage_operating", false)) and _corridor_operating
@@ -599,6 +634,7 @@ func apply_save(data: Dictionary) -> void:
 	_refresh_file_rows()
 	_refresh_main_rows()
 	_sync_main_actions()
+	_sync_confirm_buttons()
 	_update_object_count()
 	_refresh_records_ui()
 
@@ -633,6 +669,8 @@ func _build_action_styles() -> void:
 	_action_hover.border_color = FILE_HOVER_COLOR
 	_action_error = _action_normal.duplicate() as StyleBoxFlat
 	_action_error.border_color = ERROR_RED
+	_action_locked = _action_normal.duplicate() as StyleBoxFlat
+	_action_locked.border_color = Color(GREEN.r, GREEN.g, GREEN.b, 0.28)
 	_main_action_box.add_theme_stylebox_override("panel", _action_normal)
 	_storage_main_action_box.add_theme_stylebox_override("panel", _action_normal)
 	_observation_main_action_box.add_theme_stylebox_override("panel", _action_normal)
@@ -644,9 +682,9 @@ func _setup_executables_scroll() -> void:
 		_initial_main_hover, _initial_main_file_name, _initial_main_sub_divider,
 		_main_hover, _main_file_name, _main_action_box, _main_sub_divider,
 		_storage_main_hover, _storage_main_file_name, _storage_main_action_box,
-		_storage_main_sub_divider,
+		_storage_main_confirm_button, _storage_main_sub_divider,
 		_observation_main_hover, _observation_main_file_name,
-		_observation_main_action_box, _observation_main_sub_divider,
+		_observation_main_action_box, _observation_main_confirm_button, _observation_main_sub_divider,
 		_stairwell_main_hover, _stairwell_main_file_name,
 		_stairwell_main_action_box, _stairwell_main_sub_divider,
 	]
@@ -1029,7 +1067,10 @@ func _on_exe_sync_requested(exe_name: String, target: String) -> void:
 	var anomalies := str(room.get("anomalies_text")).strip_edges()
 	if anomalies == "":
 		anomalies = str(int(room.get("anomalies")))
-	menu.call("play_sync", target, status, anomalies)
+	await menu.call("play_sync", target, status, anomalies)
+	# 房间的 SYNC 行可能刚好全部完成：立即刷新 ENABLE/DISABLE 的解锁状态
+	if is_instance_valid(menu):
+		_sync_main_actions()
 
 
 ## 是否有 SYNC 动画在播（播放期间不能离开电脑界面，但其它按钮照常可用）
@@ -1058,6 +1099,8 @@ func _sync_room_for(exe_name: String, target: String) -> Node3D:
 
 ## storage_room.exe 的 enable handler。future exe 用同样方式注册。
 func _set_storage_enabled(enabled: bool) -> void:
+	if not _is_exe_synced("storage_room.exe"):
+		return
 	_storage_operating = enabled and _corridor_operating
 	_apply_storage_room_state(_storage_operating)
 	_apply_observation_room_state(_observation_operating)
@@ -1067,6 +1110,8 @@ func _set_storage_enabled(enabled: bool) -> void:
 
 
 func _set_observation_enabled(enabled: bool) -> void:
+	if not _is_exe_synced("observation_room.exe"):
+		return
 	_observation_operating = enabled and _corridor_operating
 	_apply_observation_room_state(_observation_operating)
 	_refresh_file_rows()
@@ -1080,6 +1125,25 @@ func _set_stairwell_enabled(enabled: bool) -> void:
 	_refresh_file_rows()
 	_refresh_main_rows()
 	_sync_main_actions()
+
+
+## 该 exe 是否有 SYNC WITH SCANNER 逻辑：注册了状态菜单的 exe 才有。
+## 没有状态菜单的 corridor_1.exe / stairwell.exe 不受 SYNC 锁定影响。
+func _has_exe_sync(exe_name: String) -> bool:
+	return _exe_status_menus.has(exe_name)
+
+
+## 该 exe 的 SYNC 是否已经全部完成（所有 SYNC 行都已出结果）。
+func _is_exe_synced(exe_name: String) -> bool:
+	var menu: Control = _exe_status_menus.get(exe_name)
+	if menu == null or not is_instance_valid(menu):
+		return false
+	return menu.has_method("is_synced") and bool(menu.call("is_synced"))
+
+
+## 有 SYNC 逻辑但还没完成 SYNC：ENABLE/DISABLE 处于锁定状态。
+func _is_exe_sync_locked(exe_name: String) -> bool:
+	return _has_exe_sync(exe_name) and not _is_exe_synced(exe_name)
 
 
 func _open_folder(folder_name: String) -> void:
@@ -1273,6 +1337,7 @@ func _set_storage_main_row_visible(visible_now: bool) -> void:
 	_storage_main_file_name.visible = visible_now
 	_storage_main_sub_divider.visible = visible_now
 	_storage_main_action_box.visible = visible_now
+	_storage_main_confirm_button.visible = visible_now
 	_storage_main_file_name.add_theme_color_override("font_color", FILE_NORMAL_COLOR)
 	_storage_main_action_label.add_theme_color_override("font_color", FILE_NORMAL_COLOR)
 	_storage_main_action_box.add_theme_stylebox_override("panel", _action_normal)
@@ -1320,6 +1385,9 @@ func _set_storage_main_hover(hovered: bool) -> void:
 	_storage_main_file_name.add_theme_color_override("font_color", color)
 	_storage_main_action_label.add_theme_color_override("font_color", color)
 	_storage_main_action_box.add_theme_stylebox_override("panel", _action_hover if hovered else _action_normal)
+	if _is_exe_sync_locked("storage_room.exe"):
+		_storage_main_action_label.add_theme_color_override("font_color", ACTION_LOCKED_COLOR)
+		_storage_main_action_box.add_theme_stylebox_override("panel", _action_locked)
 	if _storage_status_menu != null:
 		_storage_status_menu.call("set_triangle_color", color)
 
@@ -1349,6 +1417,7 @@ func _set_observation_main_row_visible(visible_now: bool) -> void:
 	_observation_main_file_name.visible = visible_now
 	_observation_main_sub_divider.visible = visible_now
 	_observation_main_action_box.visible = visible_now
+	_observation_main_confirm_button.visible = visible_now
 	_observation_main_file_name.add_theme_color_override("font_color", FILE_NORMAL_COLOR)
 	_observation_main_action_label.add_theme_color_override("font_color", FILE_NORMAL_COLOR)
 	_observation_main_action_box.add_theme_stylebox_override("panel", _action_normal)
@@ -1375,6 +1444,9 @@ func _set_observation_main_hover(hovered: bool) -> void:
 	_observation_main_file_name.add_theme_color_override("font_color", color)
 	_observation_main_action_label.add_theme_color_override("font_color", color)
 	_observation_main_action_box.add_theme_stylebox_override("panel", _action_hover if hovered else _action_normal)
+	if _is_exe_sync_locked("observation_room.exe"):
+		_observation_main_action_label.add_theme_color_override("font_color", ACTION_LOCKED_COLOR)
+		_observation_main_action_box.add_theme_stylebox_override("panel", _action_locked)
 	if _observation_status_menu != null:
 		_observation_status_menu.call("set_triangle_color", color)
 
@@ -1462,6 +1534,8 @@ func _refresh_main_rows() -> void:
 	_set_observation_main_row_visible(wanted.has("observation_room.exe"))
 	_set_stairwell_main_row_visible(wanted.has(STAIRWELL_EXE))
 	_layout_main_rows(wanted)
+	_sync_confirm_buttons()
+	_sync_main_actions()
 
 
 ## 鼠标滚轮滚主页面 exe 列表
@@ -1500,21 +1574,24 @@ func _layout_main_rows(wanted: Array[String]) -> void:
 				_initial_main_sub_divider.position = Vector2(10.0, offset + 54.0)
 			"corridor_1.exe":
 				_position_main_row(_main_hover, _main_file_name, _main_action_box,
-					_main_sub_divider, offset, 10.0)
+					null, _main_sub_divider, offset, 10.0)
 			"storage_room.exe":
 				_position_main_row(_storage_main_hover, _storage_main_file_name,
-					_storage_main_action_box, _storage_main_sub_divider, offset, 34.0)
+					_storage_main_action_box, _storage_main_confirm_button,
+					_storage_main_sub_divider, offset, 34.0)
 				if _storage_status_menu != null:
 					_storage_status_menu.position = Vector2(0.0, offset)
 			"observation_room.exe":
 				_position_main_row(_observation_main_hover, _observation_main_file_name,
-					_observation_main_action_box, _observation_main_sub_divider, offset, 34.0)
+					_observation_main_action_box, _observation_main_confirm_button,
+					_observation_main_sub_divider, offset, 34.0)
 				if _observation_status_menu != null:
 					_observation_status_menu.position = Vector2(0.0, offset)
 			STAIRWELL_EXE:
 				# 没有三角，文字和其他没有三角的行（corridor_1.exe）对齐
 				_position_main_row(_stairwell_main_hover, _stairwell_main_file_name,
-					_stairwell_main_action_box, _stairwell_main_sub_divider, offset, 10.0)
+					_stairwell_main_action_box, null,
+					_stairwell_main_sub_divider, offset, 10.0)
 		total_offset += MAIN_ROW_PITCH
 		row_index += 1
 
@@ -1528,10 +1605,12 @@ func _layout_main_rows(wanted: Array[String]) -> void:
 
 
 func _position_main_row(hover: ColorRect, name_label: Label, action: Panel,
-		divider: ColorRect, top: float, name_x: float) -> void:
+		confirm: Button, divider: ColorRect, top: float, name_x: float) -> void:
 	hover.position = Vector2(0.0, top)
 	name_label.position = Vector2(name_x, top + 4.0)
 	action.position = Vector2(860.0, top + 6.0)
+	if confirm != null:
+		confirm.position = Vector2(718.0, top + 6.0)
 	divider.position = Vector2(10.0, top + 54.0)
 
 
@@ -1568,6 +1647,10 @@ func _sync_main_actions() -> void:
 		_storage_main_action_label.text = "[ERROR]"
 		_storage_main_action_label.add_theme_color_override("font_color", ERROR_RED)
 		_storage_main_action_box.add_theme_stylebox_override("panel", _action_error)
+	elif _is_exe_sync_locked("storage_room.exe"):
+		_storage_main_action_label.text = "DISABLE" if _storage_operating else "ENABLE"
+		_storage_main_action_label.add_theme_color_override("font_color", ACTION_LOCKED_COLOR)
+		_storage_main_action_box.add_theme_stylebox_override("panel", _action_locked)
 	else:
 		_storage_main_action_label.text = "DISABLE" if _storage_operating else "ENABLE"
 		_storage_main_action_label.add_theme_color_override("font_color", FILE_NORMAL_COLOR)
@@ -1578,6 +1661,10 @@ func _sync_main_actions() -> void:
 		_observation_main_action_label.text = "[ERROR]"
 		_observation_main_action_label.add_theme_color_override("font_color", ERROR_RED)
 		_observation_main_action_box.add_theme_stylebox_override("panel", _action_error)
+	elif _is_exe_sync_locked("observation_room.exe"):
+		_observation_main_action_label.text = "DISABLE" if _observation_operating else "ENABLE"
+		_observation_main_action_label.add_theme_color_override("font_color", ACTION_LOCKED_COLOR)
+		_observation_main_action_box.add_theme_stylebox_override("panel", _action_locked)
 	else:
 		_observation_main_action_label.text = "DISABLE" if _observation_operating else "ENABLE"
 		_observation_main_action_label.add_theme_color_override("font_color", FILE_NORMAL_COLOR)
@@ -1592,6 +1679,35 @@ func _sync_main_actions() -> void:
 		_stairwell_main_action_label.text = "DISABLE" if _stairwell_operating else "ENABLE"
 		_stairwell_main_action_label.add_theme_color_override("font_color", FILE_NORMAL_COLOR)
 		_stairwell_main_action_box.add_theme_stylebox_override("panel", _action_normal)
+
+
+## CONFIRM 按钮：点击切换该行的确认状态；进入确认状态时记两条 RECORDS。
+func _toggle_confirm(exe_name: String) -> void:
+	# 没有三角 / SYNC 详情页的房间 exe 没有 CONFIRM，也不接受确认态。
+	if not _exe_status_menus.has(exe_name):
+		return
+	if _confirmed_executables.has(exe_name):
+		_confirmed_executables.erase(exe_name)
+	else:
+		_confirmed_executables[exe_name] = true
+		_append_record(exe_name, "Confirmed.")
+		_append_record(exe_name, "Understood.")
+	_sync_confirm_buttons()
+
+
+func is_executable_confirmed(exe_name: String) -> bool:
+	return _exe_status_menus.has(exe_name) and _confirmed_executables.has(exe_name)
+
+
+func _sync_confirm_buttons() -> void:
+	_storage_main_confirm_button.call("set_active",
+		_confirmed_executables.has(_storage_main_file_name.text))
+	_observation_main_confirm_button.call("set_active",
+		_confirmed_executables.has(_observation_main_file_name.text))
+
+
+func _is_row_confirmed(exe_name: String) -> bool:
+	return _exe_status_menus.has(exe_name) and _confirmed_executables.has(exe_name)
 
 
 func _start_environment_operation(exe_name: String) -> void:
@@ -1735,6 +1851,10 @@ func _start_main_action(storage: bool) -> void:
 	if _file_loading or _storage_loading or _observation_loading or _stairwell_loading:
 		return
 	if storage:
+		if _is_row_confirmed(_storage_main_file_name.text):
+			return
+		if _is_exe_sync_locked(_storage_main_file_name.text):
+			return
 		if _storage_action_loading or not _storage_main_row_visible or _storage_action_error():
 			return
 		var exe_name := _storage_main_file_name.text
@@ -1756,6 +1876,8 @@ func _start_main_action(storage: bool) -> void:
 		_refresh_file_rows()
 		return
 
+	if _is_row_confirmed(_main_file_name.text):
+		return
 	if _main_action_loading or not _main_row_visible:
 		return
 	var exe_name := _main_file_name.text
@@ -1789,6 +1911,10 @@ func _start_main_action(storage: bool) -> void:
 func _start_observation_main_action() -> void:
 	if _file_loading or _storage_loading or _observation_loading:
 		return
+	if _is_row_confirmed(_observation_main_file_name.text):
+		return
+	if _is_exe_sync_locked(_observation_main_file_name.text):
+		return
 	if _observation_action_loading or not _observation_main_row_visible or _observation_action_error():
 		return
 	var exe_name := _observation_main_file_name.text
@@ -1814,6 +1940,8 @@ func _start_observation_main_action() -> void:
 
 func _start_stairwell_main_action() -> void:
 	if _file_loading or _storage_loading or _observation_loading or _stairwell_loading:
+		return
+	if _is_row_confirmed(_stairwell_main_file_name.text):
 		return
 	if _stairwell_action_loading or not _stairwell_main_row_visible or _stairwell_action_error():
 		return
