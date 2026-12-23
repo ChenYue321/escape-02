@@ -5,6 +5,10 @@
 [resource]
 resource_name = "Initial Room Notice Paper"
 albedo_texture = ExtResource("1_notice")
+emission_enabled = true
+emission = Color(1, 0.92, 0.78, 1)
+emission_energy_multiplier = 0.085
+emission_texture = ExtResource("1_notice")
 roughness = 0.93
 metallic_specular = 0.08
 texture_filter = 3

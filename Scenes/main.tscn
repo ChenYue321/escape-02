@@ -41,12 +41,12 @@
 [ext_resource type="PackedScene" path="res://Scenes/props/notice_initial_room.tscn" id="notice_initial_room_scene"]
 [ext_resource type="PackedScene" path="res://Scenes/props/notice_observation_room_part_a.tscn" id="notice_observation_part_a_scene"]
 [ext_resource type="PackedScene" path="res://Scenes/props/notice_observation_room_part_b.tscn" id="notice_observation_part_b_scene"]
+[ext_resource type="PackedScene" path="res://Scenes/props/notice_storage_room.tscn" id="notice_storage_room_scene"]
 [ext_resource type="PackedScene" path="res://Scenes/props/acrylic_sign_holder.tscn" id="acrylic_sign_holder_scene"]
 [ext_resource type="PackedScene" path="res://Scenes/props/computer.tscn" id="computer_scene"]
 [ext_resource type="PackedScene" path="res://Scenes/held_scanner.tscn" id="held_scanner_scene"]
 [ext_resource type="Script" uid="uid://b5r14nke5g6q1" path="res://script/inventory_bar.gd" id="inventory_bar_script"]
 [ext_resource type="Script" uid="uid://b05wj1lp7w4qr" path="res://script/inventory.gd" id="inventory_script"]
-[ext_resource type="Script" uid="uid://0nonednnm1d0" path="res://script/notice_screen_swap.gd" id="notice_swap_script"]
 [ext_resource type="Material" path="res://texture/door/observation_room_plate.tres" id="obs_plate"]
 [ext_resource type="Material" path="res://texture/computer/pc_plastic_aged.tres" id="pc_plastic_aged"]
 [ext_resource type="Script" uid="uid://dt7fr88heujyq" path="res://script/room_decompose.gd" id="room_decompose_script"]
@@ -280,19 +280,6 @@ size = Vector3(4.8, 0.65, 0.1)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_stair_well_seal_header"]
 size = Vector3(4.8, 0.85, 0.1)
-
-[sub_resource type="StandardMaterial3D" id="MatNoticeScreen"]
-shading_mode = 2
-albedo_color = Color(0.0275, 0.0627, 0.0353, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_notice_screen"]
-size = Vector3(0.012, 0.8, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_notice_frame_h"]
-size = Vector3(0.06, 0.05, 1.1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_notice_frame_v"]
-size = Vector3(0.06, 0.8, 0.05)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_storage_plate_metal"]
 albedo_color = Color(0.45, 0.47, 0.49, 1)
@@ -1248,9 +1235,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.275, 1.5, 3.95)
 material_override = ExtResource("3_344ge")
 mesh = SubResource("BoxMesh_wall_side")
 
-[node name="Initial Room Notice Holder" parent="Initial Room" unique_id=1917453702 instance=ExtResource("notice_initial_room_scene")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 1.56, 3.899)
-
 [node name="Wall1 Right" type="MeshInstance3D" parent="Initial Room" unique_id=1595498142]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.275, 1.5, 3.95)
 material_override = ExtResource("3_344ge")
@@ -1498,6 +1482,12 @@ shape = SubResource("BoxShape3D_stool_solid")
 
 [node name="Corridor 1" type="Node3D" parent="." unique_id=1744776724]
 script = ExtResource("room_info_script")
+
+[node name="Initial Room Notice Holder" parent="Corridor 1" unique_id=1917453702 instance=ExtResource("notice_initial_room_scene")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -1.05, 1.56, 4.001)
+
+[node name="Storage Room Notice Holder" parent="Corridor 1" unique_id=1917453704 instance=ExtResource("notice_storage_room_scene")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -2.399, 1.7, 14.82)
 
 [node name="Corridor Floor" type="MeshInstance3D" parent="Corridor 1" unique_id=740719327]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 19)
@@ -1770,133 +1760,6 @@ shape = SubResource("BoxShape3D_stair_well_seal_upper")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.575, 34)
 shape = SubResource("BoxShape3D_stair_well_seal_header")
 
-[node name="Notice Screen 1" type="Node3D" parent="Corridor 1" unique_id=148930587]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.37, 1.5083901, 5.63)
-
-[node name="Text" type="Label3D" parent="Corridor 1/Notice Screen 1" unique_id=2147483370]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.012, 0, 0)
-pixel_size = 0.0011
-modulate = Color(0.514, 0.851, 0.584, 1)
-text = "This place is manipulated at your will. There are stable rooms that allow you to stay inside safely."
-font = ExtResource("vt323_font")
-font_size = 68
-outline_size = 0
-autowrap_mode = 3
-width = 900.0
-
-[node name="Display" type="MeshInstance3D" parent="Corridor 1/Notice Screen 1" unique_id=2147483351]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.002, 0, 0)
-material_override = SubResource("MatNoticeScreen")
-mesh = SubResource("BoxMesh_notice_screen")
-
-[node name="Frame Top" type="MeshInstance3D" parent="Corridor 1/Notice Screen 1" unique_id=2147483352]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.425, 0)
-material_override = ExtResource("pc_plastic_aged")
-mesh = SubResource("BoxMesh_notice_frame_h")
-
-[node name="Frame Bottom" type="MeshInstance3D" parent="Corridor 1/Notice Screen 1" unique_id=2147483353]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.425, 0)
-material_override = ExtResource("pc_plastic_aged")
-mesh = SubResource("BoxMesh_notice_frame_h")
-
-[node name="Frame Left" type="MeshInstance3D" parent="Corridor 1/Notice Screen 1" unique_id=2147483354]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.525)
-material_override = ExtResource("pc_plastic_aged")
-mesh = SubResource("BoxMesh_notice_frame_v")
-
-[node name="Frame Right" type="MeshInstance3D" parent="Corridor 1/Notice Screen 1" unique_id=2147483355]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.525)
-material_override = ExtResource("pc_plastic_aged")
-mesh = SubResource("BoxMesh_notice_frame_v")
-
-[node name="Notice Screen 2" type="Node3D" parent="Corridor 1" unique_id=1934137129]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.37, 1.5083901, 7.63)
-
-[node name="Text" type="Label3D" parent="Corridor 1/Notice Screen 2" unique_id=2147483372]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.012, 0, 0)
-pixel_size = 0.0011
-modulate = Color(0.514, 0.851, 0.584, 1)
-text = "There are also rooms that are...weirder. The ANOMALIES can vary a lot in terms of size and numbers."
-font = ExtResource("vt323_font")
-font_size = 68
-outline_size = 0
-autowrap_mode = 3
-width = 900.0
-
-[node name="Display" type="MeshInstance3D" parent="Corridor 1/Notice Screen 2" unique_id=2147483356]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.002, 0, 0)
-material_override = SubResource("MatNoticeScreen")
-mesh = SubResource("BoxMesh_notice_screen")
-
-[node name="Frame Top" type="MeshInstance3D" parent="Corridor 1/Notice Screen 2" unique_id=2147483357]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.425, 0)
-material_override = ExtResource("pc_plastic_aged")
-mesh = SubResource("BoxMesh_notice_frame_h")
-
-[node name="Frame Bottom" type="MeshInstance3D" parent="Corridor 1/Notice Screen 2" unique_id=2147483358]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.425, 0)
-material_override = ExtResource("pc_plastic_aged")
-mesh = SubResource("BoxMesh_notice_frame_h")
-
-[node name="Frame Left" type="MeshInstance3D" parent="Corridor 1/Notice Screen 2" unique_id=2147483359]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.525)
-material_override = ExtResource("pc_plastic_aged")
-mesh = SubResource("BoxMesh_notice_frame_v")
-
-[node name="Frame Right" type="MeshInstance3D" parent="Corridor 1/Notice Screen 2" unique_id=2147483360]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.525)
-material_override = ExtResource("pc_plastic_aged")
-mesh = SubResource("BoxMesh_notice_frame_v")
-
-[node name="Notice Screen 3" type="Node3D" parent="Corridor 1" unique_id=2039482951]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.37, 1.5083901, 9.63)
-script = ExtResource("notice_swap_script")
-
-[node name="Line 1" type="Label3D" parent="Corridor 1/Notice Screen 3" unique_id=2147483374]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.012, 0.07, 0)
-pixel_size = 0.0011
-modulate = Color(0.514, 0.851, 0.584, 1)
-text = "Do what you need to do with"
-font = ExtResource("vt323_font")
-font_size = 68
-outline_size = 0
-width = 1000.0
-
-[node name="Text" type="Label3D" parent="Corridor 1/Notice Screen 3" unique_id=2147483373]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.012, -0.07, 0)
-pixel_size = 0.0011
-modulate = Color(0.92, 0.28, 0.25, 1)
-text = "ME."
-font = ExtResource("vt323_font")
-font_size = 76
-outline_size = 0
-width = 1000.0
-
-[node name="Display" type="MeshInstance3D" parent="Corridor 1/Notice Screen 3" unique_id=2147483361]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.002, 0, 0)
-material_override = SubResource("MatNoticeScreen")
-mesh = SubResource("BoxMesh_notice_screen")
-
-[node name="Frame Top" type="MeshInstance3D" parent="Corridor 1/Notice Screen 3" unique_id=2147483362]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.425, 0)
-material_override = ExtResource("pc_plastic_aged")
-mesh = SubResource("BoxMesh_notice_frame_h")
-
-[node name="Frame Bottom" type="MeshInstance3D" parent="Corridor 1/Notice Screen 3" unique_id=2147483363]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.425, 0)
-material_override = ExtResource("pc_plastic_aged")
-mesh = SubResource("BoxMesh_notice_frame_h")
-
-[node name="Frame Left" type="MeshInstance3D" parent="Corridor 1/Notice Screen 3" unique_id=2147483364]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.525)
-material_override = ExtResource("pc_plastic_aged")
-mesh = SubResource("BoxMesh_notice_frame_v")
-
-[node name="Frame Right" type="MeshInstance3D" parent="Corridor 1/Notice Screen 3" unique_id=2147483365]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.525)
-material_override = ExtResource("pc_plastic_aged")
-mesh = SubResource("BoxMesh_notice_frame_v")
-
 [node name="Storage Room" type="Node3D" parent="." unique_id=2026975173]
 script = ExtResource("room_info_script")
 
@@ -2133,8 +1996,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.45, 3.2, 14.725)
 material_override = ExtResource("3_344ge")
 mesh = SubResource("BoxMesh_obs_wall1")
 
-[node name="Observation Room Part A Notice Holder" parent="Observation Room/Observation Room Part a" unique_id=1917453703 instance=ExtResource("notice_observation_part_a_scene")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.501, 1.70, 13.18)
+[node name="Observation Room Part A Notice Holder" parent="Corridor 1" unique_id=1917453703 instance=ExtResource("notice_observation_part_a_scene")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.399, 1.7, 13.18)
 
 [node name="Observation Room Wall 2" type="MeshInstance3D" parent="Observation Room/Observation Room Part a" unique_id=1245405692]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.25, 1.7, 11.95)
@@ -2509,8 +2372,8 @@ anomalies_text = "NOT APPLICABLE"
 [node name="Room Decompose" type="Node3D" parent="Observation Room/Observation Room Part b" unique_id=-2147483596]
 script = ExtResource("room_decompose_script")
 
-[node name="Observation Room Part B Empty Notice Holder" parent="Observation Room/Observation Room Part b" instance=ExtResource("acrylic_sign_holder_scene")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4.3775, 1.7, 17.551)
+[node name="Observation Room Part B Empty Notice Holder" parent="Observation Room/Observation Room Part a" instance=ExtResource("acrylic_sign_holder_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3775, 1.7, 17.449)
 
 [node name="Observation Room Part B Floating Notice" parent="Observation Room/Observation Room Part b" instance=ExtResource("notice_observation_part_b_scene")]
 transform = Transform3D(0.9407811, 0.1667837, 0.2951509, -0.1591191, 0.9859935, -0.04997917, -0.29935256, 5.5316836e-05, 0.9541426, 3.45, 1.55, 18.15)
